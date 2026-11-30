@@ -31,11 +31,11 @@ Bài toán thực tế
 | Player cơ bản | Đã có; chỉ phát các bài đáp ứng playback contract |
 | Adapter iTunes và Jamendo | Đã có thử nghiệm lấy và chuẩn hóa dữ liệu |
 | Nhận diện một số truy vấn mood tiếng Việt | Đã có rule-based normalization ở provider service |
-| Import dữ liệu provider vào Supabase | Chưa triển khai |
+| Import dữ liệu provider vào Supabase | Có importer Jamendo theo track ID và upsert đã kiểm thử local |
 | Đồng bộ tự động theo lịch | Chưa triển khai |
-| Xác thực, lịch sử nghe, tracking tương tác | Chưa triển khai |
-| Content-based, ALS, hybrid ranking | Thiết kế dự kiến, chưa có mô hình được huấn luyện |
-| Xu hướng từ tương tác và đánh giá recommendation | Chưa triển khai |
+| Xác thực, lịch sử nghe, tracking tương tác | Supabase local có Auth, playlist, yêu thích và sự kiện nghe |
+| Content-based, ALS, hybrid ranking | Đã huấn luyện và đánh giá V1 trên Kaggle |
+| Xu hướng từ tương tác và đánh giá recommendation | Catalog có xu hướng nội bộ, benchmark có thí nghiệm hash và temporal |
 | R2, audio feature extraction, deployment | Chưa nằm trong phần đã hoàn thành |
 
 Tài liệu này không xác nhận trạng thái database cloud hoặc kết quả chạy test tại thời điểm thuyết trình. Việc có migration trong repository không chứng minh migration đã được áp dụng lên một database cụ thể.
@@ -44,7 +44,7 @@ Tài liệu này không xác nhận trạng thái database cloud hoặc kết qu
 
 Các slide gần đây sử dụng content-based + Implicit ALS + xu hướng. Trong khi đó, `PROJECT_HANDOFF.md` trước đây chọn LightFM-WARP/Hybrid cho giai đoạn nghiên cứu.
 
-Tài liệu này diễn giải ALS theo slide hiện tại như một phương án thử nghiệm. Quyết định LightFM trong handoff vẫn được giữ nguyên; cần thống nhất lại trước khi triển khai mô hình. Có thể đánh giá ALS như baseline lọc cộng tác và LightFM-Hybrid như phương án kết hợp interaction với item features. Không tuyên bố một mô hình tốt hơn trước khi có kết quả đo.
+Thí nghiệm đã chạy dùng Implicit ALS và hybrid với genre/popularity. LightFM-WARP/Hybrid là hướng so sánh tiếp theo trong lộ trình. Để so sánh mô hình, dùng chung split và giao thức chọn ứng viên.
 
 ## 2. Giới thiệu bài toán
 
@@ -628,7 +628,7 @@ Nếu dùng benchmark, phải giải thích mapping catalog. Model học trên I
 
 ### 10.4. Kết quả hiện có và giới hạn
 
-Repository có test cho catalog, provider và smoke integration tùy chọn. Unit test mock HTTP kiểm tra mapping và lỗi, không chứng minh provider live hoạt động ổn định. Không có metric recommendation thực nghiệm trong tài liệu này; chỉ điền bảng kết quả sau khi chạy thí nghiệm có thể tái lập.
+Trên Kaggle V1, Hybrid đạt Recall@10 0,16 và NDCG@10 0,10073 trên 100 user test. Trong thí nghiệm temporal local, ALS đạt 0,01488 Recall@10 và 0,04532 NDCG@10 trên 500 user test. Hai thí nghiệm sử dụng mẫu và cách chia khác nhau. [Bảng Kaggle V1](experiments/KAGGLE_V1_RUN.md) · [Thí nghiệm temporal và musicnn](experiments/ONION_FOLLOWUP.md)
 
 ## 11. Phạm vi phù hợp dự án môn học
 

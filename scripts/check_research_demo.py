@@ -19,6 +19,7 @@ def main():
     for key in list(env):
         if key.startswith(("SUPABASE_", "NEXT_PUBLIC_")):
             del env[key]
+    env.pop("MUSIC4ALL_ALS_RUN", None)
     env.update(
         NEXT_TELEMETRY_DISABLED="1",
         NEXT_PUBLIC_API_BASE_URL="http://127.0.0.1:8001",
@@ -46,6 +47,9 @@ def main():
         )
         backend = sandbox / "backend"
         shutil.copytree(ROOT / "backend", backend, ignore=ignore)
+        predictor = Path("recommender/training/predict.py")
+        (sandbox / predictor).parent.mkdir(parents=True)
+        shutil.copy2(ROOT / predictor, sandbox / predictor)
         # Read-only artifact consumers; no copying the multi-GB raw dataset.
         (sandbox / "data").symlink_to(ROOT / "data", target_is_directory=True)
         run(

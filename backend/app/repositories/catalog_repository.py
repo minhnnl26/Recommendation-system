@@ -91,6 +91,19 @@ class CatalogRepository:
         except Exception as exc:
             raise CatalogDatabaseError("Catalog database request failed") from exc
 
+    async def list_songs_by_ids(self, song_ids: list[str]) -> list[dict[str, Any]]:
+        try:
+            response = await (
+                self._client.table("songs")
+                .select(SONG_COLUMNS)
+                .eq("status", "ready")
+                .in_("id", song_ids)
+                .execute()
+            )
+            return await self._with_song_relations(response.data)
+        except Exception as exc:
+            raise CatalogDatabaseError("Catalog database request failed") from exc
+
     async def list_artists(
         self, *, limit: int, offset: int, query: str | None
     ) -> list[dict[str, Any]]:

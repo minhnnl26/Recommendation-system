@@ -22,7 +22,14 @@ type Recommendation = {
   reason: "collaborative" | "content" | "popularity";
   components: { collaborative: number; content: number; popularity: number };
 };
-type Info = { tracks: number; users: number; train_pairs: number; genres: string[] };
+type Info = {
+  tracks: number;
+  users: number;
+  train_pairs: number;
+  genres: string[];
+  model: string;
+  model_version: string;
+};
 
 // Dedicated local demo endpoint: never uses a Supabase key or the production API.
 const API = (process.env.NEXT_PUBLIC_RESEARCH_API_BASE_URL || "http://127.0.0.1:8001").replace(/\/$/, "");
@@ -30,6 +37,10 @@ const reasons = {
   collaborative: "Người có lịch sử nghe tương tự",
   content: "Phù hợp thể loại và lựa chọn của bạn",
   popularity: "Phổ biến trong dữ liệu huấn luyện",
+};
+const modelNames: Record<string, string> = {
+  "item-knn-genre-popularity-v1": "Item-kNN + genre + popularity",
+  "implicit-als-genre-hybrid-v1": "ALS + genre + popularity",
 };
 
 async function request<T>(path: string, body?: object, signal?: AbortSignal): Promise<T> {
@@ -55,7 +66,7 @@ function TrackCard({ track, onSelect, recommendation }: {
       <div className={styles.tags}>
         {track.genres.slice(0, 4).map((genre) => <span key={genre.name}>{genre.name}</span>)}
       </div>
-      <p className={styles.muted}>{track.tags.slice(0, 5).join(" · ") || "Chưa có tags"}</p>
+      {track.tags.length > 0 && <p className={styles.muted}>{track.tags.slice(0, 5).join(" · ")}</p>}
       <p>{track.training_plays.toLocaleString("vi-VN")} lượt nghe trong tập train</p>
       {recommendation && (
         <details>
@@ -70,6 +81,19 @@ function TrackCard({ track, onSelect, recommendation }: {
 }
 
 export default function ResearchPage() {
+  if (process.env.NEXT_PUBLIC_RESEARCH_ENABLED === "false") {
+    return (
+      <main className={styles.page} lang="vi">
+        <h1>Music4All-Onion</h1>
+        <p>Bản nghiên cứu ALS chạy local cùng artifact Kaggle.</p>
+        <Link href="/catalog">Mở catalog</Link>
+      </main>
+    );
+  }
+  return <ResearchDemo />;
+}
+
+function ResearchDemo() {
   const [info, setInfo] = useState<Info | null>(null);
   const [users, setUsers] = useState<User[]>([]);
   const [user, setUser] = useState("");
@@ -86,6 +110,8 @@ export default function ResearchPage() {
   const [recommendationError, setRecommendationError] = useState("");
   const [loading, setLoading] = useState(true);
   const [ranking, setRanking] = useState(false);
+  const [catalogRetry, setCatalogRetry] = useState(0);
+  const [recommendationRetry, setRecommendationRetry] = useState(0);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -93,6 +119,7 @@ export default function ResearchPage() {
       request<Info>("/info", undefined, controller.signal),
       request<{ items: User[] }>("/users?limit=100", undefined, controller.signal),
     ]).then(([metadata, people]) => {
+      if (controller.signal.aborted) return;
       setInfo(metadata);
       setUsers(people.items);
     }).catch((e: Error) => { if (!controller.signal.aborted) setError(e.message); });
@@ -106,18 +133,18 @@ export default function ResearchPage() {
     const params = new URLSearchParams({ query: activeQuery, offset: String(offset), limit: "12" });
     if (genre) params.set("genre", genre);
     request<Page>(`/tracks?${params}`, undefined, controller.signal)
-      .then(setPage)
+      .then((result) => { if (!controller.signal.aborted) setPage(result); })
       .catch((e: Error) => { if (!controller.signal.aborted) setCatalogError(e.message); })
       .finally(() => { if (!controller.signal.aborted) setLoading(false); });
     return () => controller.abort();
-  }, [activeQuery, genre, offset]);
+  }, [activeQuery, genre, offset, catalogRetry]);
 
   useEffect(() => {
     const controller = new AbortController();
     setHistory([]);
     if (user) {
       request<{ track: Track; plays: number }[]>(`/users/${encodeURIComponent(user)}/history`, undefined, controller.signal)
-        .then(setHistory)
+        .then((result) => { if (!controller.signal.aborted) setHistory(result); })
         .catch((e: Error) => { if (!controller.signal.aborted) setError(e.message); });
     }
     return () => controller.abort();
@@ -134,11 +161,11 @@ export default function ResearchPage() {
       genres: genre ? [genre] : [],
       recent_track_ids: recent.map((track) => track.id),
       limit: 10,
-    }, controller.signal).then((result) => setRecommendations(result.items))
+    }, controller.signal).then((result) => { if (!controller.signal.aborted) setRecommendations(result.items); })
       .catch((e: Error) => { if (!controller.signal.aborted) setRecommendationError(e.message); })
       .finally(() => { if (!controller.signal.aborted) setRanking(false); });
     return () => controller.abort();
-  }, [info, user, genre, recent]);
+  }, [info, user, genre, recent, recommendationRetry]);
 
   function selectTrack(track: Track) {
     setRecent((current) => [track, ...current.filter((item) => item.id !== track.id)].slice(0, 5));
@@ -165,10 +192,10 @@ export default function ResearchPage() {
       {history.length > 0 && <details className={styles.history}><summary>Lịch sử train của user {user}: {history.length} bài</summary>{history.slice(0, 10).map((row) => <p key={row.track.id}>{row.track.display_name} · {row.plays} lượt · {row.track.genres.slice(0, 2).map((g) => g.name).join(", ")}</p>)}<p>Hiển thị tối đa 10 bài, theo số lượt nghe; dữ liệu chưa có thứ tự thời gian.</p></details>}
       {recent.length > 0 && <div className={styles.context}>Ngữ cảnh vừa chọn: {recent.map((t) => t.id).join(" → ")} <button onClick={() => setRecent([])}>Xóa ngữ cảnh</button></div>}
       <section aria-label="Gợi ý cá nhân hóa" aria-busy={ranking}>
-        <div className={styles.sectionTitle}><h2>Gợi ý dành cho bạn</h2><span>Item-kNN + genre cosine + popularity</span></div>
+        <div className={styles.sectionTitle}><h2>Gợi ý dành cho bạn</h2>{info && <span title={info.model_version}>{modelNames[info.model] ?? info.model}</span>}</div>
         <p className={styles.muted}>Chọn hồ sơ hoặc thể loại để cá nhân hóa. Khi chưa có tín hiệu, hệ thống dùng độ phổ biến lịch sử. Bài đã nằm trong lịch sử hoặc ngữ cảnh được loại khỏi kết quả.</p>
         {ranking && <p role="status">Đang tính gợi ý…</p>}
-        {recommendationError && <p role="alert">{recommendationError}</p>}
+        {recommendationError && <p role="alert">{recommendationError} <button onClick={() => setRecommendationRetry((value) => value + 1)}>Thử lại</button></p>}
         {!ranking && !recommendationError && info && recommendations.length === 0 && <p>Không còn ứng viên phù hợp trong tập demo.</p>}
         <div className={styles.grid}>{recommendations.map((row) => <TrackCard key={row.track_id} track={row.track} recommendation={row} onSelect={selectTrack} />)}</div>
       </section>
@@ -176,7 +203,7 @@ export default function ResearchPage() {
         <div className={styles.sectionTitle}><h2>Tra cứu dữ liệu</h2><span>{page.total.toLocaleString("vi-VN")} kết quả</span></div>
         <form className="search-form" onSubmit={search} role="search"><label htmlFor="research-search">ID bài hát, thể loại hoặc tag</label><div className="search-controls"><input id="research-search" type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Ví dụ: rock, pop, electronic hoặc track ID" /><button type="submit">Tìm kiếm</button></div></form>
         {loading && <p role="status">Đang tải catalog…</p>}
-        {catalogError && <p role="alert">{catalogError}</p>}
+        {catalogError && <p role="alert">{catalogError} <button onClick={() => setCatalogRetry((value) => value + 1)}>Thử lại</button></p>}
         {!loading && !catalogError && page.items.length === 0 && <p>Không tìm thấy bài phù hợp.</p>}
         {!loading && !catalogError && <div className={styles.grid}>{page.items.map((track) => <TrackCard key={track.id} track={track} onSelect={selectTrack} />)}</div>}
         <nav className={styles.pagination} aria-label="Phân trang"><button disabled={loading || offset === 0} onClick={() => setOffset(Math.max(0, offset - 12))}>Trước</button><span>Trang {Math.floor(offset / 12) + 1}</span><button disabled={loading || offset + 12 >= page.total} onClick={() => setOffset(offset + 12)}>Sau</button></nav>

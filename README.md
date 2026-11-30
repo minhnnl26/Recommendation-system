@@ -2,6 +2,8 @@
 
 A music recommendation class project with a Next.js frontend, async FastAPI catalog API, Supabase catalog migrations, and an independent local Music4All-Onion recommendation prototype.
 
+[Run the listening demo](docs/WEB_MVP.md) to try account sign-in, previews, playlists and next-track suggestions. [Kaggle V1 results](docs/experiments/KAGGLE_V1_RUN.md) document the separate offline ALS experiment.
+
 ## Full Music4All training on Kaggle
 
 **Need a first result quickly?** Import the [self-contained Kaggle V1 notebook](recommender/notebooks/music4all_kaggle_v1_quick.ipynb), attach only counts + genre, then Run All. No code ZIP or original audio is required. [Step-by-step V1 instructions](docs/KAGGLE_V1_QUICKSTART.md). V1 is explicitly a bounded, non-temporal sample experiment.
@@ -23,7 +25,7 @@ python scripts/package_kaggle_code.py
 # leave PROFILE='onion', edit input paths, then prepare → fit → evaluate.
 ```
 
-Training exports ALS + genre/popularity hybrid artifacts and an offline prediction CLI. An optional separate multi-label genre classifier uses audio features. Full Kaggle execution still requires your original dataset access and a Kaggle session; it has not been run here. The new ALS artifacts do not automatically replace the SQLite Item-kNN model used by `/research`.
+Training exports ALS + genre/popularity hybrid artifacts and an offline prediction CLI. An optional separate multi-label genre classifier uses audio features. The local `/research` API serves the exported run when `MUSIC4ALL_ALS_RUN` points to its extracted directory. See [how to load a V1 run in the demo](docs/KAGGLE_V1_QUICKSTART.md#dùng-zip-trên-research).
 
 ## Music4All first working prototype
 
@@ -104,4 +106,4 @@ Commit only `.env.example` files. Do not commit real `.env`, `.env.local`, servi
 
 ## Current Scope
 
-The Supabase catalog and player remain separate from the Music4All research demo. The demo adds an Item-kNN/content/popularity baseline on a bounded local subset. Authentication, production recommendation training, automatic provider ingestion and deployment remain future work. No service-role credentials are used in the browser.
+The Supabase catalog includes authentication, previews, playlists, listening events and next-track suggestions. The Music4All research demo supports SQLite Item-kNN and a verified ALS hybrid run. See [the demo and cloud configuration](docs/WEB_MVP.md) and [the follow-up experiments](docs/experiments/ONION_FOLLOWUP.md).

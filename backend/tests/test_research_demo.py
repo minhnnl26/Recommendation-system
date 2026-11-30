@@ -1,7 +1,6 @@
 """Offline API and ranking checks; synthetic inputs contain no real credentials."""
 
 import math
-from types import SimpleNamespace
 
 import pytest
 from fastapi.testclient import TestClient
@@ -22,14 +21,13 @@ def store():
     for item, track in tracks.items():
         track.update(id=item, display_name=f"Track {item}")
     histories = {"one": {"A": 2}, "two": {"A": 5, "B": 2}}
-    result = SimpleNamespace(
-        tracks=tracks,
-        histories=histories,
-        neighbors=train_neighbors(histories),
-        genres=["pop", "rock"],
-        metadata={"tracks": 4, "users": 2, "train_pairs": 3},
-    )
-    result.public_track = lambda item: ResearchStore.public_track(result, item)
+    result = ResearchStore.__new__(ResearchStore)
+    result.tracks = tracks
+    result.histories = histories
+    result.user_ids = sorted(histories)
+    result.neighbors = train_neighbors(histories)
+    result.genres = ["pop", "rock"]
+    result.metadata = {"tracks": 4, "users": 2, "train_pairs": 3}
     return result
 
 

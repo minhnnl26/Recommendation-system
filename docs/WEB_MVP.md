@@ -1,0 +1,53 @@
+# Demo nghe nhạc và gợi ý
+
+`/catalog` dùng Supabase Auth và catalog PostgreSQL. Gợi ý bài tiếp theo lấy tín hiệu từ nghệ sĩ trong phiên, bài yêu thích, bài nghe hết và độ phổ biến trong catalog. Trong tối đa 20 ứng viên, điểm được cộng khi một bài có ít nhất ba tài khoản nghe đủ 80% trong bảy ngày gần nhất. `/research` chạy thí nghiệm ALS trên ID Music4All-Onion và có [báo cáo Kaggle riêng](experiments/KAGGLE_V1_RUN.md). Hai catalog giữ hệ ID riêng.
+
+## Chạy local
+
+Từ root repo, với Docker Desktop đang chạy:
+
+```bash
+npx --yes supabase@2.39.2 start
+```
+
+Dùng URL và anon key local mà Supabase CLI cung cấp. Phiên bản CLI này đọc cấu hình PostgreSQL 15 đang dùng trong repo. Tạo `backend/.env` và `frontend/.env.local` từ các file mẫu tương ứng. Backend cần `SUPABASE_URL` và `SUPABASE_PUBLISHABLE_KEY`. Frontend cần `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` và `NEXT_PUBLIC_API_BASE_URL=http://localhost:8000`.
+
+```bash
+uv sync --project backend --locked --python 3.11
+uv run --project backend --locked --python 3.11 \
+  python -m uvicorn app.main:app --app-dir backend --host 127.0.0.1 --port 8000
+```
+
+Trong terminal khác:
+
+```bash
+npm --prefix frontend ci
+npm --prefix frontend run dev
+```
+
+Mở `http://localhost:3000/catalog`. Đăng ký bằng tài khoản demo local, tìm **Night Bus** hoặc **Aurora Lane**, phát preview, yêu thích và thêm bài vào một playlist. Catalog local có năm preview tổng hợp 24 giây do ứng dụng tạo. Khi chọn một bài của Aurora Lane, phần **Bài tiếp theo** ưu tiên bài cùng nghệ sĩ. Sau khi Skip, bài đó được loại khỏi gợi ý của phiên.
+
+Trong PostgreSQL, `profiles`, `user_likes`, `playlists`, `playlist_songs` và `listening_events` kiểm quyền theo tài khoản bằng RLS. Backend gửi JWT người dùng đến Supabase, nhận sự kiện play/pause/seek/skip/complete và chống trùng theo cặp user/client event ID. Player tính riêng thời gian thực phát và vị trí trên thanh tua.
+
+## Dữ liệu Jamendo
+
+Importer cho phép duyệt các track ID cụ thể rồi upsert artist, album, song và quan hệ trong một giao dịch cho mỗi track. Card bài hát hiển thị link nguồn và giấy phép. Cấu hình `JAMENDO_CLIENT_ID` trong backend, sau đó xem trước danh sách với:
+
+```bash
+cd backend
+uv run python -m app.scripts.import_jamendo <jamendo-track-id>
+```
+
+Sau khi đối chiếu quyền sử dụng của các bài đã chọn, thêm `--apply` và cấu hình `SUPABASE_SECRET_KEY` ở backend. File audio tiếp tục được phát từ trường stream của provider. Tài liệu nguồn mô tả riêng trường stream và trường tải file. [Jamendo Tracks API](https://developer.jamendo.com/v3.0/tracks)
+
+## Triển khai
+
+Backend có thể build bằng `docker build -f backend/Dockerfile -t music-recommendation-api .`. Đặt URL Supabase, publishable key và `BACKEND_CORS_ORIGINS` theo domain frontend. Image nhận cổng qua biến `PORT`.
+
+Frontend chạy `npm ci`, `npm run build`, `npm run start` trong `frontend/`. Cấu hình các biến `NEXT_PUBLIC_*` trước bước build và đặt redirect URL của Supabase Auth theo domain web. Áp dụng migrations vào project Supabase đã đối chiếu theo [quy trình catalog](SUPABASE_CATALOG.md).
+
+Blueprint `render.yaml` cấu hình hai dịch vụ Free ở Singapore, dùng Supabase Cloud cho Auth và PostgreSQL. Kết nối repo với [Render Blueprints](https://render.com/docs/infrastructure-as-code), chọn nhánh triển khai và điền URL cùng publishable key của Supabase. `NEXT_PUBLIC_API_BASE_URL` trỏ vào URL của dịch vụ API. `BACKEND_CORS_ORIGINS` chứa URL của dịch vụ web. Hai URL phải khớp chính xác với URL Render thực tế sau khi tạo dịch vụ. Cập nhật **Site URL** và redirect URL `<web-url>/catalog` trong Supabase Auth.
+
+Demo cloud có thể dùng năm preview tổng hợp khi áp dụng `supabase/seed.sql` vào project demo mới. Trước lần trình bày, mở web và kiểm `/health` của API để dịch vụ Free khởi động lại nếu đã tạm dừng. [Giới hạn Render Free](https://render.com/docs/free)
+
+Blueprint giữ trình nghe nhạc trên cloud và đặt `NEXT_PUBLIC_RESEARCH_ENABLED=false`. Research API chạy local theo [hướng dẫn Kaggle V1](KAGGLE_V1_QUICKSTART.md) cùng artifact có lịch sử huấn luyện.

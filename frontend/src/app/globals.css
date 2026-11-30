@@ -62,7 +62,18 @@ main {
 
 .search-controls {
   display: flex;
+  flex-wrap: wrap;
   gap: 10px;
+}
+
+.state-panel select {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font: inherit;
+  margin: 8px;
+  max-width: 100%;
+  padding: 8px;
 }
 
 input,

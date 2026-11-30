@@ -1,16 +1,20 @@
 import type { ArtistSummary, Song } from "@/types/catalog";
 
-export function isPlayableSong(song: Song): boolean {
-  if (song.status !== "ready" || !song.can_stream || !song.preview_url?.trim()) {
-    return false;
-  }
+export function previewSource(song: Song): string | null {
+  if (song.status !== "ready" || !song.can_stream || !song.preview_url?.trim()) return null;
 
   try {
-    const url = new URL(song.preview_url);
-    return url.protocol === "http:" || url.protocol === "https:";
+    const preview = song.preview_url.trim();
+    const isDemo = song.source_provider === "demo" && /^\/api\/v1\/previews\/[a-z-]+\.wav$/.test(preview);
+    const url = new URL(preview, isDemo ? process.env.NEXT_PUBLIC_API_BASE_URL : undefined);
+    return url.protocol === "http:" || url.protocol === "https:" ? url.href : null;
   } catch {
-    return false;
+    return null;
   }
+}
+
+export function isPlayableSong(song: Song): boolean {
+  return previewSource(song) !== null;
 }
 
 export function artistsInOrder(artists: ArtistSummary[]): ArtistSummary[] {

@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 type HealthResponse = {
   status?: string;
 };
@@ -33,12 +35,13 @@ export default async function Home() {
   return (
     <main>
       <p className="eyebrow">Music Recommendation</p>
-      <h1>Build the listening loop before the model.</h1>
-      <p className="summary">
-        A minimal foundation for the product: Next.js on the frontend, FastAPI on the backend,
-        and room for Supabase migrations and recommender experiments.
-      </p>
-      <p><a className="back-link" href="/research">Mở bản gợi ý Music4All-Onion local →</a></p>
+      <h1>Khám phá âm nhạc</h1>
+      <nav className="search-controls" aria-label="Điều hướng">
+        <Link className="back-link" href="/catalog">Tìm và nghe nhạc</Link>
+        {process.env.NEXT_PUBLIC_RESEARCH_ENABLED !== "false" && (
+          <Link className="back-link" href="/research">Khám phá mô hình Music4All-Onion</Link>
+        )}
+      </nav>
       <section className="status-panel" aria-label="Backend health status">
         <div className="status-copy">
           <span className="status-label">Backend</span>

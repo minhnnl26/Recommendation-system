@@ -44,7 +44,24 @@ class JamendoProvider:
             params["namesearch"] = query.strip()
         if tags:
             params["tags"] = "+".join(tag.strip() for tag in tags if tag.strip())
-        response = await self._get(params=params)
+        return self._parse(await self._get(params=params))
+
+    async def tracks_by_id(self, ids: list[str]) -> list[NormalizedTrack]:
+        safe_limit(len(ids))
+        if not self.client_id:
+            raise ProviderConfigurationError("Jamendo client configuration is missing")
+        response = await self._get(
+            params={
+                "client_id": self.client_id,
+                "format": "json",
+                "id": "+".join(ids),
+                "limit": len(ids),
+                "include": "licenses",
+            }
+        )
+        return self._parse(response)
+
+    def _parse(self, response: httpx.Response) -> list[NormalizedTrack]:
         try:
             payload = response.json()
         except ValueError as exc:

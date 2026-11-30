@@ -1,10 +1,12 @@
 """Run with uvicorn app.research_demo:app. Independent of Supabase and .env."""
 
+import logging
 import os
 import sqlite3
 from contextlib import asynccontextmanager
 from pathlib import Path
-from typing import Annotated
+from typing import Annotated, Literal
+from zipfile import BadZipFile
 
 from fastapi import Depends, FastAPI, HTTPException, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
@@ -12,17 +14,35 @@ from pydantic import BaseModel, Field
 from starlette.concurrency import run_in_threadpool
 
 from app.api.health import router as health_router
+from app.repositories.als_research_repository import AlsResearchStore
 from app.repositories.research_repository import DEFAULT_ARTIFACT, ResearchStore
-from app.services.research_recommender import rank_tracks
+
+logger = logging.getLogger(__name__)
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    path = Path(os.environ.get("MUSIC4ALL_ARTIFACT", str(DEFAULT_ARTIFACT)))
+    run = os.environ.get("MUSIC4ALL_ALS_RUN")
     try:
-        app.state.research_store = await run_in_threadpool(ResearchStore, path)
-    except (OSError, ValueError, sqlite3.Error, KeyError, TypeError):
-        # Fail closed; no fallback to the production app or any cloud database.
+        if run:
+            app.state.research_store = await run_in_threadpool(
+                AlsResearchStore, Path(run)
+            )
+        else:
+            path = Path(os.environ.get("MUSIC4ALL_ARTIFACT", str(DEFAULT_ARTIFACT)))
+            app.state.research_store = await run_in_threadpool(ResearchStore, path)
+    except (
+        OSError,
+        ValueError,
+        sqlite3.Error,
+        KeyError,
+        TypeError,
+        ImportError,
+        AttributeError,
+        EOFError,
+        BadZipFile,
+    ):
+        logger.warning("Unable to load Music4All research artifact", exc_info=True)
         app.state.research_store = None
     yield
 
@@ -37,21 +57,24 @@ app.add_middleware(
 app.include_router(health_router)
 
 
-def get_store(request: Request) -> ResearchStore:
+def get_store(request: Request) -> ResearchStore | AlsResearchStore:
     store = getattr(request.app.state, "research_store", None)
     if store is None:
-        raise HTTPException(
-            503, "Local artifact unavailable; run the Music4All preparation command"
-        )
+        raise HTTPException(503, "Music4All research artifact unavailable")
     return store
 
 
-Store = Annotated[ResearchStore, Depends(get_store)]
+Store = Annotated[ResearchStore | AlsResearchStore, Depends(get_store)]
 
 
 @app.get("/api/v1/research/info")
 def info(store: Store):
-    return {**store.metadata, "genres": store.genres}
+    return {
+        **store.metadata,
+        "genres": store.genres,
+        "model": store.model,
+        "model_version": store.model_version,
+    }
 
 
 @app.get("/api/v1/research/tracks")
@@ -94,24 +117,24 @@ def users(
     limit: Annotated[int, Query(ge=1, le=100)] = 20,
     offset: Annotated[int, Query(ge=0)] = 0,
 ):
-    ids = sorted(store.histories)
     return {
-        "total": len(ids),
+        "total": len(store.user_ids),
         "items": [
-            {"id": user, "history_size": len(store.histories[user])}
-            for user in ids[offset : offset + limit]
+            {"id": user, "history_size": store.history_size(user)}
+            for user in store.user_ids[offset : offset + limit]
         ],
     }
 
 
 @app.get("/api/v1/research/users/{user_id}/history")
 def history(user_id: str, store: Store):
-    if user_id not in store.histories:
+    user_history = store.history(user_id)
+    if user_history is None:
         raise HTTPException(404, "Research user not found")
     return [
         {"track": store.public_track(item), "plays": plays}
         for item, plays in sorted(
-            store.histories[user_id].items(), key=lambda pair: (-pair[1], pair[0])
+            user_history.items(), key=lambda pair: (-pair[1], pair[0])
         )
     ]
 
@@ -123,25 +146,61 @@ class RecommendationRequest(BaseModel):
     limit: int = Field(default=10, ge=1, le=50)
 
 
-@app.post("/api/v1/research/recommendations")
+class GenreWeight(BaseModel):
+    name: str
+    weight: float
+
+
+class ResearchTrack(BaseModel):
+    id: str
+    display_name: str
+    title: str | None
+    artist: str | None
+    album: str | None
+    genres: list[GenreWeight]
+    tags: list[str]
+    training_plays: int
+    audio_url: str | None
+    can_stream: bool
+
+
+class RecommendationScores(BaseModel):
+    collaborative: float
+    content: float
+    popularity: float
+
+
+class Recommendation(BaseModel):
+    track_id: str
+    track: ResearchTrack
+    score: float
+    components: RecommendationScores
+    reason: Literal["collaborative", "content", "popularity"]
+
+
+class RecommendationResponse(BaseModel):
+    model: str
+    model_version: str
+    items: list[Recommendation]
+
+
+@app.post("/api/v1/research/recommendations", response_model=RecommendationResponse)
 def recommendations(body: RecommendationRequest, store: Store):
-    if body.user_id is not None and body.user_id not in store.histories:
+    if body.user_id is not None and body.user_id not in store.user_ids:
         raise HTTPException(404, "Research user not found")
     if any(item not in store.tracks for item in body.recent_track_ids):
         raise HTTPException(404, "Recent track not found")
     if any(genre not in store.genres for genre in body.genres):
         raise HTTPException(422, "Unknown genre")
-    recent = list(dict.fromkeys(body.recent_track_ids))
-    rows = rank_tracks(
-        store.tracks,
-        store.neighbors,
-        store.histories.get(body.user_id, {}),
+    rows = store.rank(
+        body.user_id,
         list(dict.fromkeys(body.genres)),
-        recent,
+        list(dict.fromkeys(body.recent_track_ids)),
         body.limit,
     )
     return {
-        "model": "item-knn-genre-popularity-v1",
+        "model": store.model,
+        "model_version": store.model_version,
         "items": [
             {**row, "track": store.public_track(row["track_id"])} for row in rows
         ],

@@ -100,6 +100,13 @@ def run_v1(onion, output, scratch, settings):
             "V1 has no eligible evaluation users; do not report empty metrics"
         )
     # A small summary is convenient to send without sharing model/history files.
+    metrics_keys = [
+        *(
+            f"{name}_at_{config['k']}"
+            for name in ("recall", "ndcg", "mrr", "precision")
+        ),
+        "catalog_coverage",
+    ]
     with (output / "metrics_summary.csv").open("w", newline="") as stream:
         writer = csv.writer(stream)
         writer.writerow(
@@ -107,11 +114,7 @@ def run_v1(onion, output, scratch, settings):
                 "split",
                 "method",
                 "evaluated_users",
-                "recall_at_10",
-                "ndcg_at_10",
-                "mrr_at_10",
-                "precision_at_10",
-                "catalog_coverage",
+                *metrics_keys,
             ]
         )
         for split, evaluation in results["evaluation"].items():
@@ -121,16 +124,7 @@ def run_v1(onion, output, scratch, settings):
                         split,
                         method,
                         evaluation["evaluated_users"],
-                        *[
-                            metrics.get(key)
-                            for key in (
-                                "recall_at_10",
-                                "ndcg_at_10",
-                                "mrr_at_10",
-                                "precision_at_10",
-                                "catalog_coverage",
-                            )
-                        ],
+                        *(metrics[key] for key in metrics_keys),
                     ]
                 )
     manifest_path = output / "artifact_manifest.json"

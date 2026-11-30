@@ -9,10 +9,10 @@ Notebook tự chứa code: [`music4all_kaggle_v1_quick.ipynb`](../recommender/no
 1. Nhận hai file Onion: `userid_trackid_count.tsv.bz2` và `id_genres_tf-idf.tsv.bz2`. Không gửi `.env`, key, token hoặc mật khẩu. Không cần audio/lyrics/timestamp cho V1.
 2. Kaggle → New Notebook → Import Notebook → chọn notebook V1. Có thể tải file notebook từ GitHub bằng Download raw file.
 3. Tạo private Dataset chứa hai file còn đuôi `.tsv.bz2`; Add Input vào notebook. Chỉ attach một bản mỗi file để auto-find không chọn nhầm.
-4. Bật Internet để cài thư viện. Dùng CPU, Python 3.10–3.12; không cần bật GPU.
-5. Chạy Run All. Cell đầu ghi code đã nhúng vào working và cài requirements; các bước training chạy trong subprocess mới, không cần chỉnh đường dẫn code.
+4. Bật Internet và dùng CPU. Notebook tạo môi trường riêng với bộ thư viện đã pin. Nếu kernel nằm ngoài Python 3.10–3.12, notebook tải Python 3.11 qua uv.
+5. Chạy Run All. Notebook kiểm MD5 của hai file nén theo [Music4All-Onion v2 trên Zenodo](https://zenodo.org/records/15394646), rồi huấn luyện trong môi trường riêng. Kết quả được lưu trong `/kaggle/working`.
 6. Khi hoàn tất, xem bảng validation/test của popularity, content, ALS, hybrid; xem 10 bài gợi ý ví dụ. Nếu metric thấp/bằng 0, giữ nguyên kết quả.
-7. Save Version → Save & Run All để lưu outputs; tải ZIP được notebook tạo hoặc lấy ZIP trong Output. Không đóng phiên chưa lưu.
+7. Tải ZIP từ **Output → /kaggle/working** khi phiên chạy còn mở. Nếu muốn lưu phiên bản, dùng **Quick Save** kèm output files hoặc **Save & Run All** để chạy lại từ đầu.
 8. Gửi nhóm `metrics_summary.csv`, `config.json`, `v1_sampling.json`, `prepared/manifest.json`, ảnh bảng kết quả; gửi cả ZIP model/mapping qua Drive/private Dataset cho backend.
 
 ## V1 giới hạn gì để chạy nhẹ hơn?
@@ -39,14 +39,25 @@ Không hứa thời gian cụ thể trên Kaggle khi chưa đo runtime đó. V1 
 - `metrics.json`, `metrics_summary.csv`: metric/time của các phương pháp.
 - `v1_sampling.json`, `config.json`: mẫu và cấu hình thực tế.
 - `artifact_manifest.json`: hashes các artifact training.
-- `recommendations_example.json`: ví dụ gợi ý do notebook tạo sau training; không nằm trong manifest training ban đầu.
+- Notebook hiển thị 10 gợi ý ví dụ sau khi nạp lại artifact.
 
-Không có tên bài/audio trong input nên response là `Track <ID>`, metadata/audio path null. Đây là kết quả gợi ý nghiên cứu, chưa phát nhạc hoặc tự thay model trong `/research`.
+### Dùng ZIP trên `/research`
 
-## Việc của các bạn khác khi training chạy
+Giải nén ZIP vào `artifacts/`. Từ root repo, trỏ đến thư mục chứa `artifact_manifest.json` rồi chạy backend và frontend:
 
-- **Backend:** chốt contract ID dạng chuỗi, nạp artifact/mapping đúng version một lần, thêm API ALS và tests; không train trong request, không tự tạo/reset database.
-- **Frontend:** chuẩn bị UI chọn genre/user, danh sách Top-N và lý do, loading/error/empty; hiển thị Track ID khi thiếu metadata, không bật Play khi chưa có audio.
+```bash
+uv sync --project backend --locked --group als --python 3.11
+MUSIC4ALL_ALS_RUN="$PWD/artifacts/music4all-v1-<run-id>" OPENBLAS_NUM_THREADS=1 \
+  uv run --project backend --locked --group als --python 3.11 \
+  python -m uvicorn app.research_demo:app --app-dir backend --host 127.0.0.1 --port 8001
+```
+
+Trong terminal khác, chạy `npm --prefix frontend ci` và `npm --prefix frontend run dev`, rồi mở `http://localhost:3000/research`. Backend kiểm hash các file cần cho inference và nạp model một lần khi khởi động. Khi không cấu hình `MUSIC4ALL_ALS_RUN`, app dùng artifact SQLite theo [hướng dẫn Item-kNN](MUSIC4ALL_LOCAL_DEMO.md). Nếu đã cấu hình ALS mà artifact bị thiếu hoặc sai, route research trả 503.
+
+`GET /api/v1/research/info` trả tên, phiên bản mô hình và quy mô train. `POST /api/v1/research/recommendations` nhận `user_id` tùy chọn, `genres` (tối đa 10), `recent_track_ids` (tối đa 5, mới nhất đứng trước) và `limit` (1–50). Bỏ `user_id` để chạy cold start. ID dạng chuỗi phân biệt hoa thường; API trả 404 với user hoặc recent track lạ, 422 với genre hoặc tham số sai. Kết quả gồm gợi ý Top-N, điểm thành phần, lý do theo thành phần đóng góp lớn nhất và phiên bản model. Với Onion, tên hiển thị là `Track <ID>`, metadata và URL audio là `null`. Luồng này dùng cho demo local cùng hồ sơ nghe mẫu.
+
+## Sau run V1
+
 - **Người tổng hợp báo cáo:** ghi đúng sample/hash split, số user/item/pairs, so sánh metric; dùng validation để chọn cấu hình, giữ test cho báo cáo cuối.
 - **Data:** xin Music4All gốc, bổ sung metadata/audio 30 giây sau; tải timestamp khi làm đánh giá theo thời gian.
 

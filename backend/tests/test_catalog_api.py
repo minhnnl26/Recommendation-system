@@ -1,4 +1,4 @@
-from datetime import date, datetime, timezone
+from datetime import UTC, date, datetime
 from typing import Literal
 from uuid import UUID
 
@@ -12,7 +12,7 @@ from app.repositories.catalog_repository import CatalogDatabaseError
 SONG_ID = UUID("00000000-0000-4000-8000-000000000001")
 ARTIST_ID = UUID("11111111-1111-4111-8111-111111111111")
 ALBUM_ID = UUID("aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa1")
-NOW = datetime(2026, 9, 21, 9, 0, tzinfo=timezone.utc)
+NOW = datetime(2026, 9, 21, 9, 0, tzinfo=UTC)
 
 
 def make_song_row() -> dict[str, object]:

@@ -88,3 +88,13 @@ values
   ('00000000-0000-4000-8000-000000000006', '22222222-2222-4222-8222-222222222222', 'primary', 0)
 on conflict (song_id, artist_id, role) do update
 set artist_order = excluded.artist_order;
+
+update public.songs
+set preview_url = '/api/v1/previews/' || substring(external_id from 6) || '.wav',
+    duration_ms = 24000,
+    license_name = 'Original generated demo preview',
+    can_stream = true
+where source_provider = 'demo' and external_id in (
+  'song-night-bus', 'song-glass-avenue', 'song-parking-lot-stars',
+  'song-blue-kitchen', 'song-paper-sun'
+);

@@ -5,6 +5,7 @@ import bz2
 import csv
 import json
 import shutil
+from itertools import islice
 from pathlib import Path
 
 import duckdb
@@ -21,9 +22,12 @@ from data_utils import (
 )
 
 
-def decompress(source, target):
+def decompress(source, target, max_rows=None):
     with bz2.open(source, "rb") as reader, target.open("wb") as writer:
-        shutil.copyfileobj(reader, writer, length=8 * 1024 * 1024)
+        if max_rows is None:
+            shutil.copyfileobj(reader, writer, length=8 * 1024 * 1024)
+        else:
+            writer.writelines(islice(reader, max_rows + 1))
 
 
 def prepare(config):
@@ -72,6 +76,15 @@ def prepare(config):
     split = config.get("split", "temporal")
     if split not in {"temporal", "hash"}:
         raise ValueError("split must be temporal or hash")
+    max_temporal_events = config.get("max_temporal_events")
+    if max_temporal_events is not None and (
+        split != "temporal"
+        or type(max_temporal_events) is not int
+        or max_temporal_events < 1
+    ):
+        raise ValueError(
+            "max_temporal_events requires a positive integer and temporal split"
+        )
     source_name = (
         "userid_trackid_timestamp.tsv.bz2"
         if split == "temporal"
@@ -86,7 +99,7 @@ def prepare(config):
     print(
         "Decompressing interaction file into scratch (not notebook output)", flush=True
     )
-    decompress(source, raw)
+    decompress(source, raw, max_temporal_events)
     with raw.open(encoding="utf-8") as stream:
         header = next(csv.reader(stream, delimiter="\t"))
     expected = ["user_id", "track_id", "timestamp" if split == "temporal" else "count"]
@@ -160,6 +173,11 @@ def prepare(config):
                 "test_start": str(cuts[1]),
                 "duplicates": "identical source events retained as listens",
             }
+            if max_temporal_events is not None:
+                split_detail.update(
+                    source_scope="Source-order prefix of timestamped events",
+                    max_source_events=max_temporal_events,
+                )
         else:
             db.execute("""CREATE TABLE raw_counts AS SELECT s.user_id, c.item_index,
                 try_cast(s.value AS BIGINT) AS plays, s.value

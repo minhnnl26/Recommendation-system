@@ -1,0 +1,45 @@
+name: Project checks
+
+on: [push, pull_request]
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --locked --group als --python 3.11
+        working-directory: backend
+      - run: |
+          uv run --locked --group als pytest -m "not integration and not research_integration"
+          uv run --locked ruff check .
+          uv run --locked ruff format --check .
+        working-directory: backend
+        env:
+          OPENBLAS_NUM_THREADS: "1"
+  frontend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+        working-directory: frontend
+      - run: npm run lint && npm run build
+        working-directory: frontend
+  training:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --locked --python 3.11
+        working-directory: recommender/training
+      - run: |
+          uv run --project recommender/training --locked pytest -q -c recommender/training/pyproject.toml recommender/training/tests
+          python3 scripts/build_kaggle_v1_notebook.py
+          git diff --exit-code -- recommender/notebooks/music4all_kaggle_v1_quick.ipynb
+        env:
+          OPENBLAS_NUM_THREADS: "1"

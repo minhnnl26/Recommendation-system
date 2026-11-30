@@ -12,12 +12,14 @@ import {
   adjacentSong,
   artistsInOrder,
   formatPlaybackTime,
-  isPlayableSong,
+  previewSource,
 } from "@/lib/playback";
 import type { Song } from "@/types/catalog";
+import type { ListenerEvent } from "@/lib/listener";
 
 export type AudioPlayerHandle = {
   togglePlay: () => void;
+  skip: () => void;
 };
 
 type AudioPlayerProps = {
@@ -26,24 +28,33 @@ type AudioPlayerProps = {
   playRequestId: number;
   onSongChange: (song: Song) => void;
   onPlayingChange: (playing: boolean) => void;
+  onListeningEvent?: (event: ListenerEvent) => void;
 };
 
 const AudioPlayer = forwardRef<AudioPlayerHandle, AudioPlayerProps>(
   function AudioPlayer(
-    { currentSong, queue, playRequestId, onSongChange, onPlayingChange },
+    { currentSong, queue, playRequestId, onSongChange, onPlayingChange, onListeningEvent },
     ref,
   ) {
     const audioRef = useRef<HTMLAudioElement | null>(null);
     const lastPlayRequestId = useRef(0);
+    const listeningCallback = useRef(onListeningEvent);
+    const emit = useRef<(type: ListenerEvent["event_type"]) => void>(() => {});
     const [isPlaying, setIsPlaying] = useState(false);
     const [isLoading, setIsLoading] = useState(false);
     const [playbackError, setPlaybackError] = useState<string | null>(null);
     const [currentTime, setCurrentTime] = useState(0);
     const [duration, setDuration] = useState(0);
 
+    useEffect(() => { listeningCallback.current = onListeningEvent; }, [onListeningEvent]);
+
     useImperativeHandle(
       ref,
       () => ({
+        skip() {
+          const audio = audioRef.current;
+          if (audio && !audio.ended && !audio.error && audio.played.length > 0) emit.current("skip");
+        },
         togglePlay() {
           const audio = audioRef.current;
           if (!audio || !currentSong) return;
@@ -65,6 +76,26 @@ const AudioPlayer = forwardRef<AudioPlayerHandle, AudioPlayerProps>(
     useEffect(() => {
       const audio = audioRef.current ?? new Audio();
       audioRef.current = audio;
+      let listenedMs = 0;
+      let listeningSince: number | null = null;
+
+      const stopTimer = () => {
+        if (listeningSince === null) return;
+        listenedMs += performance.now() - listeningSince;
+        listeningSince = null;
+      };
+      const startTimer = () => { listeningSince ??= performance.now(); };
+      emit.current = (event_type) => {
+        if (!currentSong) return;
+        const elapsed = listenedMs + (listeningSince === null ? 0 : performance.now() - listeningSince);
+        listeningCallback.current?.({
+          song_id: currentSong.id,
+          event_type,
+          position_ms: Math.round(audio.currentTime * 1000),
+          listened_ms: Math.round(elapsed),
+          duration_ms: Number.isFinite(audio.duration) ? Math.round(audio.duration * 1000) : undefined,
+        });
+      };
 
       const handleLoadStart = () => setIsLoading(true);
       const handleCanPlay = () => setIsLoading(false);
@@ -73,16 +104,22 @@ const AudioPlayer = forwardRef<AudioPlayerHandle, AudioPlayerProps>(
       const handlePlay = () => {
         setIsPlaying(true);
         onPlayingChange(true);
+        emit.current("play");
       };
       const handlePause = () => {
+        stopTimer();
         setIsPlaying(false);
         onPlayingChange(false);
+        if (!audio.ended && !audio.error) emit.current("pause");
       };
       const handleEnded = () => {
+        stopTimer();
         setIsPlaying(false);
         onPlayingChange(false);
+        emit.current("complete");
       };
       const handleError = () => {
+        stopTimer();
         setIsLoading(false);
         setIsPlaying(false);
         onPlayingChange(false);
@@ -94,11 +131,15 @@ const AudioPlayer = forwardRef<AudioPlayerHandle, AudioPlayerProps>(
       audio.addEventListener("loadedmetadata", handleLoadedMetadata);
       audio.addEventListener("timeupdate", handleTimeUpdate);
       audio.addEventListener("play", handlePlay);
+      audio.addEventListener("playing", startTimer);
+      audio.addEventListener("waiting", stopTimer);
+      audio.addEventListener("seeking", stopTimer);
       audio.addEventListener("pause", handlePause);
       audio.addEventListener("ended", handleEnded);
       audio.addEventListener("error", handleError);
 
-      if (!currentSong || !isPlayableSong(currentSong)) {
+      const source = currentSong ? previewSource(currentSong) : null;
+      if (!source) {
         audio.pause();
         audio.removeAttribute("src");
         audio.load();
@@ -112,7 +153,7 @@ const AudioPlayer = forwardRef<AudioPlayerHandle, AudioPlayerProps>(
         setCurrentTime(0);
         setDuration(0);
         setPlaybackError(null);
-        audio.src = currentSong.preview_url ?? "";
+        audio.src = source;
         audio.load();
 
         if (playRequestId > lastPlayRequestId.current) {
@@ -131,6 +172,9 @@ const AudioPlayer = forwardRef<AudioPlayerHandle, AudioPlayerProps>(
         audio.removeEventListener("loadedmetadata", handleLoadedMetadata);
         audio.removeEventListener("timeupdate", handleTimeUpdate);
         audio.removeEventListener("play", handlePlay);
+        audio.removeEventListener("playing", startTimer);
+        audio.removeEventListener("waiting", stopTimer);
+        audio.removeEventListener("seeking", stopTimer);
         audio.removeEventListener("pause", handlePause);
         audio.removeEventListener("ended", handleEnded);
         audio.removeEventListener("error", handleError);
@@ -151,6 +195,7 @@ const AudioPlayer = forwardRef<AudioPlayerHandle, AudioPlayerProps>(
       if (!audio || !Number.isFinite(nextTime)) return;
       audio.currentTime = nextTime;
       setCurrentTime(nextTime);
+      emit.current("seek");
     }
 
     function toggleAudio() {
