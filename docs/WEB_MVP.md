@@ -50,4 +50,6 @@ Blueprint `render.yaml` cấu hình hai dịch vụ Free ở Singapore, dùng Su
 
 Demo cloud có thể dùng năm preview tổng hợp khi áp dụng `supabase/seed.sql` vào project demo mới. Trước lần trình bày, mở web và kiểm `/health` của API để dịch vụ Free khởi động lại nếu đã tạm dừng. [Giới hạn Render Free](https://render.com/docs/free)
 
+Để kiểm tra đăng nhập trên cloud, dùng địa chỉ email của một thành viên hiện có trong tổ chức Supabase. Dịch vụ email mặc định chỉ gửi thư xác nhận cho các địa chỉ này. Cấu hình SMTP riêng trước khi mở đăng ký cho người dùng khác. Sau khi đăng nhập, phát **Night Bus**, lưu bài vào playlist và kiểm tra mục **Bài tiếp theo**. [Gửi email xác thực qua SMTP](https://supabase.com/docs/guides/auth/auth-smtp)
+
 Blueprint giữ trình nghe nhạc trên cloud và đặt `NEXT_PUBLIC_RESEARCH_ENABLED=false`. Research API chạy local theo [hướng dẫn Kaggle V1](KAGGLE_V1_QUICKSTART.md) cùng artifact có lịch sử huấn luyện.
