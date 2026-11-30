@@ -37,6 +37,25 @@ uv run --project recommender/training python recommender/training/prepare.py --c
 uv run --project recommender/training python recommender/training/train.py --config recommender/training/configs/temporal_sample.json
 ```
 
+## So sánh đặc trưng nội dung
+
+Giữ mô hình ALS và trọng số hybrid đã có, rồi thay đặc trưng dùng để tính độ tương đồng nội dung. Cả ba lượt dùng cùng 500 user validation của mẫu temporal. Tags dùng trọng số gốc từ `id_tags_dict.tsv.bz2`, tính IDF trên catalog và chuẩn hóa L2. Musicnn dùng 50 giá trị mỗi bài và cũng chuẩn hóa L2. Hai file nguồn khớp MD5 Zenodo.
+
+| Đặc trưng | Số bài có đặc trưng | Content Recall@10 | Content NDCG@10 | Hybrid Recall@10 | Hybrid NDCG@10 |
+|---|---:|---:|---:|---:|---:|
+| Genre | 109.242 | 0,00129 | 0,00448 | 0,01647 | 0,05153 |
+| Tags | 88.092 | 0,00413 | 0,01433 | 0,01639 | 0,05357 |
+| Musicnn | 109.268 | 0,00034 | 0,00081 | 0,01382 | 0,04611 |
+
+Tags đạt NDCG@10 cao nhất trong phép so sánh validation này. Điểm chưa được đo trên test cho hai bộ đặc trưng bổ sung. Web demo tiếp tục dùng model Kaggle V1.
+
+```bash
+uv run --project recommender/training python recommender/training/compare_content.py \
+  artifacts/music4all-temporal-sample \
+  data/raw/music4all-onion/id_tags_dict.tsv.bz2 \
+  data/raw/music4all-onion/id_musicnn.tsv.bz2
+```
+
 ## Thử phân loại thể loại bằng đặc trưng audio
 
 Huấn luyện One-vs-Rest SGD logistic từ 50 đặc trưng musicnn theo track. Train/validation/test có 87.392 / 10.924 / 10.925 bài. Giữ 335 nhãn đủ hỗ trợ, chọn threshold 0,35 trên validation. Test micro-F1 đạt 0,04112 và macro-F1 đạt 0,03159. Hai điểm thấp cho thấy mô hình thử nghiệm này chưa phù hợp để tự gán thể loại trong ứng dụng. Cách chia hiện tại tách theo track và có thể trùng nghệ sĩ giữa các split.
