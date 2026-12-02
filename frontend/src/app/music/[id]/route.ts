@@ -1,19 +1,18 @@
-import tracks from "@/lib/recommendation-demo/tracks.json";
+import { findOpenAudio } from "@/lib/open-catalog";
 
 export const dynamic = "force-dynamic";
 
 export async function GET(request: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const track = tracks.find((entry) => entry.id === id);
-  if (!track) return new Response(null, { status: 404 });
-
   const range = request.headers.get("range");
   if (range && !/^bytes=(?:\d{1,12}-\d{0,12}|-\d{1,12})$/.test(range)) {
     return new Response(null, { status: 416 });
   }
 
   try {
-    const upstream = await fetch(track.audio, {
+    const audioUrl = await findOpenAudio(id);
+    if (!audioUrl) return new Response(null, { status: 404 });
+    const upstream = await fetch(audioUrl, {
       cache: "no-store",
       redirect: "error",
       headers: { "Accept-Encoding": "identity", ...(range ? { Range: range } : {}) },

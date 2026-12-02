@@ -61,7 +61,7 @@ const AudioPlayer = forwardRef<AudioPlayerHandle, AudioPlayerProps>(
 
           if (audio.paused) {
             void audio.play().catch(() => {
-              setPlaybackError("This preview could not be played in your browser.");
+              setPlaybackError("Trình duyệt chưa phát được bản thu này.");
               setIsPlaying(false);
               onPlayingChange(false);
             });
@@ -123,7 +123,7 @@ const AudioPlayer = forwardRef<AudioPlayerHandle, AudioPlayerProps>(
         setIsLoading(false);
         setIsPlaying(false);
         onPlayingChange(false);
-        setPlaybackError("This preview could not be loaded. Please choose another song.");
+        setPlaybackError("Chưa tải được bản thu. Bạn có thể chọn bài khác.");
       };
 
       audio.addEventListener("loadstart", handleLoadStart);
@@ -159,7 +159,7 @@ const AudioPlayer = forwardRef<AudioPlayerHandle, AudioPlayerProps>(
         if (playRequestId > lastPlayRequestId.current) {
           lastPlayRequestId.current = playRequestId;
           void audio.play().catch(() => {
-            setPlaybackError("This preview could not be played in your browser.");
+            setPlaybackError("Trình duyệt chưa phát được bản thu này.");
             setIsPlaying(false);
             onPlayingChange(false);
           });
@@ -203,7 +203,7 @@ const AudioPlayer = forwardRef<AudioPlayerHandle, AudioPlayerProps>(
       if (!audio) return;
       if (audio.paused) {
         void audio.play().catch(() => {
-          setPlaybackError("This preview could not be played in your browser.");
+          setPlaybackError("Trình duyệt chưa phát được bản thu này.");
         });
       } else {
         audio.pause();
@@ -259,7 +259,7 @@ const AudioPlayer = forwardRef<AudioPlayerHandle, AudioPlayerProps>(
           <span>{formatPlaybackTime(maxDuration)}</span>
         </div>
         <div aria-live="polite" className="audio-player-status" role="status">
-          {isLoading ? "Loading preview…" : playbackError ?? ""}
+          {isLoading ? "Đang tải bản thu…" : playbackError ?? ""}
         </div>
       </section>
     );

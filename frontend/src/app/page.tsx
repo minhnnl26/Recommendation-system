@@ -1,8 +1,11 @@
 import Link from "next/link";
 import OpenMusicPlayer from "@/components/open-music-player";
 import RecommendationExplorer from "@/components/recommendation-explorer";
+import { listOpenTracks } from "@/lib/open-catalog";
 import graph from "@/lib/recommendation-demo/graph.json";
 import "./discovery.css";
+
+export const revalidate = 120;
 
 const benchmarks = [
   ["item_knn", "Item-kNN"],
@@ -13,6 +16,19 @@ const benchmarks = [
 ] as const;
 const metric = new Intl.NumberFormat("vi-VN", { minimumFractionDigits: 5, maximumFractionDigits: 5 });
 const count = new Intl.NumberFormat("vi-VN");
+
+async function OpenCatalogSection() {
+  try {
+    const tracks = await listOpenTracks();
+    if (tracks.length) return <OpenMusicPlayer tracks={tracks} />;
+  } catch (error) {
+    console.error("Unable to load the public music catalog", error);
+  }
+  return <section className="discovery-section" id="nghe-nhac">
+    <h2>Thư viện nhạc</h2>
+    <p>Thư viện nhạc đang tạm gián đoạn. Bạn có thể tải lại trang để thử lại.</p>
+  </section>;
+}
 
 export default function Home() {
   return (
@@ -45,7 +61,7 @@ export default function Home() {
         </dl>
 
         <RecommendationExplorer />
-        <OpenMusicPlayer />
+        <OpenCatalogSection />
 
         <section className="discovery-section discovery-evaluation" id="danh-gia" aria-labelledby="evaluation-title">
           <div className="discovery-section-title">

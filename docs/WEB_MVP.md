@@ -1,6 +1,10 @@
 # Demo nghe nhạc và gợi ý
 
-Trang chủ có phần thử Item-kNN với sáu gu mẫu, kết hợp các bài đầu vào và so sánh với độ phổ biến. Mỗi kết quả giải thích bài đầu vào liên quan nhất và số người nghe chung trong tập huấn luyện. Phần nghe nhạc có tám bản thu đầy đủ từ Free Music Archive, kèm nghệ sĩ, nguồn và giấy phép theo từng bài. Mục Nghe tiếp trong catalog mở dùng thể loại chung và nghệ sĩ. Catalog nghe và Music4All-Onion dùng hệ ID độc lập.
+Trang chủ có phần thử Item-kNN với sáu gu mẫu, kết hợp các bài đầu vào và so sánh với độ phổ biến. Mỗi kết quả giải thích bài đầu vào liên quan nhất và số người nghe chung trong tập huấn luyện. Catalog nghe và Music4All-Onion dùng hệ ID độc lập.
+
+Phần **Thư viện nhạc** đọc các bản thu có giọng hát từ view `open_music_catalog` trong Supabase. Migration `202612020001_fma_open_music_catalog.sql` nhập 147 bài từ 10 nghệ sĩ và 14 album vào bảng `songs`, `artists`, `albums` và `song_artists` hiện có. Các bài có giấy phép CC BY hoặc CC BY-SA ghi trên trang nguồn; mỗi URL MP3 đã được kiểm tra bằng yêu cầu HTTP Range. PostgreSQL lưu metadata và URL. Trình phát truyền MP3 từ CDN của Free Music Archive qua route `/music/[id]` với hỗ trợ tua. [Hướng dẫn cấp phép của FMA](https://freemusicarchive.org/License_Guide)
+
+Mục **Nghe tiếp** xếp hạng ứng viên theo độ tương đồng cosine của thể loại, ưu tiên thể loại hiếm trong catalog và cộng điểm cho cùng nghệ sĩ. Người dùng có thể đánh dấu nhiều bài hợp gu để đổi hồ sơ ngay trong phiên. Mỗi kết quả nêu thể loại chung hoặc nghệ sĩ, và có thể phát trực tiếp.
 
 `/catalog` dùng Supabase Auth và catalog PostgreSQL. Gợi ý bài tiếp theo lấy tín hiệu từ nghệ sĩ trong phiên, bài yêu thích, bài nghe hết và độ phổ biến trong catalog. Trong tối đa 20 ứng viên, điểm được cộng khi một bài có ít nhất ba tài khoản nghe đủ 80% trong bảy ngày gần nhất. `/research` chạy thí nghiệm ALS trên ID Music4All-Onion và có [báo cáo Kaggle riêng](experiments/KAGGLE_V1_RUN.md). Hai catalog giữ hệ ID riêng.
 

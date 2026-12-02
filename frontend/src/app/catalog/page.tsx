@@ -98,11 +98,11 @@ function SongCard({
         </div>
 
         <p className={`availability ${playable ? "available" : "unavailable"}`}>
-          {playable ? (song.source_provider === "demo" ? "Bản nghe thử tạo cho demo · 24 giây" : "Available to play") : "Playback unavailable"}
+          {playable ? (song.source_provider === "demo" ? "Bản nghe thử tạo cho demo · 24 giây" : song.source_provider === "fma" ? "Phát bản đầy đủ" : "Có thể phát") : "Chưa thể phát"}
         </p>
-        {song.source_provider === "jamendo" && song.external_url && song.license_url && (
+        {["fma", "jamendo"].includes(song.source_provider) && song.external_url && song.license_url && (
           <p className="artist-line">
-            <a href={song.external_url}>Jamendo</a>{" · "}<a href={song.license_url}>{song.license_name}</a>
+            <a href={song.external_url}>{song.source_provider === "fma" ? "Free Music Archive" : "Jamendo"}</a>{" · "}<a href={song.license_url}>{song.license_name}</a>
           </p>
         )}
         {children}

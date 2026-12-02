@@ -2,6 +2,9 @@ import type { ArtistSummary, Song } from "@/types/catalog";
 
 export function previewSource(song: Song): string | null {
   if (song.status !== "ready" || !song.can_stream || !song.preview_url?.trim()) return null;
+  if (song.source_provider === "fma") {
+    return /^[a-z0-9][a-z0-9-]{0,63}$/.test(song.external_id) ? `/music/${song.external_id}` : null;
+  }
 
   try {
     const preview = song.preview_url.trim();
