@@ -1,4 +1,5 @@
 import Link from "next/link";
+import MusicSearch from "@/components/music-search";
 import OpenMusicPlayer from "@/components/open-music-player";
 import RecommendationExplorer from "@/components/recommendation-explorer";
 import { listOpenTracks } from "@/lib/open-catalog";
@@ -24,8 +25,8 @@ async function OpenCatalogSection() {
   } catch (error) {
     console.error("Unable to load the public music catalog", error);
   }
-  return <section className="discovery-section" id="nghe-nhac">
-    <h2>Thư viện nhạc</h2>
+  return <section className="discovery-section" id="thu-vien-mo">
+    <h2>Thư viện nhạc mở</h2>
     <p>Thư viện nhạc đang tạm gián đoạn. Bạn có thể tải lại trang để thử lại.</p>
   </section>;
 }
@@ -60,6 +61,7 @@ export default function Home() {
           <div><dt>NDCG@10 trên test</dt><dd>{metric.format(graph.benchmarks.item_knn.ndcg)}</dd></div>
         </dl>
 
+        <MusicSearch canSearchVideos={Boolean(process.env.YOUTUBE_DATA_API_KEY?.trim())} />
         <RecommendationExplorer />
         <OpenCatalogSection />
 

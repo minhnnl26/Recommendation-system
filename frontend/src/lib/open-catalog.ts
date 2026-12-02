@@ -1,4 +1,5 @@
 import { formatPlaybackTime } from "@/lib/playback";
+import starterTracks from "@/lib/recommendation-demo/tracks.json";
 
 export type OpenTrack = {
   id: string;
@@ -41,7 +42,13 @@ export async function listOpenTracks(): Promise<OpenTrack[]> {
   const rows = await readCatalog<CatalogRow[]>("open_music_catalog", new URLSearchParams({
     select: "external_id,title,artist,album,external_url,license_url,license_name,duration_ms,tags",
     order: "artist.asc,title.asc,external_id.asc",
-  }));
+  })).catch(() => []);
+  if (!rows.length) {
+    return starterTracks.map(({ id, title, artist, album, source, license, duration, tags }) => ({
+      id, title, artist, album, source, license, duration, tags,
+      licenseName: license.includes("/4.0/") ? "CC BY 4.0" : "CC BY 3.0",
+    }));
+  }
   return rows.map((row) => ({
     id: row.external_id,
     title: row.title,
@@ -61,9 +68,10 @@ export async function findOpenAudio(id: string): Promise<string | null> {
     select: "preview_url",
     external_id: `eq.${id}`,
     limit: "1",
-  }));
-  if (!row) return null;
-  const audio = new URL(row.preview_url);
+  })).catch(() => []);
+  const source = row?.preview_url ?? starterTracks.find((track) => track.id === id)?.audio;
+  if (!source) return null;
+  const audio = new URL(source);
   if (audio.origin !== "https://files.freemusicarchive.org" || audio.username || audio.password ||
       audio.search || audio.hash || !/^\/storage-freemusicarchive-org\/(?:music|tracks)\//.test(audio.pathname) ||
       !/\.mp3$/i.test(audio.pathname)) return null;

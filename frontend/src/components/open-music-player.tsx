@@ -62,11 +62,11 @@ export default function OpenMusicPlayer({ tracks }: { tracks: OpenTrack[] }) {
   }
 
   return (
-    <section className="discovery-section open-music" id="nghe-nhac" aria-labelledby="open-music-title">
+    <section className="discovery-section open-music" id="thu-vien-mo" aria-labelledby="open-music-title">
       <div className="discovery-section-title">
         <div>
           <p className="discovery-kicker">Free Music Archive</p>
-          <h2 id="open-music-title">Thư viện nhạc</h2>
+          <h2 id="open-music-title">Thư viện nhạc mở</h2>
         </div>
         <p className="discovery-section-description">{tracks.length} bản thu đầy đủ có giọng hát. Chọn bài hợp gu để đổi gợi ý và bấm phát ngay.</p>
       </div>
@@ -116,7 +116,7 @@ export default function OpenMusicPlayer({ tracks }: { tracks: OpenTrack[] }) {
           />
           <div className="open-music-credits">
             {(position > 0 || playing) && <span>{formatPlaybackTime(position)} / {current.duration}</span>}
-            <a href={current.source}>Bản thu gốc ↗</a>
+            <a href={current.source}>Nguồn bản thu ↗</a>
             <a href={current.license}>{current.licenseName} ↗</a>
           </div>
           {error && <p role="alert">Trình phát chưa tải được bản thu. Bạn có thể mở bản thu gốc ở trên.</p>}
