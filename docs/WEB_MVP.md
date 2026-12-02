@@ -1,6 +1,21 @@
 # Demo nghe nhạc và gợi ý
 
+Trang chủ có phần thử Item-kNN với sáu gu mẫu, kết hợp các bài đầu vào và so sánh với độ phổ biến. Mỗi kết quả giải thích bài đầu vào liên quan nhất và số người nghe chung trong tập huấn luyện. Phần nghe nhạc có tám bản thu đầy đủ từ Free Music Archive, kèm nghệ sĩ, nguồn và giấy phép theo từng bài. Mục Nghe tiếp trong catalog mở dùng thể loại chung và nghệ sĩ. Catalog nghe và Music4All-Onion dùng hệ ID độc lập.
+
 `/catalog` dùng Supabase Auth và catalog PostgreSQL. Gợi ý bài tiếp theo lấy tín hiệu từ nghệ sĩ trong phiên, bài yêu thích, bài nghe hết và độ phổ biến trong catalog. Trong tối đa 20 ứng viên, điểm được cộng khi một bài có ít nhất ba tài khoản nghe đủ 80% trong bảy ngày gần nhất. `/research` chạy thí nghiệm ALS trên ID Music4All-Onion và có [báo cáo Kaggle riêng](experiments/KAGGLE_V1_RUN.md). Hai catalog giữ hệ ID riêng.
+
+## Tái tạo phần thử Item-kNN công khai
+
+Chạy [benchmark temporal](experiments/ONION_FOLLOWUP.md#benchmark-chính-trên-5-triệu-lượt-nghe), sau đó xuất tập hàng xóm từ đúng artifact vừa đánh giá.
+
+```bash
+uv run --project recommender/training --locked python recommender/training/export_public_demo.py \
+  artifacts/music4all-temporal-benchmark \
+  artifacts/music4all-temporal-benchmark/final_benchmark.json \
+  frontend/src/lib/recommendation-demo/graph.json
+```
+
+File công khai chứa 12 bài đầu vào, tối đa 24 hàng xóm mỗi bài, thông tin thể loại và điểm tổng hợp. Ngưỡng công bố là năm người nghe chung. Trang demo cộng độ tương đồng cosine cho các bài đầu vào có trọng số như nhau. Bảng kết quả học thuật dùng lịch sử train có trọng số và tập ứng viên đầy đủ theo giao thức đã công bố. ID người dùng, ma trận và artifact gốc nằm trong `artifacts/` local. [Music4All-Onion v2](https://zenodo.org/records/15394646)
 
 ## Chạy local
 

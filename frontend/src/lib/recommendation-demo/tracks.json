@@ -1,0 +1,122 @@
+[
+  {
+    "id": "let-it-in",
+    "title": "Let It In",
+    "artist": "Josh Woodward",
+    "album": "Ashes",
+    "source": "https://freemusicarchive.org/music/Josh_Woodward/Ashes/JoshWoodward-Ashes-01-LetItIn/",
+    "license": "https://creativecommons.org/licenses/by/3.0/",
+    "duration": "4:01",
+    "audio": "https://files.freemusicarchive.org/storage-freemusicarchive-org/music/blocSonic/Josh_Woodward/Ashes/Josh_Woodward_-_01_-_Let_It_In.mp3",
+    "tags": [
+      "Folk",
+      "Rock",
+      "Singer-songwriter"
+    ]
+  },
+  {
+    "id": "california",
+    "title": "California Lullabye",
+    "artist": "Josh Woodward",
+    "album": "The Beautiful Machine",
+    "source": "https://freemusicarchive.org/music/Josh_Woodward/The_Beautiful_Machine/JoshWoodward-TBM-01-CaliforniaLullabye/",
+    "license": "https://creativecommons.org/licenses/by/4.0/",
+    "duration": "4:14",
+    "audio": "https://files.freemusicarchive.org/storage-freemusicarchive-org/music/blocSonic/Josh_Woodward/The_Beautiful_Machine/Josh_Woodward_-_01_-_California_Lullabye.mp3",
+    "tags": [
+      "Folk",
+      "Pop",
+      "Singer-songwriter"
+    ]
+  },
+  {
+    "id": "andy-time",
+    "title": "Don't You Think It's Time?",
+    "artist": "Andy G. Cohen",
+    "album": "Through The Lens",
+    "source": "https://freemusicarchive.org/music/Andy_G_Cohen/Through_The_Lens/Andy_G_Cohen_-_Dont_You_Think_Its_Time/",
+    "license": "https://creativecommons.org/licenses/by/4.0/",
+    "duration": "3:02",
+    "audio": "https://files.freemusicarchive.org/storage-freemusicarchive-org/music/Music_for_Video/Andy_G_Cohen/Through_The_Lens/Andy_G_Cohen_-_05_-_Dont_You_Think_Its_Time.mp3",
+    "tags": [
+      "Folk",
+      "Indie Rock",
+      "Acoustic"
+    ]
+  },
+  {
+    "id": "evolution",
+    "title": "Evolution",
+    "artist": "Josh Woodward",
+    "album": "The Beautiful Machine",
+    "source": "https://freemusicarchive.org/music/Josh_Woodward/The_Beautiful_Machine/JoshWoodward-TBM-05-Evolution/",
+    "license": "https://creativecommons.org/licenses/by/4.0/",
+    "duration": "3:57",
+    "audio": "https://files.freemusicarchive.org/storage-freemusicarchive-org/music/blocSonic/Josh_Woodward/The_Beautiful_Machine/Josh_Woodward_-_09_-_Evolution.mp3",
+    "tags": [
+      "Pop",
+      "Folk",
+      "Singer-songwriter"
+    ]
+  },
+  {
+    "id": "black-math-change",
+    "title": "This Love's Got to Change",
+    "artist": "Black Math",
+    "album": "Phantom Power",
+    "source": "https://freemusicarchive.org/music/Black_Math/Counterfeit_Unrealities/03_This_Loves_Got_to_Change_1538/",
+    "license": "https://creativecommons.org/licenses/by/3.0/",
+    "duration": "2:23",
+    "audio": "https://files.freemusicarchive.org/storage-freemusicarchive-org/music/no_curator/Black_Math/Phantom_Power/Black_Math_-_01_-_This_Loves_Got_to_Change.mp3",
+    "tags": [
+      "Rock",
+      "New Wave",
+      "Electronic",
+      "Pop"
+    ]
+  },
+  {
+    "id": "black-math-suck",
+    "title": "Suck City",
+    "artist": "Black Math",
+    "album": "Phantom Power",
+    "source": "https://freemusicarchive.org/music/Black_Math/Counterfeit_Unrealities/08_Suck_City_1307/",
+    "license": "https://creativecommons.org/licenses/by/3.0/",
+    "duration": "2:04",
+    "audio": "https://files.freemusicarchive.org/storage-freemusicarchive-org/music/no_curator/Black_Math/Phantom_Power/Black_Math_-_03_-_Suck_City.mp3",
+    "tags": [
+      "Rock",
+      "New Wave",
+      "Electronic",
+      "Pop"
+    ]
+  },
+  {
+    "id": "race-forever",
+    "title": "The Race Forever",
+    "artist": "Monroeville Music Center",
+    "album": "Choose Your Own Adventure",
+    "source": "https://freemusicarchive.org/music/Monroeville_Music_Center/Choose_Your_Own_Adventure/The_Race_Forever/",
+    "license": "https://creativecommons.org/licenses/by/3.0/",
+    "duration": "1:48",
+    "audio": "https://files.freemusicarchive.org/storage-freemusicarchive-org/music/WFMU/Monroeville_Music_Center/Choose_Your_Own_Adventure/Monroeville_Music_Center_-_03_-_The_Race_Forever.mp3",
+    "tags": [
+      "Synth Pop",
+      "Electronic"
+    ]
+  },
+  {
+    "id": "reality-machine",
+    "title": "The Reality Machine",
+    "artist": "Monroeville Music Center",
+    "album": "Choose Your Own Adventure",
+    "source": "https://freemusicarchive.org/music/Monroeville_Music_Center/Choose_Your_Own_Adventure/The_Reality_Machine/",
+    "license": "https://creativecommons.org/licenses/by/3.0/",
+    "duration": "4:08",
+    "audio": "https://files.freemusicarchive.org/storage-freemusicarchive-org/music/WFMU/Monroeville_Music_Center/Choose_Your_Own_Adventure/Monroeville_Music_Center_-_05_-_The_Reality_Machine.mp3",
+    "tags": [
+      "Synth Pop",
+      "Electronic"
+    ]
+  }
+]

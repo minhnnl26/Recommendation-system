@@ -322,13 +322,14 @@ export default function CatalogPage() {
     <main className="catalog-page">
       <header className="catalog-header">
         <div>
-          <p className="eyebrow">Catalog</p>
-          <h1>Find your next track.</h1>
-          <p className="summary">Tìm bài hát, nghe thử và khám phá gợi ý theo phiên nghe.</p>
+          <p className="eyebrow">Thư viện nghe nhạc</p>
+          <h1>Nhạc của bạn</h1>
+          <p className="summary">Đăng nhập để lưu bài, tạo playlist và thử gợi ý theo phiên nghe.</p>
         </div>
-        <Link className="back-link" href="/">
-          Home
-        </Link>
+        <nav className="catalog-demo-links" aria-label="Trải nghiệm demo">
+          <Link className="back-link" href="/#goi-y">Thử Item-kNN ↗</Link>
+          <Link className="back-link" href="/#nghe-nhac">Nghe bản thu đầy đủ ↗</Link>
+        </nav>
       </header>
 
       <ListenerAccount onSession={handleSession} />
