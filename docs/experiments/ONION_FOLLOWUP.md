@@ -61,3 +61,51 @@ uv run --project recommender/training python recommender/training/compare_conten
 Huấn luyện One-vs-Rest SGD logistic từ 50 đặc trưng musicnn theo track. Train/validation/test có 87.392 / 10.924 / 10.925 bài. Giữ 335 nhãn đủ hỗ trợ, chọn threshold 0,35 trên validation. Test micro-F1 đạt 0,04112 và macro-F1 đạt 0,03159. Hai điểm thấp cho thấy mô hình thử nghiệm này chưa phù hợp để tự gán thể loại trong ứng dụng. Cách chia hiện tại tách theo track và có thể trùng nghệ sĩ giữa các split.
 
 Chi tiết đầu ra, ma trận và mô hình nằm trong `artifacts/`.
+
+## Benchmark chính trên 5 triệu lượt nghe
+
+Chạy ngày 2026-12-02 trên 5.000.000 lượt nghe đầu file timestamp của Music4All-Onion v2. Mẫu giữ 4.250 người dùng có train và 109.269 bài trong catalog. Sau khi gộp theo cặp user–bài hát, có 1.186.998 cặp train, 103.511 cặp validation và 88.710 cặp test. Cắt toàn cục theo thời gian tại 2013-08-18 04:25:38 UTC và 2013-12-01 22:28:02 UTC. Lấy 1.000 người dùng đủ điều kiện mỗi tập bằng seed 42 và dùng cùng nhóm người dùng cho mọi phương pháp. Khi tính điểm, mô hình chỉ dùng train. Khi xếp hạng test, loại các bài người dùng đã nghe trong train hoặc validation.
+
+| Phương pháp | Validation NDCG@10 | Test Recall@10 | Test NDCG@10 | Test MRR@10 | Test Precision@10 | Coverage@10 |
+|---|---:|---:|---:|---:|---:|---:|
+| Popularity | 0,01890 | 0,00577 | 0,02056 | 0,04733 | 0,01950 | 0,03% |
+| **Item-kNN** | **0,06467** | **0,01749** | **0,05395** | **0,10310** | **0,05010** | 3,69% |
+| BPR | 0,03548 | 0,01095 | 0,03197 | 0,07658 | 0,02840 | 6,15% |
+| ALS | 0,04904 | 0,01408 | 0,04409 | 0,08838 | 0,04170 | 3,80% |
+| Content genre | 0,00403 | 0,00096 | 0,00267 | 0,00720 | 0,00240 | 3,07% |
+| Content tags | 0,01181 | 0,00165 | 0,00682 | 0,01642 | 0,00630 | 3,03% |
+| Hybrid ALS + genre | 0,05267 | 0,01489 | 0,04542 | 0,09143 | 0,04280 | 3,68% |
+| Hybrid ALS + tags | 0,05350 | 0,01491 | 0,04586 | 0,09510 | 0,04240 | 3,60% |
+
+Item-kNN được chọn theo NDCG@10 cao nhất trên validation. Mô hình tính cosine từ ma trận tương tác nhị phân, giữ tối đa 101 hàng xóm mỗi bài kể cả chính nó, rồi cộng độ tương đồng theo `log1p(số lượt nghe)` của người dùng. BPR dùng 64 factors và 50 vòng huấn luyện. ALS và hai bản hybrid giữ cấu hình đã chọn ở thí nghiệm trước. Cả hai hybrid lấy thêm điểm độ phổ biến. Coverage là tỷ lệ bài được đề xuất ít nhất một lần trên toàn catalog. Kết quả đo trên mẫu đầu file và một cấu hình BPR, nên phạm vi kết luận giới hạn ở benchmark này.
+
+Trên test, Item-kNN cao hơn ALS 0,00986 NDCG@10, tương đương 22,4% tương đối. Khoảng tin cậy 95% của chênh lệch là [0,00155, 0,01855] qua bootstrap ghép cặp 2.000 lần theo người dùng. Mật độ của ma trận train là 0,2556%. Thời gian fit trên CPU cho ALS, Item-kNN và BPR lần lượt là 2,99 giây, 5,13 giây và 11,97 giây, đo riêng khỏi bước chuẩn bị và đánh giá.
+
+### Bài chưa có lượt nghe trong tập train
+
+Xếp hạng trong 76.589 bài chưa xuất hiện trong train. Test có 1.338 người dùng đủ điều kiện và 10.090 cặp liên quan; đánh giá 1.000 người dùng với seed 42.
+
+| Phương pháp | Recall@10 | NDCG@10 |
+|---|---:|---:|
+| Ngẫu nhiên | 0,000125 | 0,000084 |
+| Content genre | 0,000244 | 0,000382 |
+| Content tags | 0,000348 | 0,000708 |
+
+Tags có NDCG@10 cao nhất trong phép đo này, với điểm tuyệt đối rất thấp. Khoảng tin cậy ghép cặp 95% của chênh lệch tags trừ genre là [−0,000448, 0,001379], nên phép đo chưa đủ để phân biệt hai loại đặc trưng. Mô hình Item-kNN dựa trên tương tác nên các bài chưa từng được nghe cần nguồn tín hiệu nội dung riêng.
+
+### Tái lập và nạp lại mô hình
+
+Chạy từ root repo với các file timestamp, genre và tags dictionary trên Zenodo. Bước chuẩn bị tạo một thư mục run mới.
+
+```bash
+uv run --project recommender/training --locked python recommender/training/prepare.py \
+  --config recommender/training/configs/temporal_benchmark.json
+uv run --project recommender/training --locked python recommender/training/benchmark_temporal.py \
+  artifacts/music4all-temporal-benchmark artifacts/music4all-temporal-benchmark/final_benchmark.json \
+  --tags data/raw/music4all-onion/id_tags_dict.tsv.bz2
+uv run --project recommender/training --locked python recommender/training/benchmark_temporal.py \
+  artifacts/music4all-temporal-benchmark artifacts/music4all-temporal-benchmark/final_benchmark.json \
+  --demo-user
+```
+
+Lệnh demo kiểm checksum của model Item-kNN, ma trận và hai mapping, rồi trả về ID bài và điểm. Có thể truyền ID mẫu sau `--demo-user`. Model và lịch sử nghe được giữ local trong `artifacts/`.

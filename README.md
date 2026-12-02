@@ -106,4 +106,4 @@ Commit only `.env.example` files. Do not commit real `.env`, `.env.local`, servi
 
 ## Current Scope
 
-The Supabase catalog includes authentication, previews, playlists, listening events and next-track suggestions. The Music4All research demo supports SQLite Item-kNN and a verified ALS hybrid run. See [the demo and cloud configuration](docs/WEB_MVP.md) and [the follow-up experiments](docs/experiments/ONION_FOLLOWUP.md).
+The Supabase catalog includes authentication, previews, playlists, listening events and next-track suggestions. The Music4All research demo supports SQLite Item-kNN and a verified ALS hybrid run. The [temporal benchmark](docs/experiments/ONION_FOLLOWUP.md#benchmark-chính-trên-5-triệu-lượt-nghe) compares eight rankers and includes a local command to reload the selected Item-kNN model. See [the demo and cloud configuration](docs/WEB_MVP.md).
