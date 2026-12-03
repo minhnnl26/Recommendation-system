@@ -30,7 +30,7 @@ def decompress(source, target, max_rows=None):
             writer.writelines(islice(reader, max_rows + 1))
 
 
-def prepare(config):
+def prepare(config, timestamp_tsv=None):
     onion = Path(config["onion_root"])
     feature_path = onion / "id_genres_tf-idf.tsv.bz2"
     catalog_source = config.get("catalog_source", "original")
@@ -77,6 +77,7 @@ def prepare(config):
     if split not in {"temporal", "hash"}:
         raise ValueError("split must be temporal or hash")
     max_temporal_events = config.get("max_temporal_events")
+    sample_size = config.get("temporal_user_sample_size")
     if max_temporal_events is not None and (
         split != "temporal"
         or type(max_temporal_events) is not int
@@ -85,6 +86,18 @@ def prepare(config):
         raise ValueError(
             "max_temporal_events requires a positive integer and temporal split"
         )
+    if sample_size is not None and (
+        split != "temporal"
+        or max_temporal_events is not None
+        or type(sample_size) is not int
+        or sample_size < 1
+        or config.get("max_users") is not None
+    ):
+        raise ValueError(
+            "Temporal user sampling requires a full file scan and no other limit"
+        )
+    if timestamp_tsv is not None and sample_size is None:
+        raise ValueError("--timestamp-tsv requires temporal user sampling")
     source_name = (
         "userid_trackid_timestamp.tsv.bz2"
         if split == "temporal"
@@ -95,11 +108,13 @@ def prepare(config):
         raise ValueError(
             f"Required source missing: {source_name}; no silent split fallback"
         )
-    raw = temporary / "source.tsv"
-    print(
-        "Decompressing interaction file into scratch (not notebook output)", flush=True
-    )
-    decompress(source, raw, max_temporal_events)
+    raw = Path(timestamp_tsv) if timestamp_tsv is not None else temporary / "source.tsv"
+    if timestamp_tsv is None:
+        print(
+            "Decompressing interaction file into scratch (not notebook output)",
+            flush=True,
+        )
+        decompress(source, raw, max_temporal_events)
     with raw.open(encoding="utf-8") as stream:
         header = next(csv.reader(stream, delimiter="\t"))
     expected = ["user_id", "track_id", "timestamp" if split == "temporal" else "count"]
@@ -126,12 +141,40 @@ def prepare(config):
             [str(catalog_rows)],
         )
         db.execute(
-            "CREATE VIEW source AS SELECT user_id, track_id, "
+            "CREATE VIEW raw_source AS SELECT user_id, track_id, "
             + ("timestamp" if split == "temporal" else "count")
             + " AS value FROM read_csv('"
             + str(raw).replace("'", "''")
             + "', delim='\t', header=true, all_varchar=true, quote='', escape='')"
         )
+        sampling = None
+        if sample_size is not None:
+            print("Scanning the full interaction file to sample users", flush=True)
+            db.execute("""CREATE TABLE user_population AS
+                SELECT user_id, count(*) AS events FROM raw_source GROUP BY user_id""")
+            total_users, total_events, invalid_users = db.execute("""SELECT
+                count(*), sum(events), count(*) FILTER (WHERE user_id IS NULL OR trim(user_id) = '')
+                FROM user_population""").fetchone()
+            if invalid_users or sample_size > total_users:
+                raise ValueError(
+                    "Invalid users or requested sample exceeds the population"
+                )
+            db.execute(
+                """CREATE TABLE sampled_users AS SELECT user_id, events
+                FROM user_population ORDER BY sha256(? || ':' || user_id), user_id LIMIT ?""",
+                [str(config.get("seed", 42)), sample_size],
+            )
+            sampling = {
+                "population_users": total_users,
+                "population_source_rows": total_events,
+                "sampled_users": sample_size,
+                "seed": config.get("seed", 42),
+                "method": "Smallest SHA-256(seed:user_id), all timestamped rows for each selected user",
+            }
+            db.execute("""CREATE VIEW source AS SELECT raw_source.*
+                FROM raw_source SEMI JOIN sampled_users USING(user_id)""")
+        else:
+            db.execute("CREATE VIEW source AS SELECT * FROM raw_source")
         if split == "temporal":
             # Accept Unix seconds or ISO timestamps. Numeric timestamps are seconds,
             # not milliseconds; out-of-range years are rejected below.
@@ -177,6 +220,11 @@ def prepare(config):
                 split_detail.update(
                     source_scope="Source-order prefix of timestamped events",
                     max_source_events=max_temporal_events,
+                )
+            if sampling is not None:
+                split_detail.update(
+                    source_scope="User sample from the full timestamp file",
+                    user_sampling=sampling,
                 )
         else:
             db.execute("""CREATE TABLE raw_counts AS SELECT s.user_id, c.item_index,
@@ -236,10 +284,16 @@ def prepare(config):
             matrix = export_sparse(db, query, shape, prepared / f"{name}.npz")
             nnz[name] = matrix.nnz
             del matrix
-        source_rows = db.execute("SELECT count(*) FROM source").fetchone()[0]
-        retained_rows = db.execute(
-            "SELECT count(*) FROM source s JOIN catalog c USING(track_id)"
-        ).fetchone()[0]
+        if sampling is not None:
+            source_rows = db.execute(
+                "SELECT sum(events) FROM sampled_users"
+            ).fetchone()[0]
+            retained_rows = db.execute("SELECT count(*) FROM events").fetchone()[0]
+        else:
+            source_rows = db.execute("SELECT count(*) FROM source").fetchone()[0]
+            retained_rows = db.execute(
+                "SELECT count(*) FROM source s JOIN catalog c USING(track_id)"
+            ).fetchone()[0]
         all_users = db.execute("SELECT count(DISTINCT user_id) FROM pairs").fetchone()[
             0
         ]
@@ -292,5 +346,10 @@ def prepare(config):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--config", type=Path, required=True)
+    parser.add_argument(
+        "--timestamp-tsv",
+        type=Path,
+        help="Reuse a full TSV decompressed from the configured timestamp source",
+    )
     args = parser.parse_args()
-    prepare(json.loads(args.config.read_text()))
+    prepare(json.loads(args.config.read_text()), args.timestamp_tsv)

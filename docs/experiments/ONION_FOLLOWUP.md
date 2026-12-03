@@ -109,3 +109,45 @@ uv run --project recommender/training --locked python recommender/training/bench
 ```
 
 Lệnh demo kiểm checksum của model Item-kNN, ma trận và hai mapping, rồi trả về ID bài và điểm. Có thể truyền ID mẫu sau `--demo-user`. Model và lịch sử nghe được giữ local trong `artifacts/`.
+
+## Kiểm tra lặp lại trên mẫu người dùng từ toàn bộ file
+
+Ngày 2026-12-03, pipeline quét **252.984.396 lượt nghe** của 119.140 người. Chọn 3.000 người có SHA-256 của cặp seed 42 và ID nhỏ nhất, rồi giữ toàn bộ **6.471.064 lượt nghe** của họ. Catalog có 109.269 bài. Cutoff toàn cục theo UTC là 2017-03-10 07:37:21 cho validation và 2018-09-20 08:44:00 cho test. Tập train có 1.101.993 cặp user–bài, validation có 103.301 và test có 94.095 cặp chưa thấy trong các tập trước. Cùng 649 người đủ điều kiện trên validation và 492 người trên test được dùng cho mọi phương pháp.
+
+| Phương pháp | Validation NDCG@10 | Test NDCG@10 | Test Recall@10 |
+|---|---:|---:|---:|
+| Phổ biến | 0,02272 | 0,02903 | 0,00168 |
+| **Item-kNN** | **0,08429** | **0,08555** | **0,00560** |
+| ALS | 0,05929 | 0,06708 | 0,00488 |
+| BPR | 0,05153 | 0,04858 | 0,00337 |
+| Hybrid ALS + genre | 0,06500 | 0,07211 | 0,00458 |
+| Hybrid ALS + tags | 0,06623 | 0,07784 | 0,00525 |
+
+Item-kNN đứng đầu theo NDCG@10 trên validation và test. Chênh lệch với ALS trên test là 0,01847, với khoảng tin cậy bootstrap ghép cặp 95% [0,00501, 0,03248]. Recall@10 chia số bài trúng trong Top 10 cho toàn bộ số bài liên quan của mỗi người. Mẫu theo người dùng và mẫu đầu file có cutoff, nhóm người đánh giá và tập bài liên quan khác nhau. Báo cáo hai lần chạy riêng khi so sánh kết quả.
+
+### Bài chưa xuất hiện trong train
+
+Xếp hạng trong 67.166 bài có số lượt nghe train bằng 0. Dùng lịch sử train để tạo hồ sơ theo genre và tags. Mỗi tín hiệu được chia cho điểm lớn nhất trong nhóm ứng viên này trước khi trộn. Chọn trọng số theo NDCG@10 của 546 người validation, rồi đo trên 448 người test.
+
+| Phương pháp | Validation NDCG@10 | Test NDCG@10 | Test Recall@10 |
+|---|---:|---:|---:|
+| Ngẫu nhiên | 0,00042 | 0,00199 | 0,00037 |
+| **Genre** | **0,00772** | **0,00774** | **0,00101** |
+| Genre 75% + tags 25% | 0,00502 | 0,00563 | 0,00091 |
+| Genre 50% + tags 50% | 0,00543 | 0,00491 | 0,00059 |
+| Genre 25% + tags 75% | 0,00606 | 0,00432 | 0,00054 |
+| Tags | 0,00604 | 0,00418 | 0,00057 |
+
+Genre được chọn trên validation và cao hơn ngẫu nhiên trên test 0,00575, khoảng tin cậy 95% [0,00235, 0,00932]. Khoảng tin cậy chênh lệch với tags bao gồm 0. Cả ba cấu hình trộn không cải thiện điểm so với genre trong lần chạy này. Điểm tuyệt đối vẫn thấp.
+
+### Tái lập và trình diễn
+
+```bash
+uv run --project recommender/training --locked python recommender/training/prepare.py \
+  --config recommender/training/configs/temporal_user_benchmark.json
+uv run --project recommender/training --locked python recommender/training/benchmark_temporal.py \
+  artifacts/music4all-full-user-benchmark artifacts/music4all-full-user-benchmark/final_benchmark.json \
+  --tags data/raw/music4all-onion/id_tags_dict.tsv.bz2
+```
+
+Nếu đã giải nén toàn bộ file timestamp đã xác minh, có thể dùng `--timestamp-tsv` để tái sử dụng TSV. Artifact công khai xuất các cạnh Item-kNN tổng hợp. [Hướng dẫn nạp artifact và bảng tên bài cho demo cục bộ](../MUSIC4ALL_LOCAL_DEMO.md#demo-item-knn-sau-benchmark-theo-thời-gian)

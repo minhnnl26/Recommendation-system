@@ -56,7 +56,10 @@ export default function Home() {
             <a className="discovery-text-link" href="https://github.com/minhnnl26/Recommendation-system/blob/feat/music4all-als-demo/docs/experiments/ONION_FOLLOWUP.md">Xem báo cáo và mã nguồn ↗</a>
           </div>
           <div className="discovery-evaluation-grid">
-            <p>So sánh trên {count.format(graph.testUsers)} người dùng test sau khi chia dữ liệu theo thời gian. Item-kNN được chọn trên validation. Benchmark dùng 5 triệu lượt nghe đầu file.</p>
+            <div>
+              <p>Benchmark giữ toàn bộ lịch sử của {count.format(graph.sampledUsers)} người lấy mẫu từ file nguồn có {count.format(graph.populationEvents)} lượt nghe. Sau khi chia theo thời gian, {count.format(graph.testUsers)} người đủ điều kiện đánh giá test. Item-kNN được chọn trên validation.</p>
+              <p className="discovery-cold-result"><strong>Bài chưa có lượt nghe trong train</strong><br />Gợi ý theo thể loại đạt NDCG@10 {metric.format(graph.coldTest.ndcg)}, so với {metric.format(graph.coldTest.randomNdcg)} khi chọn ngẫu nhiên. Phép đo dùng {count.format(graph.coldTest.users)} người trên test.</p>
+            </div>
             <table>
               <caption className="discovery-sr-only">Kết quả gợi ý Top 10 trên cùng tập test Music4All-Onion</caption>
               <thead><tr><th scope="col">Phương pháp</th><th scope="col">Recall@10</th><th scope="col">NDCG@10</th></tr></thead>

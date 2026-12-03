@@ -13,32 +13,14 @@ from threadpoolctl import threadpool_limits
 
 from compare_content import load_tags
 from data_utils import sha256, write_json
+from item_knn import (
+    COLD_TAG_WEIGHTS,
+    cold_content_scores,
+    content_scores,
+    item_knn_scores,
+    top_items,
+)
 from train import fit_als
-
-
-def top_items(scores, candidates, excluded, k):
-    allowed = candidates.copy()
-    allowed[excluded] = False
-    indices = np.flatnonzero(allowed & np.isfinite(scores))
-    if len(indices) > k:
-        threshold = np.partition(scores[indices], -k)[-k]
-        higher = indices[scores[indices] > threshold]
-        tied = indices[scores[indices] == threshold][: k - len(higher)]
-        indices = np.concatenate((higher, tied))
-    return indices[np.lexsort((indices, -scores[indices]))][:k]
-
-
-def content_scores(history, features):
-    profile = np.asarray((history @ features).toarray()).ravel()
-    norm = np.linalg.norm(profile)
-    if not norm:
-        return np.zeros(features.shape[0], dtype=np.float32)
-    return np.asarray(features @ (profile / norm)).ravel()
-
-
-def item_knn_scores(weighted_history, similarity):
-    scores = (weighted_history @ similarity).toarray().ravel()
-    return np.where(scores > 0, scores, -np.inf)
 
 
 def evaluate(target, users, score_user, candidates, seen, k):
@@ -159,11 +141,10 @@ def run(run_path, tags_path, output):
         tag_score = content_scores(history[user], tags)
         return {
             "random": np.random.default_rng([seed, int(user)]).random(train.shape[1]),
-            "content_genre": np.where(genre_score > 0, genre_score, -np.inf),
-            "content_tags": np.where(tag_score > 0, tag_score, -np.inf),
+            **cold_content_scores(genre_score, tag_score, ~warm),
         }
 
-    def measure(truth, seen, comparisons=()):
+    def measure(truth, seen, comparisons=(), chosen_cold=None):
         cold = truth.multiply(~warm).tocsr()
         cold.eliminate_zeros()
 
@@ -198,6 +179,13 @@ def run(run_path, tags_path, output):
                 "tags_minus_genre_ndcg": paired_interval(
                     cold_ndcg, "content_tags", "content_genre", seed
                 ),
+                "paired_ndcg": {
+                    f"{chosen_cold}_minus_{reference}": paired_interval(
+                        cold_ndcg, chosen_cold, reference, seed
+                    )
+                    for reference in ("random", "content_genre", "content_tags")
+                    if chosen_cold and chosen_cold != reference
+                },
             },
         }
 
@@ -205,7 +193,11 @@ def run(run_path, tags_path, output):
     chosen = max(
         val["all"]["methods"], key=lambda method: val["all"]["methods"][method]["ndcg"]
     )
+    chosen_cold = max(
+        COLD_TAG_WEIGHTS, key=lambda method: val["cold"]["methods"][method]["ndcg"]
+    )
     print(f"Chosen on validation by NDCG@{k}: {chosen}", flush=True)
+    print(f"Cold-item method chosen on validation: {chosen_cold}", flush=True)
     test = sparse.load_npz(prepared / "test.npz")
     result = {
         "data": manifest,
@@ -226,11 +218,13 @@ def run(run_path, tags_path, output):
         },
         "cold_candidates": int((~warm).sum()),
         "chosen_by_validation_ndcg": chosen,
+        "cold_chosen_by_validation_ndcg": chosen_cold,
         "validation": val,
         "test": measure(
             test,
             (train + validation).tocsr(),
             comparisons=[(chosen, "als"), (chosen, "item_knn"), (chosen, "popularity")],
+            chosen_cold=chosen_cold,
         ),
     }
     knn_path = output.with_name(output.stem + "-item-knn.npz")
@@ -247,6 +241,14 @@ def run(run_path, tags_path, output):
                 "validation.npz",
             )
         },
+    }
+    tags_artifact = output.with_name(output.stem + "-tags.npz")
+    sparse.save_npz(tags_artifact, tags)
+    result["cold_content_artifact"] = {
+        "filename": tags_artifact.name,
+        "sha256": sha256(tags_artifact),
+        "genre_sha256": sha256(prepared / "genre.npz"),
+        "tags_weight": COLD_TAG_WEIGHTS[chosen_cold],
     }
     write_json(output, result)
     print(f"Wrote {output}", flush=True)

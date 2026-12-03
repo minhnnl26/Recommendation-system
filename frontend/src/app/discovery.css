@@ -115,6 +115,7 @@
 
 .discovery-evaluation-grid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 30px; }
 .discovery-evaluation-grid p { margin: 0; line-height: 1.6; color: var(--discovery-muted); max-width: 380px; }
+.discovery-evaluation-grid .discovery-cold-result { margin-top: 18px; }
 .discovery-evaluation table { width: 100%; border-collapse: collapse; font-size: 0.9rem; font-variant-numeric: tabular-nums; }
 .discovery-evaluation th, .discovery-evaluation td { padding: 12px 8px; border-bottom: 1px solid var(--discovery-line); text-align: right; }
 .discovery-evaluation th:first-child { text-align: left; }

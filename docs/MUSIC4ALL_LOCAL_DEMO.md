@@ -1,5 +1,24 @@
 # Music4All-Onion — bản gợi ý đầu tiên chạy local
 
+## Demo Item-kNN sau benchmark theo thời gian
+
+Bản demo mới nạp trực tiếp ma trận Item-kNN đã đánh giá, kiểm checksum khi khởi động và dùng cùng hàm xếp hạng với benchmark. Khi chọn hồ sơ mẫu, kết quả giải thích bằng các bài đã nghe đóng góp nhiều nhất. Chế độ **Bài chưa có lượt nghe trong train** dùng cấu hình nội dung được chọn trên validation. [Kết quả benchmark](experiments/ONION_FOLLOWUP.md#kiểm-tra-lặp-lại-trên-mẫu-người-dùng-từ-toàn-bộ-file)
+
+Đặt bảng `id_information.csv` trong thư mục chỉ định bởi `MUSIC4ALL_TRACK_METADATA`. Hai bản dữ liệu tải từ [Leon299](https://huggingface.co/datasets/Leon299/music4all/blob/c409d02/id_information.csv) và [nicolaus625](https://huggingface.co/datasets/nicolaus625/cmi/blob/441a857e9b820c0115066fcfe92a666011fdfe38/music4all/id_information.csv) có cùng SHA-256 `11b7638e54c6f1bbb69746a087dcc62622cc9f04a7d3de13e98ffd073685be59` và nối được 109.269/109.269 mã bài. Bảng tên được dùng cục bộ cho đồ án. Nguồn công khai của tác giả mô tả trường tên bài, nghệ sĩ và album. [Music4All gốc](https://sites.google.com/view/contact4music4all)
+
+Từ root repo, sau khi tạo artifact theo báo cáo benchmark:
+
+```bash
+MUSIC4ALL_ITEM_KNN_REPORT="$PWD/artifacts/music4all-full-user-benchmark/final_benchmark.json" \
+MUSIC4ALL_TRACK_METADATA="$PWD/data/raw/music4all-metadata" \
+  uv run --project backend --locked --group als --python 3.11 \
+  python -m uvicorn app.research_demo:app --app-dir backend --host 127.0.0.1 --port 8001
+```
+
+Chạy frontend rồi mở `http://127.0.0.1:3000/research`. Nếu dùng cổng khác, đặt `NEXT_PUBLIC_RESEARCH_API_BASE_URL` ở frontend và `MUSIC4ALL_RESEARCH_FRONTEND_ORIGIN` ở backend theo địa chỉ cục bộ tương ứng.
+
+## Bản thử nghiệm SQLite trước đó
+
 ## Bản này làm được gì?
 
 Chuẩn bị dữ liệu thật → tách train/holdout → fit Item-kNN → tạo artifact → FastAPI → giao diện Next.js tại `/research`.

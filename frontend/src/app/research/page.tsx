@@ -8,6 +8,7 @@ import styles from "./research.module.css";
 type Track = {
   id: string;
   display_name: string;
+  artist: string | null;
   genres: { name: string; weight: number }[];
   tags: string[];
   training_plays: number;
@@ -21,6 +22,7 @@ type Recommendation = {
   score: number;
   reason: "collaborative" | "content" | "popularity";
   components: { collaborative: number; content: number; popularity: number };
+  evidence?: { track_id: string; title: string; contribution: number }[];
 };
 type Info = {
   tracks: number;
@@ -29,6 +31,8 @@ type Info = {
   genres: string[];
   model: string;
   model_version: string;
+  named_tracks?: number;
+  cold_method?: string | null;
 };
 
 // Dedicated local demo endpoint: never uses a Supabase key or the production API.
@@ -41,6 +45,7 @@ const reasons = {
 const modelNames: Record<string, string> = {
   "item-knn-genre-popularity-v1": "Item-kNN + genre + popularity",
   "implicit-als-genre-hybrid-v1": "ALS + genre + popularity",
+  "music4all-benchmark-item-knn": "Item-kNN",
 };
 
 async function request<T>(path: string, body?: object, signal?: AbortSignal): Promise<T> {
@@ -63,6 +68,7 @@ function TrackCard({ track, onSelect, recommendation }: {
     <article className={styles.card}>
       <p className={styles.id}>MUSIC4ALL · {track.id}</p>
       <h3>{track.display_name}</h3>
+      {track.artist && <p className={styles.muted}>{track.artist}</p>}
       <div className={styles.tags}>
         {track.genres.slice(0, 4).map((genre) => <span key={genre.name}>{genre.name}</span>)}
       </div>
@@ -70,9 +76,10 @@ function TrackCard({ track, onSelect, recommendation }: {
       <p>{track.training_plays.toLocaleString("vi-VN")} lượt nghe trong tập train</p>
       {recommendation && (
         <details>
-          <summary>{reasons[recommendation.reason]} · {recommendation.score.toFixed(3)}</summary>
-          <p>Điểm thành phần trước khi áp trọng số:</p>
-          <p>Cộng tác {recommendation.components.collaborative.toFixed(3)} · Nội dung {recommendation.components.content.toFixed(3)} · Phổ biến {recommendation.components.popularity.toFixed(3)}</p>
+          <summary>{recommendation.evidence?.length ? "Bài đầu vào đóng góp nhiều nhất" : reasons[recommendation.reason]} · {recommendation.score.toFixed(3)}</summary>
+          {!!recommendation.evidence?.length ? <ul>{recommendation.evidence.map((item) => (
+            <li key={item.track_id}>{item.title} · {item.contribution.toFixed(3)}</li>
+          ))}</ul> : <p>Cộng tác {recommendation.components.collaborative.toFixed(3)} · Nội dung {recommendation.components.content.toFixed(3)} · Phổ biến {recommendation.components.popularity.toFixed(3)}</p>}
         </details>
       )}
       <button type="button" onClick={() => onSelect(track)}>Chọn làm ngữ cảnh gợi ý</button>
@@ -85,8 +92,8 @@ export default function ResearchPage() {
     return (
       <main className={styles.page} lang="vi">
         <h1>Music4All-Onion</h1>
-        <p>Bản nghiên cứu ALS chạy local cùng artifact Kaggle.</p>
-        <Link href="/catalog">Mở catalog</Link>
+        <p>Bản nghiên cứu đầy đủ chạy cục bộ.</p>
+        <Link href="/#goi-y">Thử Item-kNN trên trang chủ</Link>
       </main>
     );
   }
@@ -98,6 +105,7 @@ function ResearchDemo() {
   const [users, setUsers] = useState<User[]>([]);
   const [user, setUser] = useState("");
   const [genre, setGenre] = useState("");
+  const [coldOnly, setColdOnly] = useState(false);
   const [query, setQuery] = useState("");
   const [activeQuery, setActiveQuery] = useState("");
   const [offset, setOffset] = useState(0);
@@ -160,12 +168,13 @@ function ResearchDemo() {
       user_id: user || null,
       genres: genre ? [genre] : [],
       recent_track_ids: recent.map((track) => track.id),
+      cold_only: coldOnly,
       limit: 10,
     }, controller.signal).then((result) => { if (!controller.signal.aborted) setRecommendations(result.items); })
       .catch((e: Error) => { if (!controller.signal.aborted) setRecommendationError(e.message); })
       .finally(() => { if (!controller.signal.aborted) setRanking(false); });
     return () => controller.abort();
-  }, [info, user, genre, recent, recommendationRetry]);
+  }, [info, user, genre, recent, coldOnly, recommendationRetry]);
 
   function selectTrack(track: Track) {
     setRecent((current) => [track, ...current.filter((item) => item.id !== track.id)].slice(0, 5));
@@ -182,18 +191,19 @@ function ResearchDemo() {
         <div><p className="eyebrow">Music4All-Onion · Local research demo</p><h1>Khám phá gu âm nhạc.</h1></div>
         <Link href="/">Trang chủ</Link>
       </header>
-      <p className={styles.intro}>Tra cứu theo ID, thể loại và tags. Bộ dữ liệu hiện có chưa chứa tên bài, nghệ sĩ hoặc audio; Track + ID là nhãn hiển thị. Lựa chọn bên dưới chỉ mô phỏng ngữ cảnh, chưa phải một lượt nghe.</p>
+      <p className={styles.intro}>{info?.named_tracks ? "Tìm bài hát hoặc nghệ sĩ rồi chọn bài làm đầu vào gợi ý." : "Tra cứu theo mã bài, thể loại hoặc tag để chọn đầu vào gợi ý."} Lựa chọn được dùng làm ngữ cảnh cho lần xếp hạng này.</p>
       {info && <div className={styles.stats}><span><strong>{info.tracks.toLocaleString("vi-VN")}</strong> bài</span><span><strong>{info.users.toLocaleString("vi-VN")}</strong> người dùng nghiên cứu</span><span><strong>{info.train_pairs.toLocaleString("vi-VN")}</strong> cặp tương tác train</span></div>}
       {error && <p role="alert" className="state-panel">{error} <button onClick={() => window.location.reload()}>Thử lại</button></p>}
       <section className={styles.controls} aria-label="Tùy chỉnh sở thích">
         <label>Hồ sơ lịch sử mẫu<select value={user} onChange={(e) => { setUser(e.target.value); setRecent([]); }}><option value="">Người mới · chưa có lịch sử</option>{users.map((person) => <option key={person.id} value={person.id}>User {person.id} · {person.history_size} bài</option>)}</select></label>
         <label>Thể loại quan tâm<select value={genre} onChange={(e) => { setGenre(e.target.value); setOffset(0); }}><option value="">Tất cả thể loại</option>{info?.genres.map((name) => <option key={name} value={name}>{name}</option>)}</select></label>
+        {info?.cold_method && <label>Phạm vi gợi ý<select value={coldOnly ? "cold" : "all"} onChange={(e) => setColdOnly(e.target.value === "cold")}><option value="all">Item-kNN</option><option value="cold">Bài chưa có lượt nghe trong train</option></select></label>}
       </section>
       {history.length > 0 && <details className={styles.history}><summary>Lịch sử train của user {user}: {history.length} bài</summary>{history.slice(0, 10).map((row) => <p key={row.track.id}>{row.track.display_name} · {row.plays} lượt · {row.track.genres.slice(0, 2).map((g) => g.name).join(", ")}</p>)}<p>Hiển thị tối đa 10 bài, theo số lượt nghe; dữ liệu chưa có thứ tự thời gian.</p></details>}
-      {recent.length > 0 && <div className={styles.context}>Ngữ cảnh vừa chọn: {recent.map((t) => t.id).join(" → ")} <button onClick={() => setRecent([])}>Xóa ngữ cảnh</button></div>}
+      {recent.length > 0 && <div className={styles.context}>Bài đầu vào: {recent.map((t) => t.display_name).join(" · ")} <button onClick={() => setRecent([])}>Xóa ngữ cảnh</button></div>}
       <section aria-label="Gợi ý cá nhân hóa" aria-busy={ranking}>
-        <div className={styles.sectionTitle}><h2>Gợi ý dành cho bạn</h2>{info && <span title={info.model_version}>{modelNames[info.model] ?? info.model}</span>}</div>
-        <p className={styles.muted}>Chọn hồ sơ hoặc thể loại để cá nhân hóa. Khi chưa có tín hiệu, hệ thống dùng độ phổ biến lịch sử. Bài đã nằm trong lịch sử hoặc ngữ cảnh được loại khỏi kết quả.</p>
+        <div className={styles.sectionTitle}><h2>Gợi ý dành cho bạn</h2>{info && <span title={info.model_version}>{coldOnly ? "Gợi ý theo nội dung" : modelNames[info.model] ?? info.model}</span>}</div>
+        <p className={styles.muted}>{coldOnly ? "Chọn hồ sơ hoặc bài đầu vào để tìm bài có nội dung tương tự và chưa có lượt nghe trong tập train." : "Chọn hồ sơ hoặc bài đầu vào để cá nhân hóa. Danh sách loại các bài đã chọn và các bài có trong lịch sử của hồ sơ."}</p>
         {ranking && <p role="status">Đang tính gợi ý…</p>}
         {recommendationError && <p role="alert">{recommendationError} <button onClick={() => setRecommendationRetry((value) => value + 1)}>Thử lại</button></p>}
         {!ranking && !recommendationError && info && recommendations.length === 0 && <p>Không còn ứng viên phù hợp trong tập demo.</p>}
@@ -201,7 +211,7 @@ function ResearchDemo() {
       </section>
       <section aria-label="Tra cứu catalog">
         <div className={styles.sectionTitle}><h2>Tra cứu dữ liệu</h2><span>{page.total.toLocaleString("vi-VN")} kết quả</span></div>
-        <form className="search-form" onSubmit={search} role="search"><label htmlFor="research-search">ID bài hát, thể loại hoặc tag</label><div className="search-controls"><input id="research-search" type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Ví dụ: rock, pop, electronic hoặc track ID" /><button type="submit">Tìm kiếm</button></div></form>
+        <form className="search-form" onSubmit={search} role="search"><label htmlFor="research-search">{info?.named_tracks ? "Tên bài, nghệ sĩ hoặc thể loại" : "Mã bài, thể loại hoặc tag"}</label><div className="search-controls"><input id="research-search" type="search" maxLength={120} value={query} onChange={(e) => setQuery(e.target.value)} placeholder={info?.named_tracks ? "Ví dụ: Radiohead" : "Ví dụ: rock hoặc mã bài"} /><button type="submit">Tìm kiếm</button></div></form>
         {loading && <p role="status">Đang tải catalog…</p>}
         {catalogError && <p role="alert">{catalogError} <button onClick={() => setCatalogRetry((value) => value + 1)}>Thử lại</button></p>}
         {!loading && !catalogError && page.items.length === 0 && <p>Không tìm thấy bài phù hợp.</p>}

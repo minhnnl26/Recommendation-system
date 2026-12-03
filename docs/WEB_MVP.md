@@ -8,16 +8,18 @@ Phần **Tìm bài hát và nghệ sĩ** truy vấn catalog Apple Music tại Vi
 
 ## Tái tạo phần thử Item-kNN công khai
 
-Chạy [benchmark temporal](experiments/ONION_FOLLOWUP.md#benchmark-chính-trên-5-triệu-lượt-nghe), sau đó xuất tập hàng xóm từ đúng artifact vừa đánh giá.
+Chạy [benchmark mẫu người dùng từ toàn bộ file](experiments/ONION_FOLLOWUP.md#kiểm-tra-lặp-lại-trên-mẫu-người-dùng-từ-toàn-bộ-file), sau đó xuất tập hàng xóm từ đúng artifact vừa đánh giá.
 
 ```bash
 uv run --project recommender/training --locked python recommender/training/export_public_demo.py \
-  artifacts/music4all-temporal-benchmark \
-  artifacts/music4all-temporal-benchmark/final_benchmark.json \
+  artifacts/music4all-full-user-benchmark \
+  artifacts/music4all-full-user-benchmark/final_benchmark.json \
   frontend/src/lib/recommendation-demo/graph.json
 ```
 
 File công khai chứa 12 bài đầu vào, tối đa 24 hàng xóm mỗi bài, thông tin thể loại và điểm tổng hợp. Ngưỡng công bố là năm người nghe chung. Trang demo cộng độ tương đồng cosine cho các bài đầu vào có trọng số như nhau. Bảng kết quả học thuật dùng lịch sử train có trọng số và tập ứng viên đầy đủ theo giao thức đã công bố. ID người dùng, ma trận và artifact gốc nằm trong `artifacts/` local. [Music4All-Onion v2](https://zenodo.org/records/15394646)
+
+[Demo nghiên cứu cục bộ](MUSIC4ALL_LOCAL_DEMO.md#demo-item-knn-sau-benchmark-theo-thời-gian) cho phép tìm theo tên bài, chọn hồ sơ mẫu và dùng toàn bộ artifact Item-kNN.
 
 ## Chạy local
 

@@ -88,16 +88,28 @@ def export(run: Path, report_path: Path) -> dict:
         seed_map[style] = anchor_ids
 
     popular = np.lexsort((np.arange(len(ids)), -plays))[:24]
+    sampling = report["data"]["split"].get("user_sampling") or {}
+    cold = report["test"]["cold"]
+    cold_method = report.get("cold_chosen_by_validation_ndcg")
     return {
         "model": "Item-kNN",
         "version": artifact["sha256"][:12],
         "sourceEvents": report["data"]["source_rows"],
+        "populationEvents": sampling.get("population_source_rows"),
+        "sampledUsers": sampling.get("sampled_users"),
         "catalogSize": report["data"]["catalog_tracks"],
         "minimumSharedListeners": MIN_SHARED_LISTENERS,
         "testUsers": report["test"]["all"]["evaluated_users"],
         "benchmarks": {
             name: {key: round(metrics[key], 5) for key in ("ndcg", "recall")}
             for name, metrics in report["test"]["all"]["methods"].items()
+        },
+        "coldTest": {
+            "method": cold_method,
+            "users": cold["evaluated_users"],
+            "candidates": report["cold_candidates"],
+            "ndcg": cold["methods"][cold_method]["ndcg"] if cold_method else None,
+            "randomNdcg": cold["methods"]["random"]["ndcg"],
         },
         "styles": seed_map,
         "neighbors": graph,
