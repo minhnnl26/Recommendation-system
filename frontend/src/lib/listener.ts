@@ -15,14 +15,6 @@ export function listenerAuth(): SupabaseClient | null {
 
 export type Playlist = { id: string; name: string; song_ids: string[] };
 export type Library = { liked_song_ids: string[]; playlists: Playlist[] };
-export type Source = "catalog" | "search" | "recommendation" | "playlist";
-export type ListenerEvent = {
-  song_id: string;
-  event_type: "select" | "play" | "pause" | "seek" | "skip" | "complete" | "like";
-  position_ms?: number;
-  listened_ms?: number;
-  duration_ms?: number;
-};
 export type Recommendation = {
   song: Song;
   score: number;

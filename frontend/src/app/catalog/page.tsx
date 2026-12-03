@@ -5,18 +5,16 @@ import Link from "next/link";
 import type { FormEvent } from "react";
 import type { Session } from "@supabase/supabase-js";
 
-import AudioPlayer, { type AudioPlayerHandle } from "@/components/audio-player";
 import { ListenerAccount } from "@/components/listener-account";
 import { getArtists, getSong, getSongs } from "@/lib/api";
-import { formatDuration, formatReleaseDate } from "@/lib/format";
-import { listenerRequest, listenerSession, type Library, type ListenerEvent, type Recommendation, type Source } from "@/lib/listener";
-import { artistsInOrder, isPlayableSong, playableQueue } from "@/lib/playback";
+import { artistsInOrder, formatDuration, formatReleaseDate } from "@/lib/format";
+import { listenerRequest, listenerSession, type Library, type Recommendation } from "@/lib/listener";
 import type { Artist, Song } from "@/types/catalog";
 
 const PAGE_SIZE = 12;
 const emptyLibrary: Library = { liked_song_ids: [], playlists: [] };
 const reasons: Record<Recommendation["reason"], string> = {
-  session_artist: "Liên quan nghệ sĩ trong phiên nghe",
+  session_artist: "Liên quan nghệ sĩ của bài đã chọn",
   liked_artist: "Liên quan nghệ sĩ bạn từng nghe hoặc thích",
   recent_trend: "Được nghe gần đây trên ứng dụng",
   popularity: "Phổ biến trong catalog",
@@ -42,41 +40,24 @@ function Cover({ song }: { song: Song }) {
   );
 }
 
-function SongCard({
-  song,
-  currentSongId,
-  isPlaying,
-  onPlay,
-  children,
-}: {
-  song: Song;
-  currentSongId: string | null;
-  isPlaying: boolean;
-  onPlay: (song: Song) => void;
-  children?: React.ReactNode;
-}) {
-  const artists = artistsInOrder(song.artists);
-  const [featuredArtist, ...otherArtists] = artists;
-  const playable = isPlayableSong(song);
-  const isCurrent = currentSongId === song.id;
+function SourceLink({ song }: { song: Song }) {
+  const url = song.external_url ? URL.parse(song.external_url) : null;
+  if (song.source_provider === "demo" || url?.protocol !== "https:") return null;
+  const provider = song.source_provider === "fma" ? "Free Music Archive" :
+    song.source_provider === "jamendo" ? "Jamendo" : "trang nguồn";
+  return <a href={url.href} target="_blank" rel="noopener noreferrer">Mở trên {provider} ↗</a>;
+}
+
+function SongCard({ song, children }: { song: Song; children?: React.ReactNode }) {
+  const [featuredArtist, ...otherArtists] = artistsInOrder(song.artists);
 
   return (
     <article className="song-card">
       <Cover song={song} />
       <div className="song-card-body">
         <div className="song-heading">
-          {playable ? (
-            <button
-              aria-label={`${isCurrent && isPlaying ? "Pause" : "Play"} ${song.title}`}
-              className="card-play-button"
-              onClick={() => onPlay(song)}
-              type="button"
-            >
-              {isCurrent && isPlaying ? "Pause" : "Play"}
-            </button>
-          ) : null}
           <div>
-            <p className="song-kicker">{song.source_provider}</p>
+            <p className="song-kicker">{song.source_provider === "demo" ? "Bài mẫu" : song.source_provider}</p>
             <h2>{song.title}</h2>
           </div>
           {song.explicit ? <span className="badge">Explicit</span> : null}
@@ -97,14 +78,7 @@ function SongCard({
           <span>{formatDuration(song.duration_ms)}</span>
         </div>
 
-        <p className={`availability ${playable ? "available" : "unavailable"}`}>
-          {playable ? (song.source_provider === "demo" ? "Bản nghe thử tạo cho demo · 24 giây" : song.source_provider === "fma" ? "Phát bản đầy đủ" : "Có thể phát") : "Chưa thể phát"}
-        </p>
-        {["fma", "jamendo"].includes(song.source_provider) && song.external_url && song.license_url && (
-          <p className="artist-line">
-            <a href={song.external_url}>{song.source_provider === "fma" ? "Free Music Archive" : "Jamendo"}</a>{" · "}<a href={song.license_url}>{song.license_name}</a>
-          </p>
-        )}
+        <SourceLink song={song} />
         {children}
       </div>
     </article>
@@ -112,7 +86,6 @@ function SongCard({
 }
 
 export default function CatalogPage() {
-  const playerRef = useRef<AudioPlayerHandle>(null);
   const [songs, setSongs] = useState<Song[]>([]);
   const [searchInput, setSearchInput] = useState("");
   const [activeQuery, setActiveQuery] = useState("");
@@ -123,9 +96,7 @@ export default function CatalogPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [isLoadingMore, setIsLoadingMore] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [currentSong, setCurrentSong] = useState<Song | null>(null);
-  const [isPlaying, setIsPlaying] = useState(false);
-  const [playRequestId, setPlayRequestId] = useState(0);
+  const [seedSong, setSeedSong] = useState<Song | null>(null);
   const [session, setSession] = useState<Session | null>(null);
   const [library, setLibrary] = useState<Library>(emptyLibrary);
   const [libraryError, setLibraryError] = useState("");
@@ -140,7 +111,6 @@ export default function CatalogPage() {
   const [eventError, setEventError] = useState("");
   const token = session?.access_token;
   const userId = session?.user.id;
-  const sourceRef = useRef<Source>("catalog");
   const sessionUser = useRef<string | undefined>(undefined);
   const searchVersion = useRef(0);
 
@@ -216,7 +186,7 @@ export default function CatalogPage() {
     if (!token || !userId) return;
     const controller = new AbortController();
     const params = new URLSearchParams({ session_id: listenerSession(userId), limit: "6" });
-    if (currentSong) params.set("current_song_id", currentSong.id);
+    if (seedSong) params.set("current_song_id", seedSong.id);
     setRecommendationError("");
     setRecommendationLoading(true);
     void listenerRequest<Recommendation[]>(token, `/recommendations?${params}`, { signal: controller.signal })
@@ -224,7 +194,7 @@ export default function CatalogPage() {
       .catch((err: Error) => { if (!controller.signal.aborted) setRecommendationError(err.message); })
       .finally(() => { if (!controller.signal.aborted) setRecommendationLoading(false); });
     return () => controller.abort();
-  }, [currentSong, revision, token, userId]);
+  }, [seedSong, revision, token, userId]);
 
   const handleSession = useCallback((next: Session | null) => {
     setSession(next);
@@ -235,6 +205,7 @@ export default function CatalogPage() {
     setActivePlaylist("");
     setLibrarySongs([]);
     setRecommendations([]);
+    setSeedSong(null);
     setLibraryError("");
     setEventError("");
   }, []);
@@ -251,11 +222,12 @@ export default function CatalogPage() {
     void loadSongs(activeQuery, selectedArtist?.id, 0, false);
   }
 
-  const recordEvent = useCallback((event: ListenerEvent, source = sourceRef.current) => {
+  function recordLike(songId: string) {
     if (!token || !userId) return;
     const body = {
-      ...event,
-      source,
+      song_id: songId,
+      event_type: "like",
+      source: "catalog",
       session_id: listenerSession(userId),
       client_event_id: crypto.randomUUID(),
     };
@@ -263,13 +235,10 @@ export default function CatalogPage() {
     void send().catch((err: unknown) => {
       if (err instanceof TypeError || (err instanceof Error && err.message.includes("(503)"))) return send();
       throw err;
-    }).then(() => {
-      if (sessionUser.current !== userId) return;
-      if (event.event_type === "skip" || event.event_type === "complete") setRevision((value) => value + 1);
     }).catch(() => {
       if (sessionUser.current === userId) setEventError("Một lượt tương tác chưa lưu được.");
     });
-  }, [token, userId]);
+  }
 
   async function changeLibrary(path: string, method: string, body?: object, likedSongId?: string) {
     if (!token || libraryBusy) return;
@@ -281,7 +250,7 @@ export default function CatalogPage() {
       if (sessionUser.current !== userId) return;
       setLibrary(nextLibrary);
       setRevision((value) => value + 1);
-      if (likedSongId && method === "PUT") recordEvent({ song_id: likedSongId, event_type: "like" }, "catalog");
+      if (likedSongId && method === "PUT") recordLike(likedSongId);
       if (path === "/playlists") setPlaylistName("");
     } catch (err) {
       if (sessionUser.current === userId) {
@@ -292,43 +261,18 @@ export default function CatalogPage() {
     }
   }
 
-  function handlePlay(song: Song, source: Source = "catalog") {
-    if (!isPlayableSong(song)) {
-      return;
-    }
-    if (currentSong?.id === song.id) {
-      playerRef.current?.togglePlay();
-      return;
-    }
-    playerRef.current?.skip();
-    sourceRef.current = source;
-    recordEvent({ song_id: song.id, event_type: "select" }, source);
-    setCurrentSong(song);
-    setPlayRequestId((requestId) => requestId + 1);
-  }
-
   const isEmpty = !isLoading && !error && songs.length === 0;
-  const currentIndex = currentSong ? songs.findIndex((song) => song.id === currentSong.id) : -1;
-  const previousSongs = currentIndex > 0 ? songs.slice(0, currentIndex) : [];
-  const queue = playableQueue([...new Map([
-    ...previousSongs.map((song) => [song.id, song] as const),
-    ...(currentSong ? [[currentSong.id, currentSong] as const] : []),
-    ...recommendations.map(({ song }) => [song.id, song] as const),
-    ...songs.map((song) => [song.id, song] as const),
-  ]).values()]);
-  const catalogQueue = token ? queue : playableQueue(songs);
 
   return (
     <main className="catalog-page">
       <header className="catalog-header">
         <div>
-          <p className="eyebrow">Thư viện nghe nhạc</p>
           <h1>Nhạc của bạn</h1>
-          <p className="summary">Đăng nhập để lưu bài, tạo playlist và thử gợi ý theo phiên nghe.</p>
+          <p className="summary">Đăng nhập để lưu bài, tạo playlist và nhận gợi ý theo bài đã chọn.</p>
         </div>
         <nav className="catalog-demo-links" aria-label="Trải nghiệm demo">
           <Link className="back-link" href="/#goi-y">Thử Item-kNN ↗</Link>
-          <Link className="back-link" href="/#nghe-nhac">Nghe bản thu đầy đủ ↗</Link>
+          <Link className="back-link" href="/#nghe-nhac">Tìm nhạc ↗</Link>
         </nav>
       </header>
 
@@ -366,7 +310,7 @@ export default function CatalogPage() {
           {activePlaylist && <ul>{librarySongs.map((song) => (
             <li key={song.id}>
               {song.title}{" "}
-              {isPlayableSong(song) && <button type="button" onClick={() => handlePlay(song, "playlist")}>Phát</button>}{" "}
+              <SourceLink song={song} />{" "}
               <button type="button" disabled={libraryBusy} onClick={() => void changeLibrary(
                 activePlaylist === "likes" ? `/likes/${song.id}` : `/playlists/${activePlaylist}/songs/${song.id}`,
                 "DELETE",
@@ -376,8 +320,11 @@ export default function CatalogPage() {
         </section>
       )}
       {token && (
-        <section className="state-panel" aria-label="Bài tiếp theo" aria-busy={recommendationLoading}>
-          <h2>Bài tiếp theo</h2>
+        <section className="state-panel" aria-label="Gợi ý cho bạn" aria-busy={recommendationLoading}>
+          <h2>Gợi ý cho bạn</h2>
+          {seedSong && <p>Bài đầu vào: <strong>{seedSong.title}</strong>{" "}
+            <button type="button" onClick={() => setSeedSong(null)}>Bỏ chọn</button>
+          </p>}
           {recommendationError && <p role="alert">{recommendationError}{" "}
             <button type="button" onClick={() => setRevision((value) => value + 1)}>Thử lại</button>
           </p>}
@@ -385,8 +332,7 @@ export default function CatalogPage() {
           {!recommendationLoading && !recommendationError && recommendations.length === 0 && <p>Chưa có bài gợi ý khả dụng.</p>}
           <ul>{recommendations.map(({ song, reason }) => (
             <li key={song.id}>
-              <button type="button" disabled={!isPlayableSong(song)} onClick={() => handlePlay(song, "recommendation")}>{song.title}</button>{" "}
-              {reasons[reason]}
+              <strong>{song.title}</strong>{" "}{reasons[reason]}{" "}<SourceLink song={song} />
             </li>
           ))}</ul>
           {eventError && <p role="status">{eventError}</p>}
@@ -430,13 +376,7 @@ export default function CatalogPage() {
         <>
           <section aria-label="Song catalog" className="song-grid">
             {songs.map((song) => (
-              <SongCard
-                currentSongId={currentSong?.id ?? null}
-                isPlaying={isPlaying}
-                key={song.id}
-                onPlay={(selected) => handlePlay(selected, activeQuery ? "search" : "catalog")}
-                song={song}
-              >
+              <SongCard key={song.id} song={song}>
                 {token && (
                   <>
                     <button type="button" disabled={libraryBusy} onClick={() => void changeLibrary(
@@ -445,6 +385,7 @@ export default function CatalogPage() {
                       undefined,
                       song.id,
                     )}>{library.liked_song_ids.includes(song.id) ? "Bỏ yêu thích" : "Yêu thích"}</button>
+                    <button type="button" aria-pressed={seedSong?.id === song.id} onClick={() => setSeedSong(song)}>Dùng làm bài đầu vào</button>
                     {playlist && <button type="button" disabled={libraryBusy || playlist.song_ids.includes(song.id)}
                       onClick={() => void changeLibrary(`/playlists/${playlist.id}/songs/${song.id}`, "PUT")}>
                       Thêm vào {playlist.name}
@@ -467,15 +408,6 @@ export default function CatalogPage() {
           ) : null}
         </>
       ) : null}
-      <AudioPlayer
-        currentSong={currentSong}
-        onPlayingChange={setIsPlaying}
-        onSongChange={(song) => handlePlay(song, recommendations.some((row) => row.song.id === song.id) ? "recommendation" : "catalog")}
-        onListeningEvent={recordEvent}
-        playRequestId={playRequestId}
-        queue={catalogQueue}
-        ref={playerRef}
-      />
     </main>
   );
 }

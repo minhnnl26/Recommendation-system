@@ -2,7 +2,7 @@
 
 A music recommendation class project with a Next.js frontend, async FastAPI catalog API, Supabase catalog migrations, and an independent local Music4All-Onion recommendation prototype.
 
-[Run the listening demo](docs/WEB_MVP.md) to try account sign-in, previews, playlists and next-track suggestions. [Kaggle V1 results](docs/experiments/KAGGLE_V1_RUN.md) document the separate offline ALS experiment.
+[Run the web demo](docs/WEB_MVP.md) to try Item-kNN, search for songs, and manage playlists. [Kaggle V1 results](docs/experiments/KAGGLE_V1_RUN.md) document the separate offline ALS experiment.
 
 ## Full Music4All training on Kaggle
 

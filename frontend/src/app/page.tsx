@@ -1,12 +1,8 @@
 import Link from "next/link";
 import MusicSearch from "@/components/music-search";
-import OpenMusicPlayer from "@/components/open-music-player";
 import RecommendationExplorer from "@/components/recommendation-explorer";
-import { listOpenTracks } from "@/lib/open-catalog";
 import graph from "@/lib/recommendation-demo/graph.json";
 import "./discovery.css";
-
-export const revalidate = 120;
 
 const benchmarks = [
   ["item_knn", "Item-kNN"],
@@ -18,19 +14,6 @@ const benchmarks = [
 const metric = new Intl.NumberFormat("vi-VN", { minimumFractionDigits: 5, maximumFractionDigits: 5 });
 const count = new Intl.NumberFormat("vi-VN");
 
-async function OpenCatalogSection() {
-  try {
-    const tracks = await listOpenTracks();
-    if (tracks.length) return <OpenMusicPlayer tracks={tracks} />;
-  } catch (error) {
-    console.error("Unable to load the public music catalog", error);
-  }
-  return <section className="discovery-section" id="thu-vien-mo">
-    <h2>Thư viện nhạc mở</h2>
-    <p>Thư viện nhạc đang tạm gián đoạn. Bạn có thể tải lại trang để thử lại.</p>
-  </section>;
-}
-
 export default function Home() {
   return (
     <div className="discovery-page">
@@ -38,7 +21,7 @@ export default function Home() {
         <a className="discovery-brand" href="#dau-trang"><span aria-hidden="true">◉</span> Music Recommendation</a>
         <nav aria-label="Điều hướng chính">
           <a href="#goi-y">Thử mô hình</a>
-          <a href="#nghe-nhac">Nghe nhạc</a>
+          <a href="#nghe-nhac">Tìm nhạc</a>
           <a href="#danh-gia">Đánh giá</a>
           <Link href="/catalog">Tài khoản</Link>
         </nav>
@@ -51,7 +34,7 @@ export default function Home() {
             <p>Thử Item-kNN trên Music4All-Onion, đổi gu nghe và xem dữ liệu nào đưa một bài vào Top 10.</p>
             <div className="discovery-hero-actions">
               <a className="discovery-primary" href="#goi-y">Thử gợi ý <span aria-hidden="true">↘</span></a>
-              <a className="discovery-secondary" href="#nghe-nhac">Nghe nhạc <span aria-hidden="true">▶</span></a>
+              <a className="discovery-secondary" href="#nghe-nhac">Tìm nhạc <span aria-hidden="true">↘</span></a>
             </div>
           </div>
         </section>
@@ -61,9 +44,8 @@ export default function Home() {
           <div><dt>NDCG@10 trên test</dt><dd>{metric.format(graph.benchmarks.item_knn.ndcg)}</dd></div>
         </dl>
 
-        <MusicSearch canSearchVideos={Boolean(process.env.YOUTUBE_DATA_API_KEY?.trim())} />
         <RecommendationExplorer />
-        <OpenCatalogSection />
+        <MusicSearch />
 
         <section className="discovery-section discovery-evaluation" id="danh-gia" aria-labelledby="evaluation-title">
           <div className="discovery-section-title">
@@ -92,7 +74,6 @@ export default function Home() {
       <footer className="discovery-footer discovery-container">
         <span>Moscati và cộng sự · Music4All-Onion v2 (CC BY 4.0)</span>
         <a href="https://zenodo.org/records/15394646">Dữ liệu nghiên cứu ↗</a>
-        <a href="https://freemusicarchive.org/">Nguồn bản thu ↗</a>
       </footer>
     </div>
   );

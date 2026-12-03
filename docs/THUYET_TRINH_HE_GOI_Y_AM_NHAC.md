@@ -258,7 +258,7 @@ flowchart TB
     subgraph SERVE[Khối 3: Phục vụ và phản hồi]
         R --> API[FastAPI]
         DB --> API
-        API --> FE[Next.js catalog, search và player]
+        API --> FE[Next.js catalog, tìm kiếm và gợi ý]
         FE --> EV[Event API dự kiến]
         EV --> E
     end
@@ -266,7 +266,7 @@ flowchart TB
 
 Các khối là ranh giới trách nhiệm. Dự án môn học có thể triển khai chúng trong cùng repository; recommendation có thể là module được backend gọi. Chưa cần tách mọi khối thành một microservice.
 
-Worker thực hiện công việc chạy nền. FastAPI phục vụ request. Supabase giữ metadata và quan hệ. Frontend hiển thị dữ liệu và phát nguồn audio được phép. Đường từ catalog đến API phục vụ cả tìm kiếm trực tiếp, không bắt người dùng đi qua mô hình gợi ý.
+Worker thực hiện công việc chạy nền. FastAPI phục vụ request. Supabase giữ metadata và quan hệ. Frontend hiển thị kết quả gợi ý và liên kết đến trang nguồn. Tìm kiếm theo từ khóa có thể dùng trực tiếp từ trang chủ.
 
 R2 và Supabase Auth thuộc kế hoạch dài hạn trong handoff, nhưng không phải điều kiện bắt buộc để minh họa pipeline catalog hiện tại. Nếu triển khai, R2 lưu object/artifact được phép; Auth cung cấp danh tính để gắn lịch sử đúng người dùng.
 
@@ -534,17 +534,7 @@ Recommendation API và Event API sẽ bổ sung sau. Một endpoint như `GET /a
 
 Frontend gọi Backend API, nhận JSON và hiển thị danh sách bài, nghệ sĩ, album, trạng thái loading/empty/error. Search title và tải thêm đã có trong catalog page; không mô tả thành full-text hoặc semantic search.
 
-Player dùng một `HTMLAudioElement`, hỗ trợ play/pause, seek, thời gian, previous/next trong playable queue và lỗi playback. Điều kiện hiện tại:
-
-```text
-status = ready
-AND can_stream = true
-AND preview_url là URL HTTP/HTTPS hợp lệ, không rỗng
-```
-
-Player không dùng `external_url` làm nguồn audio và không phát trực tiếp `audio_object_key`. Queue hiện chỉ gồm các bài đang hiển thị và đủ điều kiện, chưa phải hàng đợi gợi ý tự động.
-
-Luồng media tách với luồng metadata: frontend lấy JSON từ backend, còn player tải audio từ URL provider được phép. Backend không mặc định proxy mọi byte audio. Seed hiện không có URL nên phù hợp demo catalog nhưng chưa tự cung cấp bài phát được.
+Trang chủ có phần thử Item-kNN và tìm bài hoặc nghệ sĩ. Kết quả tìm kiếm mở trên trang nguồn. Trang `/catalog` cho phép người dùng đã đăng nhập lưu bài, tạo playlist và chọn bài làm đầu vào gợi ý.
 
 ### 8.3. Vòng lặp phản hồi dự kiến
 
@@ -583,14 +573,12 @@ Hiện chưa có cơ chế xác thực và event storage hoàn chỉnh. Nếu de
 2. Các nhánh content, ALS, trends và new-items sinh ứng viên.
 3. Hợp nhất và tính điểm với tham số đang được cấu hình.
 4. Lọc điều kiện và đa dạng hóa Top-N.
-5. API trả metadata và thông tin nguồn phát cho frontend.
-6. Frontend hiển thị, phát khi user chủ động chọn và gửi event.
+5. API trả metadata và liên kết nguồn cho frontend.
+6. Frontend hiển thị danh sách và cho phép mở bài trên trang nguồn.
 
 ### 9.3. Người dùng tìm một bài chưa có trong catalog
 
-Search hiện tại chỉ tìm trong catalog qua API. Thiết kế tương lai có thể bổ sung search-on-miss: truy vấn provider, kiểm tra kết quả và ingest có kiểm soát. Không phải cứ tìm không thấy là tự nhập toàn bộ kết quả hoặc tự công khai mọi URL.
-
-Nếu worker cần thời gian xử lý, giao diện phải phản ánh kết quả chưa sẵn sàng. Các hành vi select và nghe từ search sau đó cập nhật ngữ cảnh phiên.
+Phần tìm kiếm trên trang chủ truy vấn catalog Apple Music tại Việt Nam và trả liên kết cho từng kết quả. Dữ liệu tìm kiếm được phục vụ theo yêu cầu. Việc nhập bài vào catalog Supabase dùng quy trình riêng.
 
 ## 10. Thiết kế đánh giá
 
@@ -707,12 +695,11 @@ Có metadata hoặc URL không đủ để kết luận có quyền phát. Hệ 
 - [Project handoff](PROJECT_HANDOFF.md): mục tiêu, trạng thái và quyết định kiến trúc trước đây.
 - [Supabase catalog](SUPABASE_CATALOG.md): migration, seed và mô hình truy cập.
 - [Provider evaluation](MUSIC_PROVIDER_EVALUATION.md): phạm vi thử nghiệm provider.
-- [Local playback](LOCAL_PLAYBACK_TEST.md): điều kiện và kiểm thử player.
 - [Migration catalog](../supabase/migrations/202609210001_create_catalog_tables.sql): bảng, constraint, index và RLS.
 - [Seed](../supabase/seed.sql): dữ liệu demo dùng cho các thống kê trong tài liệu.
 - [Normalized models](../backend/app/integrations/music_providers/models.py): schema trung gian hiện tại.
 - [iTunes adapter](../backend/app/integrations/music_providers/itunes.py) và [Jamendo adapter](../backend/app/integrations/music_providers/jamendo.py): mapping nguồn dữ liệu.
 - [Catalog routes](../backend/app/api/routes/catalog.py), [service](../backend/app/services/catalog_service.py), [repository](../backend/app/repositories/catalog_repository.py): Backend Catalog API.
-- [Frontend catalog](../frontend/src/app/catalog/page.tsx) và [playback contract](../frontend/src/lib/playback.ts): hiển thị và điều kiện phát.
+- [Frontend catalog](../frontend/src/app/catalog/page.tsx) và [tìm nhạc](../frontend/src/app/api/music-search/route.ts): hiển thị catalog, truy vấn nguồn và liên kết bài.
 
 Các phần thuật toán là thiết kế để triển khai và đánh giá, không phải trích dẫn kết quả nghiên cứu hoặc xác nhận khả năng live của provider. Khi viết báo cáo học thuật, bổ sung tài liệu thuật toán và tài liệu API chính thức đã kiểm chứng theo yêu cầu môn học.
