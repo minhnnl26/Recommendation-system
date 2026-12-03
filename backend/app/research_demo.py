@@ -25,6 +25,7 @@ logger = logging.getLogger(__name__)
 async def lifespan(app: FastAPI):
     run = os.environ.get("MUSIC4ALL_ALS_RUN")
     report = os.environ.get("MUSIC4ALL_ITEM_KNN_REPORT")
+    catalog = os.environ.get("MUSIC4ALL_ITEM_KNN_CATALOG")
     metadata_root = os.environ.get("MUSIC4ALL_TRACK_METADATA")
     try:
         if report:
@@ -32,6 +33,13 @@ async def lifespan(app: FastAPI):
                 ItemKnnResearchStore,
                 Path(report),
                 Path(metadata_root) if metadata_root else None,
+            )
+        elif catalog:
+            app.state.research_store = await run_in_threadpool(
+                ItemKnnResearchStore,
+                Path(catalog),
+                Path(metadata_root) if metadata_root else None,
+                catalog_only=True,
             )
         elif run:
             app.state.research_store = await run_in_threadpool(
@@ -103,24 +111,36 @@ def tracks(
     offset: Annotated[int, Query(ge=0)] = 0,
 ):
     query = query.strip().casefold()
-    items = [
-        item
-        for item, track in store.tracks.items()
-        if (genre is None or genre in track["features"])
-        and (
-            not query
-            or query in item.casefold()
-            or query in (track.get("title") or "").casefold()
-            or query in (track.get("artist") or "").casefold()
-            or query in (track.get("album") or "").casefold()
-            or any(query in tag.casefold() for tag in track["tags"])
-            or any(query in g.casefold() for g in track["features"])
-        )
-    ]
-    items.sort(key=lambda item: (-store.tracks[item]["plays"], item))
+    hits = []
+    for item, track in store.tracks.items():
+        if genre is not None and genre not in track["features"]:
+            continue
+        relevance = 0
+        if query:
+            title = (track.get("title") or "").casefold()
+            artist = (track.get("artist") or "").casefold()
+            if query in (item.casefold(), title, artist):
+                relevance = 3
+            elif title.startswith(query) or artist.startswith(query):
+                relevance = 2
+            elif (
+                query in f"{title} {artist}"
+                or query in f"{artist} {title}"
+                or query in item.casefold()
+                or query in (track.get("album") or "").casefold()
+                or any(query in tag.casefold() for tag in track["tags"])
+                or any(query in g.casefold() for g in track["features"])
+            ):
+                relevance = 1
+            else:
+                continue
+        hits.append((-relevance, -track["plays"], item))
+    hits.sort()
     return {
-        "total": len(items),
-        "items": [store.public_track(item) for item in items[offset : offset + limit]],
+        "total": len(hits),
+        "items": [
+            store.public_track(item) for _, _, item in hits[offset : offset + limit]
+        ],
     }
 
 

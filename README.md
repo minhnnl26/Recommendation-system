@@ -2,7 +2,7 @@
 
 A music recommendation class project with a Next.js frontend, async FastAPI catalog API, Supabase catalog migrations, and an independent local Music4All-Onion recommendation prototype.
 
-[Run the web demo](docs/WEB_MVP.md) to try Item-kNN, search for songs, and manage playlists. [Kaggle V1 results](docs/experiments/KAGGLE_V1_RUN.md) document the separate offline ALS experiment.
+[Run the team demo](docs/MUSIC4ALL_LOCAL_DEMO.md#chạy-bản-dành-cho-thành-viên-nhóm) to search Music4All by title or artist and get Item-kNN recommendations. [Benchmark](docs/experiments/ONION_FOLLOWUP.md) compares Item-kNN, ALS, BPR, hybrid methods, and NeuMF on a temporal split. [Web setup](docs/WEB_MVP.md) covers the hosted demo and Supabase catalog.
 
 ## Full Music4All training on Kaggle
 
@@ -106,4 +106,4 @@ Commit only `.env.example` files. Do not commit real `.env`, `.env.local`, servi
 
 ## Current Scope
 
-The Supabase catalog includes authentication, previews, playlists, listening events and next-track suggestions. The Music4All research demo supports SQLite Item-kNN and a verified ALS hybrid run. The [temporal benchmark](docs/experiments/ONION_FOLLOWUP.md#benchmark-chính-trên-5-triệu-lượt-nghe) compares eight rankers and includes a local command to reload the selected Item-kNN model. See [the demo and cloud configuration](docs/WEB_MVP.md).
+The Supabase catalog includes authentication, playlists, and links to music sources. The Music4All research demo supports the shared Item-kNN catalog and full local benchmark artifacts. The [temporal benchmark](docs/experiments/ONION_FOLLOWUP.md#kiểm-tra-lặp-lại-trên-mẫu-người-dùng-từ-toàn-bộ-file) compares recommenders on the same held-out listeners, with a separate evaluation for tracks absent from train. See [the demo and cloud configuration](docs/WEB_MVP.md).

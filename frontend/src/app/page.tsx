@@ -7,6 +7,7 @@ import "./discovery.css";
 const benchmarks = [
   ["item_knn", "Item-kNN"],
   ["hybrid_tags", "Hybrid ALS + tags"],
+  ["neumf", "NeuMF (deep learning)"],
   ["als", "ALS"],
   ["bpr", "BPR"],
   ["popularity", "Phổ biến"],
@@ -34,6 +35,7 @@ export default function Home() {
             <p>Thử Item-kNN trên Music4All-Onion, đổi gu nghe và xem dữ liệu nào đưa một bài vào Top 10.</p>
             <div className="discovery-hero-actions">
               <a className="discovery-primary" href="#goi-y">Thử gợi ý <span aria-hidden="true">↘</span></a>
+              {process.env.NEXT_PUBLIC_RESEARCH_ENABLED !== "false" && <Link className="discovery-secondary" href="/research">Tìm bài để gợi ý</Link>}
               <a className="discovery-secondary" href="#nghe-nhac">Tìm nhạc <span aria-hidden="true">↘</span></a>
             </div>
           </div>

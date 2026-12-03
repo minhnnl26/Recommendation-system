@@ -9,10 +9,24 @@ from app.repositories.research_repository import public_track
 class ItemKnnResearchStore:
     model = "music4all-benchmark-item-knn"
 
-    def __init__(self, report_path: Path, metadata_root: Path | None = None):
+    def __init__(
+        self,
+        report_path: Path,
+        metadata_root: Path | None = None,
+        *,
+        catalog_only: bool = False,
+    ):
+        if catalog_only:
+            self._load_catalog_bundle(report_path)
+        else:
+            self._load_benchmark(report_path)
+        self._index_catalog(metadata_root)
+
+    def _load_benchmark(self, report_path: Path):
         import numpy as np
-        from recommender.training.data_utils import read_catalog, sha256
         from scipy import sparse
+
+        from recommender.training.data_utils import sha256
 
         report = json.loads(report_path.read_text())
         prepared = report_path.parent / "prepared"
@@ -41,6 +55,43 @@ class ItemKnnResearchStore:
         self.cold_method = (
             report.get("cold_chosen_by_validation_ndcg") if cold else None
         )
+        self.plays = np.asarray(self.train.sum(axis=0)).ravel()
+        self.warm = self.plays > 0
+        self.model_version = artifact["sha256"][:16]
+
+    def _load_catalog_bundle(self, bundle_path: Path):
+        import numpy as np
+        from scipy import sparse
+
+        with np.load(bundle_path, allow_pickle=False) as bundle:
+            self.item_ids = bundle["item_ids"].tolist()
+            self.genres = bundle["genre_names"].tolist()
+            self.plays = bundle["plays"]
+            self.warm = bundle["warm"]
+            self.model_version = bundle["model_version"].item()
+            self.minimum_shared_listeners = bundle["minimum_shared_listeners"].item()
+            items = len(self.item_ids)
+            self.genre, self.similarity = (
+                sparse.csr_matrix(
+                    tuple(
+                        bundle[f"{name}_{attr}"]
+                        for attr in ("data", "indices", "indptr")
+                    ),
+                    shape=(items, columns),
+                )
+                for name, columns in (
+                    ("genre", len(self.genres)),
+                    ("similarity", items),
+                )
+            )
+        self.user_ids = []
+        self.train = self.validation = sparse.csr_matrix((0, items), dtype=np.float32)
+        self.tags = None
+        self.cold_method = "content_genre"
+
+    def _index_catalog(self, metadata_root: Path | None):
+        from recommender.training.data_utils import read_catalog
+
         users, items = len(self.user_ids), len(self.item_ids)
         self.user_index = {user: index for index, user in enumerate(self.user_ids)}
         self.item_index = {item: index for index, item in enumerate(self.item_ids)}
@@ -49,14 +100,13 @@ class ItemKnnResearchStore:
             or self.validation.shape != self.train.shape
             or self.similarity.shape != (items, items)
             or self.genre.shape != (items, len(self.genres))
+            or self.plays.shape != (items,)
+            or self.warm.shape != (items,)
             or (self.tags is not None and self.tags.shape[0] != items)
             or len(self.item_index) != items
             or len(self.user_index) != users
         ):
             raise ValueError("Incompatible Item-kNN artifact and catalog")
-        self.plays = np.asarray(self.train.sum(axis=0)).ravel()
-        self.warm = self.plays > 0
-        self.model_version = artifact["sha256"][:16]
         catalog = read_catalog(metadata_root) if metadata_root else {}
         if metadata_root and not set(self.item_ids) & catalog.keys():
             raise ValueError("Track metadata does not match the benchmark catalog")
@@ -84,6 +134,8 @@ class ItemKnnResearchStore:
             "named_tracks": sum(item in catalog for item in self.item_ids),
             "cold_method": self.cold_method,
         }
+        if hasattr(self, "minimum_shared_listeners"):
+            self.metadata["minimum_shared_listeners"] = self.minimum_shared_listeners
 
     def history(self, user_id: str) -> dict[str, int] | None:
         index = self.user_index.get(user_id)
@@ -104,13 +156,14 @@ class ItemKnnResearchStore:
 
     def rank(self, user_id, genres, recent, limit, *, cold_only=False):
         import numpy as np
+        from scipy import sparse
+
         from recommender.training.item_knn import (
             cold_content_scores,
             content_scores,
             item_knn_scores,
             top_items,
         )
-        from scipy import sparse
 
         selected = [self.item_index[item] for item in recent]
         profile = sparse.csr_matrix(
@@ -137,27 +190,34 @@ class ItemKnnResearchStore:
             candidates = candidates & (self.genre[:, genre_columns].getnnz(axis=1) > 0)
 
         if cold_only:
-            if self.tags is None or not self.cold_method:
+            if not self.cold_method:
                 return []
             reason = "content"
-            scores = cold_content_scores(
-                content_scores(profile, self.genre),
-                content_scores(profile, self.tags),
-                ~self.warm,
-            )[self.cold_method]
+            genre_scores = content_scores(profile, self.genre)
+            if self.cold_method == "content_genre":
+                maximum = max(float(genre_scores[~self.warm].max(initial=0)), 1e-12)
+                scores = np.where(genre_scores > 0, genre_scores / maximum, -np.inf)
+            elif self.tags is not None:
+                scores = cold_content_scores(
+                    genre_scores, content_scores(profile, self.tags), ~self.warm
+                )[self.cold_method]
+            else:
+                return []
         elif profile.nnz:
             reason = "collaborative"
             scores = item_knn_scores(profile, self.similarity)
-            if not np.isfinite(scores[candidates]).any():
-                reason = "content"
-                genre_scores = content_scores(profile, self.genre)
-                scores = np.where(genre_scores > 0, genre_scores, -np.inf)
         else:
             reason = "popularity"
-            scores = np.where(self.warm, np.log1p(self.plays), -np.inf)
+            scores = np.where(self.plays > 0, np.log1p(self.plays), -np.inf)
 
+        ranked = top_items(scores, candidates, excluded, limit)
+        if reason == "collaborative" and not len(ranked):
+            reason = "content"
+            genre_scores = content_scores(profile, self.genre)
+            scores = np.where(genre_scores > 0, genre_scores, -np.inf)
+            ranked = top_items(scores, candidates, excluded, limit)
         rows = []
-        for item in top_items(scores, candidates, excluded, limit):
+        for item in ranked:
             score = float(scores[item])
             evidence = []
             if reason == "collaborative":

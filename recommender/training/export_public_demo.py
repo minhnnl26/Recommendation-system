@@ -20,7 +20,7 @@ STYLES = {
 MIN_SHARED_LISTENERS = 5
 
 
-def export(run: Path, report_path: Path) -> dict:
+def load_inputs(run: Path, report_path: Path):
     report = json.loads(report_path.read_text())
     if report["chosen_by_validation_ndcg"] != "item_knn":
         raise ValueError("Expected a benchmark that selected Item-kNN")
@@ -32,6 +32,8 @@ def export(run: Path, report_path: Path) -> dict:
         (prepared / name, artifact["prepared_files"][name])
         for name in ("item_ids.json", "train.npz")
     )
+    if cold := report.get("cold_content_artifact"):
+        checks[prepared / "genre.npz"] = cold["genre_sha256"]
     for path, digest in checks.items():
         if sha256(path) != digest:
             raise ValueError(f"Artifact checksum mismatch: {path.name}")
@@ -40,6 +42,12 @@ def export(run: Path, report_path: Path) -> dict:
     train = sparse.load_npz(prepared / "train.npz")
     feature = sparse.load_npz(prepared / "genre.npz").tocsr()
     model = sparse.load_npz(model_path).tocsr()
+    return report, ids, genres, train, feature, model
+
+
+def export(run: Path, report_path: Path, neural_path: Path | None = None) -> dict:
+    report, ids, genres, train, feature, model = load_inputs(run, report_path)
+    artifact = report["item_knn_artifact"]
     plays = np.asarray(train.sum(axis=0)).ravel()
     binary = train.tocsc()
     binary.data.fill(1)
@@ -91,6 +99,15 @@ def export(run: Path, report_path: Path) -> dict:
     sampling = report["data"]["split"].get("user_sampling") or {}
     cold = report["test"]["cold"]
     cold_method = report.get("cold_chosen_by_validation_ndcg")
+    methods = report["test"]["all"]["methods"].copy()
+    if neural_path:
+        neural = json.loads(neural_path.read_text())
+        if (
+            neural["reference_report_sha256"] != sha256(report_path)
+            or neural["test_users"] != report["test"]["all"]["evaluated_users"]
+        ):
+            raise ValueError("NeuMF report uses a different benchmark")
+        methods["neumf"] = neural["test"]["neumf"]
     return {
         "model": "Item-kNN",
         "version": artifact["sha256"][:12],
@@ -102,7 +119,7 @@ def export(run: Path, report_path: Path) -> dict:
         "testUsers": report["test"]["all"]["evaluated_users"],
         "benchmarks": {
             name: {key: round(metrics[key], 5) for key in ("ndcg", "recall")}
-            for name, metrics in report["test"]["all"]["methods"].items()
+            for name, metrics in methods.items()
         },
         "coldTest": {
             "method": cold_method,
@@ -117,11 +134,49 @@ def export(run: Path, report_path: Path) -> dict:
     }
 
 
+def export_catalog(run: Path, report_path: Path, output: Path):
+    report, ids, genres, train, features, model = load_inputs(run, report_path)
+    listeners = train.tocsc()
+    listeners.data = np.ones(listeners.nnz, dtype=np.int32)
+    enough_listeners = listeners.getnnz(axis=0) >= MIN_SHARED_LISTENERS
+    plays = np.asarray(train.sum(axis=0)).ravel()
+    # Publish item-level data only. Compute co-listener counts before discarding
+    # weak edges, including any row that has only a few remaining neighbors.
+    for item in np.flatnonzero(enough_listeners):
+        start, stop = model.indptr[item : item + 2]
+        indices = model.indices[start:stop]
+        counts = (listeners[:, item].T @ listeners[:, indices]).toarray().ravel()
+        model.data[start:stop][(counts < MIN_SHARED_LISTENERS) | (indices == item)] = 0
+    model.data[np.repeat(~enough_listeners, model.getnnz(axis=1))] = 0
+    model.eliminate_zeros()
+    output.parent.mkdir(parents=True, exist_ok=True)
+    np.savez_compressed(
+        output,
+        item_ids=np.asarray(ids),
+        genre_names=np.asarray(genres),
+        plays=np.where(enough_listeners, plays, 0).astype(np.int64),
+        warm=plays > 0,
+        model_version=report["item_knn_artifact"]["sha256"][:16],
+        minimum_shared_listeners=MIN_SHARED_LISTENERS,
+        **{
+            f"{prefix}_{attr}": getattr(matrix, attr)
+            for prefix, matrix in (("similarity", model), ("genre", features))
+            for attr in ("data", "indices", "indptr")
+        },
+    )
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("run", type=Path)
     parser.add_argument("report", type=Path)
     parser.add_argument("output", type=Path)
+    parser.add_argument("--neumf", type=Path, help="NeuMF metrics on the same split")
+    parser.add_argument(
+        "--catalog", type=Path, help="Also export the item-only catalog"
+    )
     args = parser.parse_args()
     args.output.parent.mkdir(parents=True, exist_ok=True)
-    write_json(args.output, export(args.run, args.report))
+    write_json(args.output, export(args.run, args.report, args.neumf))
+    if args.catalog:
+        export_catalog(args.run, args.report, args.catalog)

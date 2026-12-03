@@ -4,7 +4,7 @@ Trang chủ có phần thử Item-kNN với sáu gu mẫu, kết hợp các bài
 
 Phần **Tìm bài hát và nghệ sĩ** truy vấn catalog Apple Music tại Việt Nam theo từ khóa. Một số bản phát hành có liên kết YouTube chính thức được hiển thị khi khớp từ khóa. Mỗi kết quả mở trang nguồn trong tab mới. [iTunes Search API](https://performance-partners.apple.com/search-api)
 
-`/catalog` dùng Supabase Auth và catalog PostgreSQL để lưu lượt thích và playlist. Người dùng đã đăng nhập có thể chọn một bài làm đầu vào gợi ý. Backend xếp hạng dựa trên nghệ sĩ của bài đầu vào, lượt thích, tín hiệu lịch sử và độ phổ biến trong catalog. `/research` chạy thí nghiệm ALS trên ID Music4All-Onion và có [báo cáo Kaggle riêng](experiments/KAGGLE_V1_RUN.md).
+`/catalog` dùng Supabase Auth và catalog PostgreSQL để lưu lượt thích và playlist. Người dùng đã đăng nhập có thể chọn một bài làm đầu vào gợi ý. Backend xếp hạng dựa trên nghệ sĩ của bài đầu vào, lượt thích, tín hiệu lịch sử và độ phổ biến trong catalog. Bản local `/research` cho phép tìm bài trong Music4All-Onion và đưa bài tìm được vào Item-kNN. [Chạy bản dành cho thành viên nhóm](MUSIC4ALL_LOCAL_DEMO.md#chạy-bản-dành-cho-thành-viên-nhóm)
 
 ## Tái tạo phần thử Item-kNN công khai
 
@@ -14,10 +14,12 @@ Chạy [benchmark mẫu người dùng từ toàn bộ file](experiments/ONION_F
 uv run --project recommender/training --locked python recommender/training/export_public_demo.py \
   artifacts/music4all-full-user-benchmark \
   artifacts/music4all-full-user-benchmark/final_benchmark.json \
-  frontend/src/lib/recommendation-demo/graph.json
+  frontend/src/lib/recommendation-demo/graph.json \
+  --neumf artifacts/music4all-full-user-benchmark/neumf_benchmark.json \
+  --catalog recommender/demo/item-knn-public.npz
 ```
 
-File công khai chứa 12 bài đầu vào, tối đa 24 hàng xóm mỗi bài, thông tin thể loại và điểm tổng hợp. Ngưỡng công bố là năm người nghe chung. Trang demo cộng độ tương đồng cosine cho các bài đầu vào có trọng số như nhau. Bảng kết quả học thuật dùng lịch sử train có trọng số và tập ứng viên đầy đủ theo giao thức đã công bố. ID người dùng, ma trận và artifact gốc nằm trong `artifacts/` local. [Music4All-Onion v2](https://zenodo.org/records/15394646)
+File JSON công khai chứa 12 bài đầu vào, tối đa 24 hàng xóm mỗi bài, thông tin thể loại và điểm tổng hợp. File NPZ dùng cho bản nhóm giữ toàn bộ catalog và 1.723.119 cạnh có hướng từ artifact đã đánh giá. Mỗi cạnh có ít nhất năm người nghe chung. Hai demo cộng độ tương đồng cosine cho các bài đầu vào có trọng số như nhau. Bảng kết quả học thuật dùng lịch sử train có trọng số và tập ứng viên đầy đủ. ID người dùng, ma trận tương tác và artifact gốc nằm trong `artifacts/` local. [Music4All-Onion v2](https://zenodo.org/records/15394646)
 
 [Demo nghiên cứu cục bộ](MUSIC4ALL_LOCAL_DEMO.md#demo-item-knn-sau-benchmark-theo-thời-gian) cho phép tìm theo tên bài, chọn hồ sơ mẫu và dùng toàn bộ artifact Item-kNN.
 
@@ -71,4 +73,4 @@ Demo cloud có thể dùng bản ghi mẫu khi áp dụng `supabase/seed.sql` v�
 
 Để kiểm tra đăng nhập trên cloud, dùng địa chỉ email của một thành viên hiện có trong tổ chức Supabase. Dịch vụ email mặc định chỉ gửi thư xác nhận cho các địa chỉ này. Cấu hình SMTP riêng trước khi mở đăng ký cho người dùng khác. Sau khi đăng nhập, lưu **Night Bus** vào playlist và chọn bài làm đầu vào gợi ý. [Gửi email xác thực qua SMTP](https://supabase.com/docs/guides/auth/auth-smtp)
 
-Blueprint đặt `NEXT_PUBLIC_RESEARCH_ENABLED=false`. Research API chạy local theo [hướng dẫn Kaggle V1](KAGGLE_V1_QUICKSTART.md) cùng artifact có lịch sử huấn luyện.
+Blueprint đặt `NEXT_PUBLIC_RESEARCH_ENABLED=false`. Thành viên nhóm chạy Research API trên máy cá nhân bằng [hướng dẫn demo](MUSIC4ALL_LOCAL_DEMO.md#chạy-bản-dành-cho-thành-viên-nhóm).

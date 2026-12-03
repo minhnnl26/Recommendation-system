@@ -1,4 +1,34 @@
-# Music4All-Onion — bản gợi ý đầu tiên chạy local
+# Demo gợi ý Music4All-Onion trên máy cá nhân
+
+## Chạy bản dành cho thành viên nhóm
+
+Cần `uv`, Node.js và npm. Bản trong repo cho phép tìm trong 109.269 bài, chọn tối đa năm bài đầu vào và xem lý do của từng gợi ý. File `recommender/demo/item-knn-public.npz` giữ thể loại và các cạnh từ Item-kNN đã đánh giá với ít nhất năm người nghe chung. Khi bài chọn thiếu tín hiệu cộng tác, hệ thống dùng thể loại. Bản này chạy với hồ sơ mới và dùng dữ liệu tổng hợp theo bài.
+
+Từ thư mục gốc của repo, đặt `id_information.csv` vào `data/raw/music4all-metadata/` để bật tra cứu tên bài. Có thể dùng file từ bộ Music4All của nhóm hoặc tải riêng bảng đã đối chiếu (7 MB). [Nguồn Music4All gốc](https://sites.google.com/view/contact4music4all) · [Bản sao bảng tên](https://huggingface.co/datasets/Leon299/music4all/blob/c409d02/id_information.csv)
+
+```bash
+mkdir -p data/raw/music4all-metadata
+curl -fL https://huggingface.co/datasets/Leon299/music4all/resolve/c409d02/id_information.csv \
+  -o data/raw/music4all-metadata/id_information.csv
+```
+
+SHA-256 của file tải là `11b7638e54c6f1bbb69746a087dcc62622cc9f04a7d3de13e98ffd073685be59`. Khởi động backend trong terminal thứ nhất:
+
+```bash
+MUSIC4ALL_ITEM_KNN_CATALOG="$PWD/recommender/demo/item-knn-public.npz" \
+MUSIC4ALL_TRACK_METADATA="$PWD/data/raw/music4all-metadata" \
+  uv run --project backend --locked --group als --python 3.11 \
+  python -m uvicorn app.research_demo:app --app-dir backend --host 127.0.0.1 --port 8001
+```
+
+Trong terminal thứ hai:
+
+```bash
+npm ci --prefix frontend
+npm run dev --prefix frontend
+```
+
+Mở `http://127.0.0.1:3000/research`, tìm **Taylor Swift**, chọn **Shake It Off** và xem phần **Gợi ý dành cho bạn**. Mở lý do ở một kết quả để xem bài đầu vào đóng góp điểm. Sau khi xóa bài đã chọn, thử **Radiohead** và chọn **You and Whose Army?** để xem hệ thống dùng thể loại khi bài đầu vào chưa có lượt nghe trong train. Chế độ **Bài chưa có lượt nghe trong train** giới hạn cả danh sách đề xuất vào nhóm này. Bản demo chạy bằng CPU. Các lệnh đặt biến môi trường ở trên dùng trên macOS, Linux hoặc Git Bash.
 
 ## Demo Item-kNN sau benchmark theo thời gian
 

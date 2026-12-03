@@ -39,6 +39,10 @@
     "hybrid_tags": {
       "ndcg": 0.07784,
       "recall": 0.00525
+    },
+    "neumf": {
+      "ndcg": 0.07398,
+      "recall": 0.00395
     }
   },
   "coldTest": {

@@ -67,6 +67,11 @@ def paired_interval(scores, left, right, seed):
     return {"mean": differences.mean(), "lower_95": lower, "upper_95": upper}
 
 
+def evaluation_users(target, seed, limit):
+    eligible = np.flatnonzero(target.getnnz(axis=1) > 0)
+    return len(eligible), np.random.default_rng(seed).permutation(eligible)[:limit]
+
+
 def run(run_path, tags_path, output):
     config = json.loads((run_path / "config.json").read_text())
     prepared = run_path / "prepared"
@@ -148,15 +153,8 @@ def run(run_path, tags_path, output):
         cold = truth.multiply(~warm).tocsr()
         cold.eliminate_zeros()
 
-        def sample(target):
-            eligible = np.flatnonzero(target.getnnz(axis=1) > 0)
-            use = np.random.default_rng(seed).permutation(eligible)[
-                : config["eval_users"]
-            ]
-            return len(eligible), use
-
-        eligible, users = sample(truth)
-        eligible_cold, cold_users = sample(cold)
+        eligible, users = evaluation_users(truth, seed, config["eval_users"])
+        eligible_cold, cold_users = evaluation_users(cold, seed, config["eval_users"])
         methods, ndcg = evaluate(truth, users, score_user, np.ones_like(warm), seen, k)
         cold_methods, cold_ndcg = evaluate(cold, cold_users, score_cold, ~warm, seen, k)
         return {

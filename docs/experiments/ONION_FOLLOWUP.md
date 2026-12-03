@@ -151,3 +151,29 @@ uv run --project recommender/training --locked python recommender/training/bench
 ```
 
 Nếu đã giải nén toàn bộ file timestamp đã xác minh, có thể dùng `--timestamp-tsv` để tái sử dụng TSV. Artifact công khai xuất các cạnh Item-kNN tổng hợp. [Hướng dẫn nạp artifact và bảng tên bài cho demo cục bộ](../MUSIC4ALL_LOCAL_DEMO.md#demo-item-knn-sau-benchmark-theo-thời-gian)
+
+## Deep learning với NeuMF
+
+Chạy ngày 2026-12-03 trên cùng mẫu người dùng từ toàn bộ file, với cùng 649 người validation và 492 người test. Biến thể NeuMF kết hợp tích từng phần tử của embedding người dùng và bài hát với một mạng MLP có ba lớp ẩn 32, 16 và 8 đơn vị. Mỗi nhánh dùng embedding 16 chiều. Với mỗi cặp train, lấy ngẫu nhiên một bài đã xuất hiện trong train mà người dùng chưa nghe trong train. Mô hình học trên 1.101.993 cặp và có embedding cho 42.103 bài. [Bài báo Neural Collaborative Filtering](https://arxiv.org/abs/1708.05031)
+
+Huấn luyện 12 epoch với seed 42 bằng PyTorch 2.10.0 trên 4 luồng CPU. Thời gian fit là 25,87 giây, tính riêng khỏi đánh giá. Đo validation sau mỗi 3 epoch và chọn epoch 6 theo NDCG@10. Test dùng checkpoint đã chọn và loại các bài người dùng đã nghe trong train hoặc validation. Khi đối chiếu, điểm Item-kNN được tính lại từ artifact và khớp báo cáo benchmark.
+
+| Phương pháp | Validation NDCG@10 | Test NDCG@10 | Test Recall@10 |
+|---|---:|---:|---:|
+| **Item-kNN** | **0,08429** | **0,08555** | **0,00560** |
+| NeuMF | 0,06596 | 0,07398 | 0,00395 |
+| ALS | 0,05929 | 0,06708 | 0,00488 |
+| BPR | 0,05153 | 0,04858 | 0,00337 |
+
+NeuMF xếp hạng tốt hơn ALS và BPR theo NDCG@10 trong lần chạy này. Chênh lệch NDCG@10 của NeuMF trừ Item-kNN là −0,01157. Khoảng tin cậy ghép cặp 95% [−0,02556, 0,00181] bao gồm 0. Item-kNN vẫn có điểm cao nhất và được giữ làm mô hình chính của demo. Kết quả phản ánh một cấu hình NeuMF và một seed. NeuMF học từ lịch sử tương tác nên các bài chưa có lượt nghe trong train vẫn cần phương pháp dựa trên nội dung.
+
+Chạy từ root repo sau khi đã tạo benchmark toàn file. Báo cáo JSON và checkpoint `.pt` được lưu cục bộ trong `artifacts/`.
+
+```bash
+uv sync --project recommender/training --locked
+uv pip install --target artifacts/.neumf-deps --python recommender/training/.venv/bin/python 'torch==2.10.0'
+PYTHONPATH="$PWD/artifacts/.neumf-deps" OPENBLAS_NUM_THREADS=1 \
+  recommender/training/.venv/bin/python recommender/training/benchmark_neumf.py \
+  artifacts/music4all-full-user-benchmark/final_benchmark.json \
+  artifacts/music4all-full-user-benchmark/neumf_benchmark.json --epochs 12 --threads 4
+```
