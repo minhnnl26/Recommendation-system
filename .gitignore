@@ -52,6 +52,7 @@ artifacts/
 *.tar.gz
 *.bz2
 *.npz
+!recommender/demo/item-knn-public.npz
 *.npy
 *.parquet
 *.duckdb

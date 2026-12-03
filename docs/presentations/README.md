@@ -1,4 +1,10 @@
-# Bản thuyết trình bổ sung dữ liệu Music4All-Onion
+# Slide đồ án Hệ gợi ý âm nhạc
+
+## Kết quả thực nghiệm và demo
+
+[Mở ba slide kết quả](HUST_Music_Recommendation_Experiments.pptx). Phần bổ sung trình bày giao thức chia theo thời gian, bảng so sánh có NeuMF và ví dụ tìm bài rồi nhận Top 10 từ bản nhóm. Chi tiết về khoảng tin cậy và nguồn nằm trong ghi chú của slide. [Báo cáo thực nghiệm](../experiments/ONION_FOLLOWUP.md)
+
+## Phân tích dữ liệu Music4All-Onion
 
 File: `HUST_Music_Recommendation_Data_Updated.pptx`.
 

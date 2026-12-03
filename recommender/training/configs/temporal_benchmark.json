@@ -1,0 +1,23 @@
+{
+  "catalog_source": "onion",
+  "original_root": null,
+  "require_full_original": false,
+  "onion_root": "data/raw/music4all-onion",
+  "output_root": "artifacts/music4all-temporal-benchmark",
+  "scratch_root": "artifacts/.music4all-temporal-scratch",
+  "split": "temporal",
+  "max_temporal_events": 5000000,
+  "train_quantile": 0.8,
+  "validation_quantile": 0.9,
+  "max_users": null,
+  "seed": 42,
+  "factors": 64,
+  "iterations": 8,
+  "regularization": 0.05,
+  "alpha": 20.0,
+  "threads": 4,
+  "use_gpu": false,
+  "eval_users": 1000,
+  "k": 10,
+  "hybrid_weights": {"als": 0.7, "content": 0.2, "popularity": 0.1}
+}

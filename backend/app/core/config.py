@@ -12,6 +12,8 @@ class Settings(BaseSettings):
     backend_cors_origins: str = Field(default="http://localhost:3000")
     supabase_url: str | None = None
     supabase_publishable_key: str | None = None
+    supabase_secret_key: str | None = None
+    jamendo_client_id: str | None = None
 
     model_config = SettingsConfigDict(
         env_file=BACKEND_DIR / ".env",

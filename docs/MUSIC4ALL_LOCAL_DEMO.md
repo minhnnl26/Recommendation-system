@@ -1,4 +1,53 @@
-# Music4All-Onion — bản gợi ý đầu tiên chạy local
+# Demo gợi ý Music4All-Onion trên máy cá nhân
+
+## Chạy bản dành cho thành viên nhóm
+
+Cần `uv`, Node.js và npm. Bản trong repo cho phép tìm trong 109.269 bài, chọn tối đa năm bài đầu vào và xem lý do của từng gợi ý. File `recommender/demo/item-knn-public.npz` giữ thể loại và các cạnh từ Item-kNN đã đánh giá với ít nhất năm người nghe chung. Khi bài chọn thiếu tín hiệu cộng tác, hệ thống dùng thể loại. Bản này chạy với hồ sơ mới và dùng dữ liệu tổng hợp theo bài.
+
+Từ thư mục gốc của repo, đặt `id_information.csv` vào `data/raw/music4all-metadata/` để bật tra cứu tên bài. Có thể dùng file từ bộ Music4All của nhóm hoặc tải riêng bảng đã đối chiếu (7 MB). [Nguồn Music4All gốc](https://sites.google.com/view/contact4music4all) · [Bản sao bảng tên](https://huggingface.co/datasets/Leon299/music4all/blob/c409d02/id_information.csv)
+
+```bash
+mkdir -p data/raw/music4all-metadata
+curl -fL https://huggingface.co/datasets/Leon299/music4all/resolve/c409d02/id_information.csv \
+  -o data/raw/music4all-metadata/id_information.csv
+```
+
+SHA-256 của file tải là `11b7638e54c6f1bbb69746a087dcc62622cc9f04a7d3de13e98ffd073685be59`. Khởi động backend trong terminal thứ nhất:
+
+```bash
+MUSIC4ALL_ITEM_KNN_CATALOG="$PWD/recommender/demo/item-knn-public.npz" \
+MUSIC4ALL_TRACK_METADATA="$PWD/data/raw/music4all-metadata" \
+  uv run --project backend --locked --group als --python 3.11 \
+  python -m uvicorn app.research_demo:app --app-dir backend --host 127.0.0.1 --port 8001
+```
+
+Trong terminal thứ hai:
+
+```bash
+npm ci --prefix frontend
+npm run dev --prefix frontend
+```
+
+Mở `http://127.0.0.1:3000/research`, tìm **Taylor Swift**, chọn **Shake It Off** và xem phần **Gợi ý dành cho bạn**. Mở lý do ở một kết quả để xem bài đầu vào đóng góp điểm. Sau khi xóa bài đã chọn, thử **Radiohead** và chọn **You and Whose Army?** để xem hệ thống dùng thể loại khi bài đầu vào chưa có lượt nghe trong train. Chế độ **Bài chưa có lượt nghe trong train** giới hạn cả danh sách đề xuất vào nhóm này. Bản demo chạy bằng CPU. Các lệnh đặt biến môi trường ở trên dùng trên macOS, Linux hoặc Git Bash.
+
+## Demo Item-kNN sau benchmark theo thời gian
+
+Bản demo mới nạp trực tiếp ma trận Item-kNN đã đánh giá, kiểm checksum khi khởi động và dùng cùng hàm xếp hạng với benchmark. Khi chọn hồ sơ mẫu, kết quả giải thích bằng các bài đã nghe đóng góp nhiều nhất. Chế độ **Bài chưa có lượt nghe trong train** dùng cấu hình nội dung được chọn trên validation. [Kết quả benchmark](experiments/ONION_FOLLOWUP.md#kiểm-tra-lặp-lại-trên-mẫu-người-dùng-từ-toàn-bộ-file)
+
+Đặt bảng `id_information.csv` trong thư mục chỉ định bởi `MUSIC4ALL_TRACK_METADATA`. Hai bản dữ liệu tải từ [Leon299](https://huggingface.co/datasets/Leon299/music4all/blob/c409d02/id_information.csv) và [nicolaus625](https://huggingface.co/datasets/nicolaus625/cmi/blob/441a857e9b820c0115066fcfe92a666011fdfe38/music4all/id_information.csv) có cùng SHA-256 `11b7638e54c6f1bbb69746a087dcc62622cc9f04a7d3de13e98ffd073685be59` và nối được 109.269/109.269 mã bài. Bảng tên được dùng cục bộ cho đồ án. Nguồn công khai của tác giả mô tả trường tên bài, nghệ sĩ và album. [Music4All gốc](https://sites.google.com/view/contact4music4all)
+
+Từ root repo, sau khi tạo artifact theo báo cáo benchmark:
+
+```bash
+MUSIC4ALL_ITEM_KNN_REPORT="$PWD/artifacts/music4all-full-user-benchmark/final_benchmark.json" \
+MUSIC4ALL_TRACK_METADATA="$PWD/data/raw/music4all-metadata" \
+  uv run --project backend --locked --group als --python 3.11 \
+  python -m uvicorn app.research_demo:app --app-dir backend --host 127.0.0.1 --port 8001
+```
+
+Chạy frontend rồi mở `http://127.0.0.1:3000/research`. Nếu dùng cổng khác, đặt `NEXT_PUBLIC_RESEARCH_API_BASE_URL` ở frontend và `MUSIC4ALL_RESEARCH_FRONTEND_ORIGIN` ở backend theo địa chỉ cục bộ tương ứng.
+
+## Bản thử nghiệm SQLite trước đó
 
 ## Bản này làm được gì?
 

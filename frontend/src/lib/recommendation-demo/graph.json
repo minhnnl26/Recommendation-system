@@ -1,0 +1,3006 @@
+{
+  "model": "Item-kNN",
+  "version": "60727c63c3c8",
+  "sourceEvents": 6471064,
+  "populationEvents": 252984396,
+  "sampledUsers": 3000,
+  "catalogSize": 109269,
+  "minimumSharedListeners": 5,
+  "testUsers": 492,
+  "benchmarks": {
+    "popularity": {
+      "ndcg": 0.02903,
+      "recall": 0.00168
+    },
+    "item_knn": {
+      "ndcg": 0.08555,
+      "recall": 0.0056
+    },
+    "bpr": {
+      "ndcg": 0.04858,
+      "recall": 0.00337
+    },
+    "als": {
+      "ndcg": 0.06708,
+      "recall": 0.00488
+    },
+    "content_genre": {
+      "ndcg": 0.01013,
+      "recall": 0.00159
+    },
+    "content_tags": {
+      "ndcg": 0.01185,
+      "recall": 0.00084
+    },
+    "hybrid_genre": {
+      "ndcg": 0.07211,
+      "recall": 0.00458
+    },
+    "hybrid_tags": {
+      "ndcg": 0.07784,
+      "recall": 0.00525
+    },
+    "neumf": {
+      "ndcg": 0.07398,
+      "recall": 0.00395
+    }
+  },
+  "coldTest": {
+    "method": "content_genre",
+    "users": 448,
+    "candidates": 67166,
+    "ndcg": 0.007736710656480156,
+    "randomNdcg": 0.00199084966863724
+  },
+  "styles": {
+    "Hip-hop": [
+      {
+        "id": "BbjwoLBQtBZL1YfK",
+        "genres": [
+          "hip hop",
+          "rap"
+        ]
+      },
+      {
+        "id": "itO50SbHqR6xiK3t",
+        "genres": [
+          "hip hop",
+          "rap",
+          "rock"
+        ]
+      }
+    ],
+    "Rock": [
+      {
+        "id": "bU9zsndJzZ8fRZ92",
+        "genres": [
+          "britpop",
+          "alternative rock",
+          "rock"
+        ]
+      },
+      {
+        "id": "KxryDZFfi0mkMMiM",
+        "genres": [
+          "alternative rock",
+          "rock"
+        ]
+      }
+    ],
+    "Indie Folk": [
+      {
+        "id": "GB9LkV8pTLXCCvX6",
+        "genres": [
+          "folk",
+          "folk rock",
+          "indie rock"
+        ]
+      },
+      {
+        "id": "gRGd4QUxoeyTNMan",
+        "genres": [
+          "folk rock",
+          "indie folk",
+          "folk"
+        ]
+      }
+    ],
+    "Electronic": [
+      {
+        "id": "ydWVq7i71emgU9YR",
+        "genres": [
+          "electropop",
+          "synthpop",
+          "electronic"
+        ]
+      },
+      {
+        "id": "yfm7RER1PWTqgjIp",
+        "genres": [
+          "electronic",
+          "pop"
+        ]
+      }
+    ],
+    "Jazz": [
+      {
+        "id": "o1kYNvMDGYV5qfdu",
+        "genres": [
+          "jazz"
+        ]
+      },
+      {
+        "id": "VXP7WP5J5S2GXoZW",
+        "genres": [
+          "blues",
+          "jazz"
+        ]
+      }
+    ],
+    "Metal": [
+      {
+        "id": "QbmzN4aK3xRY2N6o",
+        "genres": [
+          "speed metal",
+          "power metal",
+          "metal"
+        ]
+      },
+      {
+        "id": "3Z2mxKTNkaayfjGf",
+        "genres": [
+          "power metal",
+          "melodic death metal",
+          "death metal"
+        ]
+      }
+    ]
+  },
+  "neighbors": {
+    "BbjwoLBQtBZL1YfK": [
+      {
+        "id": "FzBGuQhNJ8D49br3",
+        "genres": [
+          "hip hop",
+          "rap"
+        ],
+        "similarity": 0.421673,
+        "listeners": 89
+      },
+      {
+        "id": "FDnPGRj95BakXOSj",
+        "genres": [
+          "hip hop",
+          "rap"
+        ],
+        "similarity": 0.420293,
+        "listeners": 92
+      },
+      {
+        "id": "nn1stDQz1dfTFEoN",
+        "genres": [
+          "hip hop",
+          "pop"
+        ],
+        "similarity": 0.411925,
+        "listeners": 82
+      },
+      {
+        "id": "hUu4G1SPIxEAOYVt",
+        "genres": [
+          "hip hop",
+          "rap"
+        ],
+        "similarity": 0.36368,
+        "listeners": 53
+      },
+      {
+        "id": "is1BHg6jiFzm25N0",
+        "genres": [
+          "hip hop",
+          "rap"
+        ],
+        "similarity": 0.332669,
+        "listeners": 53
+      },
+      {
+        "id": "0kAx1WluUmlF8EYA",
+        "genres": [
+          "hip hop",
+          "rap"
+        ],
+        "similarity": 0.330826,
+        "listeners": 60
+      },
+      {
+        "id": "U4SI7bM075KAxe5i",
+        "genres": [
+          "hip hop",
+          "rap"
+        ],
+        "similarity": 0.323639,
+        "listeners": 46
+      },
+      {
+        "id": "PiyCkX6IHCTpEgF5",
+        "genres": [
+          "hip hop",
+          "rap",
+          "electronic"
+        ],
+        "similarity": 0.319568,
+        "listeners": 46
+      },
+      {
+        "id": "jmq9rFLdkgwkaqyV",
+        "genres": [
+          "electronic",
+          "pop"
+        ],
+        "similarity": 0.317828,
+        "listeners": 75
+      },
+      {
+        "id": "r11CJyIEc7DHVPTm",
+        "genres": [
+          "hip hop",
+          "rap"
+        ],
+        "similarity": 0.315437,
+        "listeners": 53
+      },
+      {
+        "id": "o0PXAYso1z2HxIVF",
+        "genres": [
+          "neo soul",
+          "soul"
+        ],
+        "similarity": 0.310651,
+        "listeners": 68
+      },
+      {
+        "id": "OtXQAagnsUVblvxU",
+        "genres": [
+          "hip hop",
+          "rap"
+        ],
+        "similarity": 0.310207,
+        "listeners": 54
+      },
+      {
+        "id": "lJnN4v7WNufYM3w9",
+        "genres": [
+          "electropop",
+          "pop"
+        ],
+        "similarity": 0.30984,
+        "listeners": 59
+      },
+      {
+        "id": "0ng9VQtWuSjd0arq",
+        "genres": [
+          "indie rock",
+          "rock"
+        ],
+        "similarity": 0.308938,
+        "listeners": 105
+      },
+      {
+        "id": "bU9zsndJzZ8fRZ92",
+        "genres": [
+          "britpop",
+          "alternative rock",
+          "rock"
+        ],
+        "similarity": 0.308144,
+        "listeners": 111
+      },
+      {
+        "id": "wQ4RdMXUKj1ry4p6",
+        "genres": [
+          "indie rock"
+        ],
+        "similarity": 0.305197,
+        "listeners": 88
+      },
+      {
+        "id": "yfm7RER1PWTqgjIp",
+        "genres": [
+          "electronic",
+          "pop"
+        ],
+        "similarity": 0.30499,
+        "listeners": 93
+      },
+      {
+        "id": "oqLVWJQ5bISwcFRb",
+        "genres": [
+          "soundtrack",
+          "alternative rock",
+          "pop"
+        ],
+        "similarity": 0.302286,
+        "listeners": 71
+      },
+      {
+        "id": "nL5OISo1ClBQrJ2y",
+        "genres": [
+          "indie folk"
+        ],
+        "similarity": 0.301808,
+        "listeners": 68
+      },
+      {
+        "id": "zAMXKYTWasJtiVEP",
+        "genres": [
+          "hip hop",
+          "rap"
+        ],
+        "similarity": 0.301628,
+        "listeners": 36
+      },
+      {
+        "id": "zp4zYVjiH2Tm3gTM",
+        "genres": [
+          "pop"
+        ],
+        "similarity": 0.301324,
+        "listeners": 81
+      },
+      {
+        "id": "Oos3HnzbuXnyvwZb",
+        "genres": [
+          "hip hop",
+          "rap"
+        ],
+        "similarity": 0.300897,
+        "listeners": 55
+      },
+      {
+        "id": "cuZSydISrGA402Gi",
+        "genres": [
+          "house",
+          "electronic"
+        ],
+        "similarity": 0.298307,
+        "listeners": 44
+      },
+      {
+        "id": "WHKzYDWqUGfak39R",
+        "genres": [
+          "hip hop",
+          "electronic",
+          "pop"
+        ],
+        "similarity": 0.298176,
+        "listeners": 41
+      }
+    ],
+    "itO50SbHqR6xiK3t": [
+      {
+        "id": "ATZT90pTOOf3OSTv",
+        "genres": [
+          "hip hop",
+          "rap"
+        ],
+        "similarity": 0.418365,
+        "listeners": 62
+      },
+      {
+        "id": "ydweSdDXvQLX76Hi",
+        "genres": [
+          "rap",
+          "hip hop"
+        ],
+        "similarity": 0.394203,
+        "listeners": 72
+      },
+      {
+        "id": "dFOSPB5nBNAXxYzZ",
+        "genres": [
+          "hip hop",
+          "rap"
+        ],
+        "similarity": 0.387682,
+        "listeners": 62
+      },
+      {
+        "id": "L03boXzr18xiTx9f",
+        "genres": [
+          "alternative rock",
+          "rock"
+        ],
+        "similarity": 0.354428,
+        "listeners": 108
+      },
+      {
+        "id": "boi0zL0QXd5oKeja",
+        "genres": [
+          "hip hop",
+          "rap"
+        ],
+        "similarity": 0.353197,
+        "listeners": 51
+      },
+      {
+        "id": "wZpR2X0JWVYt5GAO",
+        "genres": [
+          "hip hop",
+          "rap"
+        ],
+        "similarity": 0.349321,
+        "listeners": 42
+      },
+      {
+        "id": "PAhFZdfSSfP5IbSY",
+        "genres": [
+          "hip hop"
+        ],
+        "similarity": 0.347253,
+        "listeners": 61
+      },
+      {
+        "id": "8Ru0zKi4RmKM3UrW",
+        "genres": [
+          "grunge",
+          "rock"
+        ],
+        "similarity": 0.344862,
+        "listeners": 138
+      },
+      {
+        "id": "LC3OHEVYYEuMgGeO",
+        "genres": [
+          "hip hop",
+          "rap"
+        ],
+        "similarity": 0.344088,
+        "listeners": 48
+      },
+      {
+        "id": "1zu5jVcv8bMMBQeB",
+        "genres": [
+          "hip hop",
+          "rap"
+        ],
+        "similarity": 0.337772,
+        "listeners": 82
+      },
+      {
+        "id": "qpqWWT0zOdT0d6rV",
+        "genres": [
+          "grunge",
+          "rock"
+        ],
+        "similarity": 0.336551,
+        "listeners": 115
+      },
+      {
+        "id": "3sMQ40nLrMZB8PVF",
+        "genres": [
+          "grunge",
+          "rock"
+        ],
+        "similarity": 0.332583,
+        "listeners": 123
+      },
+      {
+        "id": "ts06Mc2ZwjG9P9Y6",
+        "genres": [
+          "grunge",
+          "rock"
+        ],
+        "similarity": 0.320399,
+        "listeners": 104
+      },
+      {
+        "id": "iikufrfKJAAwTjFv",
+        "genres": [
+          "techno",
+          "electronica",
+          "house"
+        ],
+        "similarity": 0.307512,
+        "listeners": 93
+      },
+      {
+        "id": "LUJpPjIsr4d4IvqM",
+        "genres": [
+          "stoner rock",
+          "hard rock",
+          "alternative rock"
+        ],
+        "similarity": 0.306018,
+        "listeners": 96
+      },
+      {
+        "id": "b3xs6QH7fc6QSx4K",
+        "genres": [
+          "grunge",
+          "rock"
+        ],
+        "similarity": 0.305602,
+        "listeners": 92
+      },
+      {
+        "id": "V1MLbmFfcaORNHdO",
+        "genres": [
+          "hip hop",
+          "rap",
+          "rock"
+        ],
+        "similarity": 0.304678,
+        "listeners": 40
+      },
+      {
+        "id": "qkKzXDozPu5qsy6Z",
+        "genres": [
+          "grunge",
+          "alternative rock",
+          "rock"
+        ],
+        "similarity": 0.304356,
+        "listeners": 84
+      },
+      {
+        "id": "2yArja7FuST1MJd2",
+        "genres": [
+          "grunge",
+          "alternative rock",
+          "rock"
+        ],
+        "similarity": 0.301714,
+        "listeners": 89
+      },
+      {
+        "id": "Nl1sEvzj94qavDXi",
+        "genres": [
+          "grunge",
+          "rock"
+        ],
+        "similarity": 0.294379,
+        "listeners": 86
+      },
+      {
+        "id": "QwwoUTL1jcHrqkoI",
+        "genres": [
+          "grunge",
+          "alternative rock",
+          "rock"
+        ],
+        "similarity": 0.29384,
+        "listeners": 89
+      },
+      {
+        "id": "KAuiz1PqzN6uTTTn",
+        "genres": [
+          "grunge",
+          "alternative rock",
+          "rock"
+        ],
+        "similarity": 0.291367,
+        "listeners": 81
+      },
+      {
+        "id": "ENIvp2uev93F4JK6",
+        "genres": [
+          "techno",
+          "electronica",
+          "house"
+        ],
+        "similarity": 0.29114,
+        "listeners": 95
+      },
+      {
+        "id": "fNJfcmU55Pjcw6bN",
+        "genres": [
+          "hip hop",
+          "rap"
+        ],
+        "similarity": 0.289905,
+        "listeners": 50
+      }
+    ],
+    "bU9zsndJzZ8fRZ92": [
+      {
+        "id": "J0UVZUJ8UTYplyFC",
+        "genres": [
+          "britpop",
+          "alternative rock",
+          "rock"
+        ],
+        "similarity": 0.635056,
+        "listeners": 234
+      },
+      {
+        "id": "swHSRbCx8s5x04tp",
+        "genres": [
+          "britpop",
+          "alternative rock",
+          "rock"
+        ],
+        "similarity": 0.595689,
+        "listeners": 200
+      },
+      {
+        "id": "9AGNGrEmhmyVqctC",
+        "genres": [
+          "britpop",
+          "alternative rock",
+          "rock"
+        ],
+        "similarity": 0.564841,
+        "listeners": 177
+      },
+      {
+        "id": "4LTX8Ti5kVMXD05b",
+        "genres": [
+          "alternative rock",
+          "rock"
+        ],
+        "similarity": 0.557798,
+        "listeners": 173
+      },
+      {
+        "id": "jG3xP50LBqErj1uh",
+        "genres": [
+          "britpop",
+          "alternative rock",
+          "rock"
+        ],
+        "similarity": 0.5032,
+        "listeners": 230
+      },
+      {
+        "id": "o2LcK38b4mFLa55g",
+        "genres": [
+          "alternative rock",
+          "rock"
+        ],
+        "similarity": 0.481353,
+        "listeners": 226
+      },
+      {
+        "id": "0ng9VQtWuSjd0arq",
+        "genres": [
+          "indie rock",
+          "rock"
+        ],
+        "similarity": 0.478104,
+        "listeners": 226
+      },
+      {
+        "id": "zs8HfoDBJLYAtDrU",
+        "genres": [
+          "pop"
+        ],
+        "similarity": 0.443789,
+        "listeners": 147
+      },
+      {
+        "id": "HHsVKrzhzUV7BL3Z",
+        "genres": [
+          "britpop",
+          "rock",
+          "alternative rock"
+        ],
+        "similarity": 0.441028,
+        "listeners": 161
+      },
+      {
+        "id": "TrbEBY6l3wrdPPAy",
+        "genres": [
+          "alternative rock",
+          "rock"
+        ],
+        "similarity": 0.4376,
+        "listeners": 153
+      },
+      {
+        "id": "lZDk11KaRskQqhWf",
+        "genres": [
+          "indie rock",
+          "rock"
+        ],
+        "similarity": 0.430919,
+        "listeners": 172
+      },
+      {
+        "id": "lJKIbZNzpS6IsNgh",
+        "genres": [
+          "indie pop"
+        ],
+        "similarity": 0.430487,
+        "listeners": 227
+      },
+      {
+        "id": "TDBBNPCN9IIKjkbn",
+        "genres": [
+          "britpop",
+          "alternative rock",
+          "rock"
+        ],
+        "similarity": 0.423849,
+        "listeners": 161
+      },
+      {
+        "id": "SmIac9nz6QDTDs0g",
+        "genres": [
+          "pop",
+          "rock"
+        ],
+        "similarity": 0.421575,
+        "listeners": 148
+      },
+      {
+        "id": "PyRMk8Uq4sbWjIM1",
+        "genres": [
+          "alternative rock",
+          "rock"
+        ],
+        "similarity": 0.417198,
+        "listeners": 135
+      },
+      {
+        "id": "nlgMHNZ0qCS2vdmV",
+        "genres": [
+          "indie rock",
+          "rock"
+        ],
+        "similarity": 0.417174,
+        "listeners": 154
+      },
+      {
+        "id": "3CMAkskNLzJlfREr",
+        "genres": [
+          "pop rock",
+          "pop",
+          "rock"
+        ],
+        "similarity": 0.413801,
+        "listeners": 158
+      },
+      {
+        "id": "569DDnQOSEyuJug9",
+        "genres": [
+          "britpop",
+          "rock"
+        ],
+        "similarity": 0.413296,
+        "listeners": 166
+      },
+      {
+        "id": "iwuEPI54GyBnZlWh",
+        "genres": [
+          "pop rock",
+          "pop"
+        ],
+        "similarity": 0.41167,
+        "listeners": 150
+      },
+      {
+        "id": "wQ4RdMXUKj1ry4p6",
+        "genres": [
+          "indie rock"
+        ],
+        "similarity": 0.411446,
+        "listeners": 165
+      },
+      {
+        "id": "BdpE84qRXtc9deX6",
+        "genres": [
+          "britpop",
+          "alternative rock",
+          "rock"
+        ],
+        "similarity": 0.411337,
+        "listeners": 160
+      },
+      {
+        "id": "NPvZYc2T2i7hmJNB",
+        "genres": [
+          "britpop",
+          "alternative rock",
+          "rock"
+        ],
+        "similarity": 0.410365,
+        "listeners": 142
+      },
+      {
+        "id": "uZ6OJ0Ghf9oFVoo4",
+        "genres": [
+          "alternative rock",
+          "rock"
+        ],
+        "similarity": 0.405989,
+        "listeners": 132
+      },
+      {
+        "id": "9EERk7bPIn9HNBvE",
+        "genres": [
+          "pop"
+        ],
+        "similarity": 0.398483,
+        "listeners": 155
+      }
+    ],
+    "KxryDZFfi0mkMMiM": [
+      {
+        "id": "5rpDFT7YpWWMrjtF",
+        "genres": [
+          "progressive rock",
+          "alternative rock",
+          "rock"
+        ],
+        "similarity": 0.636267,
+        "listeners": 175
+      },
+      {
+        "id": "hxlOu7fDOr6MNVb1",
+        "genres": [
+          "progressive rock",
+          "alternative rock",
+          "rock"
+        ],
+        "similarity": 0.597053,
+        "listeners": 159
+      },
+      {
+        "id": "g8YUSjXS1J3AikXX",
+        "genres": [
+          "progressive rock",
+          "alternative rock",
+          "rock"
+        ],
+        "similarity": 0.595196,
+        "listeners": 212
+      },
+      {
+        "id": "axdv4kGugNPl0G69",
+        "genres": [
+          "alternative rock",
+          "rock"
+        ],
+        "similarity": 0.588579,
+        "listeners": 238
+      },
+      {
+        "id": "jVZ0vfMsYorbJi5k",
+        "genres": [
+          "progressive rock",
+          "alternative rock",
+          "rock"
+        ],
+        "similarity": 0.587732,
+        "listeners": 153
+      },
+      {
+        "id": "P6HPaciTulCfYseZ",
+        "genres": [
+          "progressive rock",
+          "alternative rock",
+          "rock"
+        ],
+        "similarity": 0.567656,
+        "listeners": 138
+      },
+      {
+        "id": "iAs9xeHUObqN4ER8",
+        "genres": [
+          "progressive rock",
+          "alternative rock",
+          "rock"
+        ],
+        "similarity": 0.545585,
+        "listeners": 123
+      },
+      {
+        "id": "k359CixIFRVz3QHM",
+        "genres": [
+          "alternative rock",
+          "rock"
+        ],
+        "similarity": 0.542752,
+        "listeners": 170
+      },
+      {
+        "id": "kDRq6W6AXVgvObuv",
+        "genres": [
+          "alternative rock",
+          "rock"
+        ],
+        "similarity": 0.501041,
+        "listeners": 141
+      },
+      {
+        "id": "wb8pOkg5iBJzpwMn",
+        "genres": [
+          "progressive rock",
+          "alternative rock",
+          "rock"
+        ],
+        "similarity": 0.495068,
+        "listeners": 150
+      },
+      {
+        "id": "7BcozJ0epw9QNXcd",
+        "genres": [
+          "progressive rock",
+          "alternative rock",
+          "rock"
+        ],
+        "similarity": 0.489024,
+        "listeners": 141
+      },
+      {
+        "id": "mQwiiryXir6fsErT",
+        "genres": [
+          "funk rock",
+          "funk",
+          "alternative rock"
+        ],
+        "similarity": 0.470309,
+        "listeners": 128
+      },
+      {
+        "id": "0X9aluHlz6iKWBMR",
+        "genres": [
+          "alternative rock",
+          "rock"
+        ],
+        "similarity": 0.465267,
+        "listeners": 157
+      },
+      {
+        "id": "Yh13mIYh6qCVvGZM",
+        "genres": [
+          "progressive rock",
+          "alternative rock",
+          "rock"
+        ],
+        "similarity": 0.460706,
+        "listeners": 112
+      },
+      {
+        "id": "0kUDOyfxITZdqg9R",
+        "genres": [
+          "alternative rock",
+          "rock"
+        ],
+        "similarity": 0.454043,
+        "listeners": 114
+      },
+      {
+        "id": "V09A0qNXk9aPa1HQ",
+        "genres": [
+          "progressive rock",
+          "alternative rock",
+          "rock"
+        ],
+        "similarity": 0.452405,
+        "listeners": 115
+      },
+      {
+        "id": "R4WNiaWidjO9Tb4M",
+        "genres": [
+          "alternative rock",
+          "rock",
+          "progressive rock"
+        ],
+        "similarity": 0.450319,
+        "listeners": 112
+      },
+      {
+        "id": "JkgsHdGZxqfv6c0L",
+        "genres": [
+          "alternative rock",
+          "rock"
+        ],
+        "similarity": 0.448366,
+        "listeners": 109
+      },
+      {
+        "id": "RvSY0F2GpjNtEzyu",
+        "genres": [
+          "alternative rock",
+          "rock"
+        ],
+        "similarity": 0.447636,
+        "listeners": 104
+      },
+      {
+        "id": "UqtPxzmA5qZShcBB",
+        "genres": [
+          "progressive rock",
+          "alternative rock",
+          "rock"
+        ],
+        "similarity": 0.44657,
+        "listeners": 106
+      },
+      {
+        "id": "mM6D9U8jXbwORAzt",
+        "genres": [
+          "progressive rock",
+          "alternative rock",
+          "rock"
+        ],
+        "similarity": 0.445407,
+        "listeners": 109
+      },
+      {
+        "id": "BgEiSJr4ho6jBcGh",
+        "genres": [
+          "progressive rock",
+          "alternative rock",
+          "rock"
+        ],
+        "similarity": 0.442357,
+        "listeners": 105
+      },
+      {
+        "id": "ycPlHfJYyyaYnmKd",
+        "genres": [
+          "progressive rock",
+          "alternative rock",
+          "rock"
+        ],
+        "similarity": 0.441212,
+        "listeners": 101
+      },
+      {
+        "id": "n2FuorTclolGAAIt",
+        "genres": [
+          "alternative rock",
+          "rock",
+          "progressive rock"
+        ],
+        "similarity": 0.424933,
+        "listeners": 109
+      }
+    ],
+    "GB9LkV8pTLXCCvX6": [
+      {
+        "id": "RVUxzxCxrxRsJY2j",
+        "genres": [
+          "indie pop",
+          "folk"
+        ],
+        "similarity": 0.682342,
+        "listeners": 122
+      },
+      {
+        "id": "PZEgbQhTHMMrKRLv",
+        "genres": [
+          "folk",
+          "indie rock"
+        ],
+        "similarity": 0.67082,
+        "listeners": 162
+      },
+      {
+        "id": "PhVIXOqND7iXsgRv",
+        "genres": [
+          "folk"
+        ],
+        "similarity": 0.614666,
+        "listeners": 101
+      },
+      {
+        "id": "COLXvOgq4KWQWjes",
+        "genres": [
+          "folk"
+        ],
+        "similarity": 0.613158,
+        "listeners": 110
+      },
+      {
+        "id": "nfVNJlHreFIa7gZN",
+        "genres": [
+          "indie pop",
+          "indie rock"
+        ],
+        "similarity": 0.434389,
+        "listeners": 88
+      },
+      {
+        "id": "gRGd4QUxoeyTNMan",
+        "genres": [
+          "folk rock",
+          "indie folk",
+          "folk"
+        ],
+        "similarity": 0.432549,
+        "listeners": 89
+      },
+      {
+        "id": "nlgMHNZ0qCS2vdmV",
+        "genres": [
+          "indie rock",
+          "rock"
+        ],
+        "similarity": 0.424938,
+        "listeners": 103
+      },
+      {
+        "id": "lZDk11KaRskQqhWf",
+        "genres": [
+          "indie rock",
+          "rock"
+        ],
+        "similarity": 0.415897,
+        "listeners": 109
+      },
+      {
+        "id": "0ng9VQtWuSjd0arq",
+        "genres": [
+          "indie rock",
+          "rock"
+        ],
+        "similarity": 0.415619,
+        "listeners": 129
+      },
+      {
+        "id": "Al4npdK1PtYfEgHw",
+        "genres": [
+          "indie rock"
+        ],
+        "similarity": 0.411476,
+        "listeners": 80
+      },
+      {
+        "id": "Nyb0YqqyaSvWThIG",
+        "genres": [
+          "indie pop",
+          "indie rock",
+          "electronic"
+        ],
+        "similarity": 0.409227,
+        "listeners": 113
+      },
+      {
+        "id": "1Co1hCIYfkilP33C",
+        "genres": [
+          "folk"
+        ],
+        "similarity": 0.408248,
+        "listeners": 84
+      },
+      {
+        "id": "Aqhqxell8akjJpCK",
+        "genres": [
+          "indie pop",
+          "electronic",
+          "pop"
+        ],
+        "similarity": 0.394773,
+        "listeners": 91
+      },
+      {
+        "id": "wQ4RdMXUKj1ry4p6",
+        "genres": [
+          "indie rock"
+        ],
+        "similarity": 0.387365,
+        "listeners": 102
+      },
+      {
+        "id": "PgLtcrmXldME0Oby",
+        "genres": [
+          "indie rock",
+          "alternative rock",
+          "rock"
+        ],
+        "similarity": 0.377964,
+        "listeners": 72
+      },
+      {
+        "id": "yfm7RER1PWTqgjIp",
+        "genres": [
+          "electronic",
+          "pop"
+        ],
+        "similarity": 0.373473,
+        "listeners": 104
+      },
+      {
+        "id": "sE967g71XhxCopVy",
+        "genres": [
+          "indie folk",
+          "folk",
+          "rock"
+        ],
+        "similarity": 0.371267,
+        "listeners": 76
+      },
+      {
+        "id": "5SLhbjsCaAAdMGFG",
+        "genres": [
+          "folk"
+        ],
+        "similarity": 0.369765,
+        "listeners": 67
+      },
+      {
+        "id": "lJKIbZNzpS6IsNgh",
+        "genres": [
+          "indie pop"
+        ],
+        "similarity": 0.369689,
+        "listeners": 128
+      },
+      {
+        "id": "DIenz1hGgjltkjQF",
+        "genres": [
+          "soul"
+        ],
+        "similarity": 0.367818,
+        "listeners": 88
+      },
+      {
+        "id": "jqJ6fX2IHOadB1hR",
+        "genres": [
+          "indie rock"
+        ],
+        "similarity": 0.365796,
+        "listeners": 62
+      },
+      {
+        "id": "yj5hUpgxoy0S4F1m",
+        "genres": [
+          "electropop",
+          "indie pop",
+          "indie rock"
+        ],
+        "similarity": 0.365363,
+        "listeners": 95
+      },
+      {
+        "id": "ppkuVRsJ5u8gH8tS",
+        "genres": [
+          "indie rock"
+        ],
+        "similarity": 0.3642,
+        "listeners": 73
+      },
+      {
+        "id": "HDBCf0YnKZLKBXEE",
+        "genres": [
+          "indie folk",
+          "folk"
+        ],
+        "similarity": 0.363645,
+        "listeners": 78
+      }
+    ],
+    "gRGd4QUxoeyTNMan": [
+      {
+        "id": "dPMZag2gx2gjtai0",
+        "genres": [
+          "violin",
+          "folk"
+        ],
+        "similarity": 0.691783,
+        "listeners": 110
+      },
+      {
+        "id": "CpllesHr0sFZBn1d",
+        "genres": [
+          "folk",
+          "folk rock"
+        ],
+        "similarity": 0.678194,
+        "listeners": 107
+      },
+      {
+        "id": "cNaPmhZfszEkIIgR",
+        "genres": [
+          "banjo",
+          "folk"
+        ],
+        "similarity": 0.669189,
+        "listeners": 96
+      },
+      {
+        "id": "1Co1hCIYfkilP33C",
+        "genres": [
+          "folk"
+        ],
+        "similarity": 0.668367,
+        "listeners": 131
+      },
+      {
+        "id": "5SLhbjsCaAAdMGFG",
+        "genres": [
+          "folk"
+        ],
+        "similarity": 0.666267,
+        "listeners": 115
+      },
+      {
+        "id": "Itmm37WG9QTJvCvL",
+        "genres": [
+          "folk"
+        ],
+        "similarity": 0.663815,
+        "listeners": 92
+      },
+      {
+        "id": "32VUmX2oa1Ovxo0o",
+        "genres": [
+          "folk rock",
+          "folk"
+        ],
+        "similarity": 0.636985,
+        "listeners": 86
+      },
+      {
+        "id": "PZEgbQhTHMMrKRLv",
+        "genres": [
+          "folk",
+          "indie rock"
+        ],
+        "similarity": 0.439047,
+        "listeners": 101
+      },
+      {
+        "id": "GB9LkV8pTLXCCvX6",
+        "genres": [
+          "folk",
+          "folk rock",
+          "indie rock"
+        ],
+        "similarity": 0.432549,
+        "listeners": 89
+      },
+      {
+        "id": "sE967g71XhxCopVy",
+        "genres": [
+          "indie folk",
+          "folk",
+          "rock"
+        ],
+        "similarity": 0.38462,
+        "listeners": 75
+      },
+      {
+        "id": "nlgMHNZ0qCS2vdmV",
+        "genres": [
+          "indie rock",
+          "rock"
+        ],
+        "similarity": 0.381127,
+        "listeners": 88
+      },
+      {
+        "id": "0ng9VQtWuSjd0arq",
+        "genres": [
+          "indie rock",
+          "rock"
+        ],
+        "similarity": 0.378811,
+        "listeners": 112
+      },
+      {
+        "id": "RVUxzxCxrxRsJY2j",
+        "genres": [
+          "indie pop",
+          "folk"
+        ],
+        "similarity": 0.375769,
+        "listeners": 64
+      },
+      {
+        "id": "COLXvOgq4KWQWjes",
+        "genres": [
+          "folk"
+        ],
+        "similarity": 0.368654,
+        "listeners": 63
+      },
+      {
+        "id": "wQ4RdMXUKj1ry4p6",
+        "genres": [
+          "indie rock"
+        ],
+        "similarity": 0.358808,
+        "listeners": 90
+      },
+      {
+        "id": "PhVIXOqND7iXsgRv",
+        "genres": [
+          "folk"
+        ],
+        "similarity": 0.357771,
+        "listeners": 56
+      },
+      {
+        "id": "lZDk11KaRskQqhWf",
+        "genres": [
+          "indie rock",
+          "rock"
+        ],
+        "similarity": 0.356491,
+        "listeners": 89
+      },
+      {
+        "id": "ppkuVRsJ5u8gH8tS",
+        "genres": [
+          "indie rock"
+        ],
+        "similarity": 0.356143,
+        "listeners": 68
+      },
+      {
+        "id": "Aqhqxell8akjJpCK",
+        "genres": [
+          "indie pop",
+          "electronic",
+          "pop"
+        ],
+        "similarity": 0.355221,
+        "listeners": 78
+      },
+      {
+        "id": "PgLtcrmXldME0Oby",
+        "genres": [
+          "indie rock",
+          "alternative rock",
+          "rock"
+        ],
+        "similarity": 0.352693,
+        "listeners": 64
+      },
+      {
+        "id": "eRxWfOoiJqeqkWtU",
+        "genres": [
+          "indie pop",
+          "experimental",
+          "rock"
+        ],
+        "similarity": 0.341793,
+        "listeners": 70
+      },
+      {
+        "id": "KxLmwbLgqxK4Gj7k",
+        "genres": [
+          "folk"
+        ],
+        "similarity": 0.340968,
+        "listeners": 67
+      },
+      {
+        "id": "Xj7BqM7MQrUzXvFF",
+        "genres": [
+          "indie folk",
+          "folk"
+        ],
+        "similarity": 0.335641,
+        "listeners": 55
+      },
+      {
+        "id": "iwYBb0HtGZySccaF",
+        "genres": [
+          "rock"
+        ],
+        "similarity": 0.335347,
+        "listeners": 69
+      }
+    ],
+    "ydWVq7i71emgU9YR": [
+      {
+        "id": "CL5MEpJsqHjdwn7i",
+        "genres": [
+          "synthpop"
+        ],
+        "similarity": 0.765037,
+        "listeners": 26
+      },
+      {
+        "id": "40i1oFDjqmVamDql",
+        "genres": [
+          "electropop",
+          "synthpop"
+        ],
+        "similarity": 0.717137,
+        "listeners": 24
+      },
+      {
+        "id": "FUlGtFVETYgisQ7M",
+        "genres": [
+          "electropop",
+          "synthpop"
+        ],
+        "similarity": 0.690359,
+        "listeners": 28
+      },
+      {
+        "id": "pJxP7tiQPqbgRez9",
+        "genres": [
+          "electropop",
+          "synthpop",
+          "electronic"
+        ],
+        "similarity": 0.598862,
+        "listeners": 29
+      },
+      {
+        "id": "bUEY1tlMpeU85wdn",
+        "genres": [
+          "synthpop",
+          "electronic"
+        ],
+        "similarity": 0.546459,
+        "listeners": 18
+      },
+      {
+        "id": "3ANvZX44FDNbltJW",
+        "genres": [
+          "electropop",
+          "synthpop"
+        ],
+        "similarity": 0.509647,
+        "listeners": 10
+      },
+      {
+        "id": "1SoNsYoU8KKRSC9r",
+        "genres": [
+          "electropop",
+          "synthpop",
+          "indie pop"
+        ],
+        "similarity": 0.447214,
+        "listeners": 7
+      },
+      {
+        "id": "R5u3J000e456IMCs",
+        "genres": [
+          "synthpop",
+          "electronic",
+          "pop"
+        ],
+        "similarity": 0.371071,
+        "listeners": 20
+      },
+      {
+        "id": "3QjBz2EA6YU7GWdI",
+        "genres": [
+          "electropop",
+          "synthpop",
+          "electronic"
+        ],
+        "similarity": 0.370022,
+        "listeners": 22
+      },
+      {
+        "id": "yTqzGS5A56rwcGIK",
+        "genres": [
+          "synthpop"
+        ],
+        "similarity": 0.354562,
+        "listeners": 22
+      },
+      {
+        "id": "A0qyPsCpgZH0yHfU",
+        "genres": [
+          "synthpop"
+        ],
+        "similarity": 0.341565,
+        "listeners": 7
+      },
+      {
+        "id": "5D53ebE8oKvBgzLw",
+        "genres": [
+          "alternative hip hop"
+        ],
+        "similarity": 0.338062,
+        "listeners": 6
+      },
+      {
+        "id": "EOBcqQq4c4URWmPa",
+        "genres": [
+          "synthpop"
+        ],
+        "similarity": 0.333368,
+        "listeners": 23
+      },
+      {
+        "id": "ToJ4QxLIwJU5Dmhn",
+        "genres": [
+          "dream pop",
+          "synthpop",
+          "electronic"
+        ],
+        "similarity": 0.33125,
+        "listeners": 19
+      },
+      {
+        "id": "2QD26lqf4CktEA5M",
+        "genres": [
+          "synthpop"
+        ],
+        "similarity": 0.32137,
+        "listeners": 21
+      },
+      {
+        "id": "2JD3RtFEfoOtN6UT",
+        "genres": [
+          "pop"
+        ],
+        "similarity": 0.320713,
+        "listeners": 6
+      },
+      {
+        "id": "8BanQLuH1UrVkZiF",
+        "genres": [
+          "pop rock",
+          "new wave",
+          "synthpop"
+        ],
+        "similarity": 0.319438,
+        "listeners": 5
+      },
+      {
+        "id": "b1rRqaxwiTtnk02l",
+        "genres": [
+          "synthpop",
+          "indie pop",
+          "electronic"
+        ],
+        "similarity": 0.319438,
+        "listeners": 5
+      },
+      {
+        "id": "XhJOfCnAyUEgGNX1",
+        "genres": [
+          "electropop",
+          "synthpop",
+          "electronic"
+        ],
+        "similarity": 0.316228,
+        "listeners": 7
+      },
+      {
+        "id": "c6QvTp95XtDCHWVo",
+        "genres": [
+          "synthpop"
+        ],
+        "similarity": 0.315817,
+        "listeners": 24
+      },
+      {
+        "id": "48pqvHcvpYRj9F91",
+        "genres": [
+          "electronic"
+        ],
+        "similarity": 0.305788,
+        "listeners": 6
+      },
+      {
+        "id": "z0sep7BbQR79r4Rp",
+        "genres": [
+          "art pop",
+          "synthpop"
+        ],
+        "similarity": 0.305788,
+        "listeners": 6
+      },
+      {
+        "id": "xmTKq21pXlAkclLc",
+        "genres": [
+          "indietronica",
+          "electropop",
+          "synthpop"
+        ],
+        "similarity": 0.305505,
+        "listeners": 7
+      },
+      {
+        "id": "k1Ha5r78OfBT0S3y",
+        "genres": [
+          "ambient"
+        ],
+        "similarity": 0.298807,
+        "listeners": 5
+      }
+    ],
+    "yfm7RER1PWTqgjIp": [
+      {
+        "id": "RPmWvNfWjSNfwcay",
+        "genres": [
+          "indietronica",
+          "electronic",
+          "pop"
+        ],
+        "similarity": 0.694697,
+        "listeners": 188
+      },
+      {
+        "id": "EmPJO7fTwQlTDjGG",
+        "genres": [
+          "synthpop",
+          "indie pop",
+          "electronic"
+        ],
+        "similarity": 0.69017,
+        "listeners": 208
+      },
+      {
+        "id": "IiKMWlJ4N1MvBpHc",
+        "genres": [
+          "indietronica",
+          "art pop",
+          "synthpop"
+        ],
+        "similarity": 0.603027,
+        "listeners": 139
+      },
+      {
+        "id": "rrsXRmaMir5yOrZf",
+        "genres": [
+          "indietronica",
+          "art pop",
+          "indie pop"
+        ],
+        "similarity": 0.584956,
+        "listeners": 133
+      },
+      {
+        "id": "kCJHgbVuvdOLX9fK",
+        "genres": [
+          "indietronica",
+          "indie pop",
+          "electronic"
+        ],
+        "similarity": 0.571193,
+        "listeners": 121
+      },
+      {
+        "id": "CTB8ewr815LhFQHe",
+        "genres": [
+          "art pop",
+          "indie pop",
+          "electronic"
+        ],
+        "similarity": 0.561995,
+        "listeners": 120
+      },
+      {
+        "id": "zp4zYVjiH2Tm3gTM",
+        "genres": [
+          "pop"
+        ],
+        "similarity": 0.556113,
+        "listeners": 176
+      },
+      {
+        "id": "OvGwrp7cisRK2xw8",
+        "genres": [
+          "art pop",
+          "electronic",
+          "pop"
+        ],
+        "similarity": 0.551364,
+        "listeners": 113
+      },
+      {
+        "id": "jmq9rFLdkgwkaqyV",
+        "genres": [
+          "electronic",
+          "pop"
+        ],
+        "similarity": 0.547113,
+        "listeners": 152
+      },
+      {
+        "id": "wQ4RdMXUKj1ry4p6",
+        "genres": [
+          "indie rock"
+        ],
+        "similarity": 0.53024,
+        "listeners": 180
+      },
+      {
+        "id": "lZDk11KaRskQqhWf",
+        "genres": [
+          "indie rock",
+          "rock"
+        ],
+        "similarity": 0.520897,
+        "listeners": 176
+      },
+      {
+        "id": "0ng9VQtWuSjd0arq",
+        "genres": [
+          "indie rock",
+          "rock"
+        ],
+        "similarity": 0.514817,
+        "listeners": 206
+      },
+      {
+        "id": "DIenz1hGgjltkjQF",
+        "genres": [
+          "soul"
+        ],
+        "similarity": 0.509014,
+        "listeners": 157
+      },
+      {
+        "id": "HDBCf0YnKZLKBXEE",
+        "genres": [
+          "indie folk",
+          "folk"
+        ],
+        "similarity": 0.50628,
+        "listeners": 140
+      },
+      {
+        "id": "9z2L8uD3GjNoXSRs",
+        "genres": [
+          "pop"
+        ],
+        "similarity": 0.505398,
+        "listeners": 155
+      },
+      {
+        "id": "USxnLgstA31jmG6q",
+        "genres": [
+          "electropop",
+          "pop"
+        ],
+        "similarity": 0.49393,
+        "listeners": 129
+      },
+      {
+        "id": "L76yXbX4hMnIwhiE",
+        "genres": [
+          "pop"
+        ],
+        "similarity": 0.485724,
+        "listeners": 134
+      },
+      {
+        "id": "o0PXAYso1z2HxIVF",
+        "genres": [
+          "neo soul",
+          "soul"
+        ],
+        "similarity": 0.485039,
+        "listeners": 125
+      },
+      {
+        "id": "H1BeXyX2P5g6ZVJZ",
+        "genres": [
+          "electro",
+          "house",
+          "electronic"
+        ],
+        "similarity": 0.476218,
+        "listeners": 126
+      },
+      {
+        "id": "zs8HfoDBJLYAtDrU",
+        "genres": [
+          "pop"
+        ],
+        "similarity": 0.463633,
+        "listeners": 130
+      },
+      {
+        "id": "8xFD1UO8nr1qwOg6",
+        "genres": [
+          "soul",
+          "pop"
+        ],
+        "similarity": 0.462287,
+        "listeners": 122
+      },
+      {
+        "id": "nlgMHNZ0qCS2vdmV",
+        "genres": [
+          "indie rock",
+          "rock"
+        ],
+        "similarity": 0.457619,
+        "listeners": 143
+      },
+      {
+        "id": "9EERk7bPIn9HNBvE",
+        "genres": [
+          "pop"
+        ],
+        "similarity": 0.455555,
+        "listeners": 150
+      },
+      {
+        "id": "lJnN4v7WNufYM3w9",
+        "genres": [
+          "electropop",
+          "pop"
+        ],
+        "similarity": 0.450516,
+        "listeners": 101
+      }
+    ],
+    "o1kYNvMDGYV5qfdu": [
+      {
+        "id": "rTnl6IWC8abB1CS5",
+        "genres": [
+          "blues",
+          "jazz",
+          "soul"
+        ],
+        "similarity": 0.539164,
+        "listeners": 70
+      },
+      {
+        "id": "3A8qUoLnRJZpaCye",
+        "genres": [
+          "jazz"
+        ],
+        "similarity": 0.518325,
+        "listeners": 62
+      },
+      {
+        "id": "eEmbh33B1A03m740",
+        "genres": [
+          "blues",
+          "jazz"
+        ],
+        "similarity": 0.517098,
+        "listeners": 61
+      },
+      {
+        "id": "ddr1apP2Nb4f2J1c",
+        "genres": [
+          "blues",
+          "jazz"
+        ],
+        "similarity": 0.510891,
+        "listeners": 54
+      },
+      {
+        "id": "15tLvTjDxU197oBT",
+        "genres": [
+          "blues",
+          "jazz"
+        ],
+        "similarity": 0.481571,
+        "listeners": 50
+      },
+      {
+        "id": "4GCscC1hvz5Y1dEL",
+        "genres": [
+          "jazz",
+          "pop"
+        ],
+        "similarity": 0.466625,
+        "listeners": 65
+      },
+      {
+        "id": "PKY5RAIiInkes40g",
+        "genres": [
+          "blues",
+          "jazz"
+        ],
+        "similarity": 0.385458,
+        "listeners": 31
+      },
+      {
+        "id": "qz1O9FCKIGHYutNJ",
+        "genres": [
+          "blues",
+          "jazz"
+        ],
+        "similarity": 0.382647,
+        "listeners": 39
+      },
+      {
+        "id": "hzEqW9RnapXebe2q",
+        "genres": [
+          "jazz",
+          "soul",
+          "pop"
+        ],
+        "similarity": 0.373018,
+        "listeners": 53
+      },
+      {
+        "id": "OoS59bfFx3nnkAJD",
+        "genres": [
+          "singer-songwriter"
+        ],
+        "similarity": 0.353041,
+        "listeners": 83
+      },
+      {
+        "id": "JLfqRiW3LtpFQZHZ",
+        "genres": [
+          "jazz"
+        ],
+        "similarity": 0.352544,
+        "listeners": 52
+      },
+      {
+        "id": "pNk1KVAwvr83Nxbq",
+        "genres": [
+          "jazz",
+          "pop"
+        ],
+        "similarity": 0.352284,
+        "listeners": 30
+      },
+      {
+        "id": "zBCoBia8rBmio7io",
+        "genres": [
+          "singer-songwriter",
+          "folk"
+        ],
+        "similarity": 0.350207,
+        "listeners": 50
+      },
+      {
+        "id": "uRhUKid3y7BI1aiB",
+        "genres": [
+          "blues",
+          "jazz",
+          "singer-songwriter"
+        ],
+        "similarity": 0.345238,
+        "listeners": 29
+      },
+      {
+        "id": "wSN22Mb9kOhFCSkF",
+        "genres": [
+          "blues",
+          "jazz"
+        ],
+        "similarity": 0.345238,
+        "listeners": 29
+      },
+      {
+        "id": "23BwtQPS0I0PdVuI",
+        "genres": [
+          "jazz",
+          "pop"
+        ],
+        "similarity": 0.343132,
+        "listeners": 30
+      },
+      {
+        "id": "CJc7XOHE04splA3U",
+        "genres": [
+          "jazz",
+          "pop"
+        ],
+        "similarity": 0.333816,
+        "listeners": 31
+      },
+      {
+        "id": "uBylXM90JTMHBdgX",
+        "genres": [
+          "blues",
+          "jazz"
+        ],
+        "similarity": 0.325602,
+        "listeners": 40
+      },
+      {
+        "id": "m6Yya17skXHaeOQt",
+        "genres": [
+          "blues",
+          "jazz",
+          "soul"
+        ],
+        "similarity": 0.320724,
+        "listeners": 25
+      },
+      {
+        "id": "mewyUWozSZ1JlA7d",
+        "genres": [
+          "blues",
+          "jazz",
+          "pop"
+        ],
+        "similarity": 0.320724,
+        "listeners": 25
+      },
+      {
+        "id": "YG7EYKYrtUYRZ22c",
+        "genres": [
+          "singer-songwriter"
+        ],
+        "similarity": 0.318497,
+        "listeners": 52
+      },
+      {
+        "id": "tpvm0LJPoZ5D2WCJ",
+        "genres": [
+          "jazz",
+          "blues",
+          "pop"
+        ],
+        "similarity": 0.316972,
+        "listeners": 48
+      },
+      {
+        "id": "T8D4SFggJn6JjkDH",
+        "genres": [
+          "singer-songwriter"
+        ],
+        "similarity": 0.313304,
+        "listeners": 56
+      },
+      {
+        "id": "WEM6itD2UI6Kssze",
+        "genres": [
+          "jazz",
+          "pop"
+        ],
+        "similarity": 0.312856,
+        "listeners": 27
+      }
+    ],
+    "VXP7WP5J5S2GXoZW": [
+      {
+        "id": "bJiHPjZpGOjuZszF",
+        "genres": [
+          "jazz"
+        ],
+        "similarity": 0.886259,
+        "listeners": 72
+      },
+      {
+        "id": "KDBrwVMA0iltXJit",
+        "genres": [
+          "indie pop",
+          "pop"
+        ],
+        "similarity": 0.818201,
+        "listeners": 58
+      },
+      {
+        "id": "vM4O4X2bbf4fR5w6",
+        "genres": [
+          "pop"
+        ],
+        "similarity": 0.811778,
+        "listeners": 54
+      },
+      {
+        "id": "ccuPZ7Z9obk3Efg8",
+        "genres": [
+          "indie pop",
+          "pop"
+        ],
+        "similarity": 0.514614,
+        "listeners": 48
+      },
+      {
+        "id": "CWJYGGxMa4ppYUvD",
+        "genres": [
+          "indie pop",
+          "pop"
+        ],
+        "similarity": 0.513494,
+        "listeners": 46
+      },
+      {
+        "id": "hmRHQI74mbpHCMeV",
+        "genres": [
+          "jazz"
+        ],
+        "similarity": 0.5,
+        "listeners": 30
+      },
+      {
+        "id": "azRVcJJpEoEoQvl9",
+        "genres": [
+          "soul",
+          "pop"
+        ],
+        "similarity": 0.485414,
+        "listeners": 47
+      },
+      {
+        "id": "1uDmewcok61a7gPY",
+        "genres": [
+          "dream pop",
+          "pop"
+        ],
+        "similarity": 0.45,
+        "listeners": 27
+      },
+      {
+        "id": "slphrYnGLGsERzIM",
+        "genres": [
+          "pop"
+        ],
+        "similarity": 0.445669,
+        "listeners": 36
+      },
+      {
+        "id": "X4ws3hW4yKZyFPi6",
+        "genres": [
+          "indie pop",
+          "pop"
+        ],
+        "similarity": 0.441741,
+        "listeners": 57
+      },
+      {
+        "id": "SezvoI7y9p6mDvB3",
+        "genres": [
+          "pop",
+          "indie pop"
+        ],
+        "similarity": 0.429151,
+        "listeners": 55
+      },
+      {
+        "id": "a1WXSNDhwbYyDzfp",
+        "genres": [
+          "baroque pop",
+          "dream pop",
+          "pop"
+        ],
+        "similarity": 0.428243,
+        "listeners": 28
+      },
+      {
+        "id": "Fb5oH6Nxbxk90ph1",
+        "genres": [
+          "indie pop",
+          "pop"
+        ],
+        "similarity": 0.417786,
+        "listeners": 48
+      },
+      {
+        "id": "ZroyniZj5TmQTEeg",
+        "genres": [
+          "pop",
+          "indie pop"
+        ],
+        "similarity": 0.414284,
+        "listeners": 55
+      },
+      {
+        "id": "cDf6FcmbzmqAMZXB",
+        "genres": [
+          "indie pop",
+          "pop"
+        ],
+        "similarity": 0.407346,
+        "listeners": 61
+      },
+      {
+        "id": "R3Z57LRCWN3DLZyt",
+        "genres": [
+          "indie pop",
+          "pop"
+        ],
+        "similarity": 0.400091,
+        "listeners": 47
+      },
+      {
+        "id": "Eqifs2uonkrvJ3f3",
+        "genres": [
+          "indie pop",
+          "pop"
+        ],
+        "similarity": 0.391667,
+        "listeners": 47
+      },
+      {
+        "id": "170uvAQSKNE0DbGv",
+        "genres": [
+          "soul",
+          "pop"
+        ],
+        "similarity": 0.354943,
+        "listeners": 60
+      },
+      {
+        "id": "0mdmLBCg5qRqO9kw",
+        "genres": [
+          "glam rock",
+          "pop",
+          "pop rock"
+        ],
+        "similarity": 0.344656,
+        "listeners": 14
+      },
+      {
+        "id": "ezr273AVTVxzkSmT",
+        "genres": [
+          "country",
+          "pop"
+        ],
+        "similarity": 0.339467,
+        "listeners": 11
+      },
+      {
+        "id": "kDMYFkunXnqmbzz2",
+        "genres": [
+          "country",
+          "pop rock",
+          "pop"
+        ],
+        "similarity": 0.320038,
+        "listeners": 13
+      },
+      {
+        "id": "RdUGV5o13SERFRDG",
+        "genres": [
+          "country",
+          "pop"
+        ],
+        "similarity": 0.31334,
+        "listeners": 9
+      },
+      {
+        "id": "VjS7Sw5Rkc4gdwtv",
+        "genres": [
+          "neo soul",
+          "soul"
+        ],
+        "similarity": 0.31305,
+        "listeners": 21
+      },
+      {
+        "id": "30P4iJnRsKKor1no",
+        "genres": [
+          "hip hop",
+          "rap"
+        ],
+        "similarity": 0.309839,
+        "listeners": 12
+      }
+    ],
+    "QbmzN4aK3xRY2N6o": [
+      {
+        "id": "hVi8Ufh8YflXWqSy",
+        "genres": [
+          "speed metal",
+          "power metal",
+          "metal"
+        ],
+        "similarity": 0.615586,
+        "listeners": 49
+      },
+      {
+        "id": "jBah0PWTEAaO1Okl",
+        "genres": [
+          "speed metal",
+          "power metal",
+          "metal"
+        ],
+        "similarity": 0.542763,
+        "listeners": 48
+      },
+      {
+        "id": "bDgVVcOCn7mkyC5Q",
+        "genres": [
+          "power metal",
+          "metal"
+        ],
+        "similarity": 0.496989,
+        "listeners": 36
+      },
+      {
+        "id": "7hWFnwPt3qPb2E7C",
+        "genres": [
+          "speed metal",
+          "power metal",
+          "metal"
+        ],
+        "similarity": 0.469326,
+        "listeners": 26
+      },
+      {
+        "id": "FGQh9SalWlZLfuna",
+        "genres": [
+          "power metal",
+          "metal"
+        ],
+        "similarity": 0.462636,
+        "listeners": 28
+      },
+      {
+        "id": "vGrGuO61iwI0vAQQ",
+        "genres": [
+          "power metal",
+          "metal"
+        ],
+        "similarity": 0.444865,
+        "listeners": 23
+      },
+      {
+        "id": "JFZ2agsKmuoMSwG0",
+        "genres": [
+          "speed metal",
+          "power metal",
+          "metal"
+        ],
+        "similarity": 0.434524,
+        "listeners": 27
+      },
+      {
+        "id": "L9trxKPOwfVhPI66",
+        "genres": [
+          "power metal",
+          "metal"
+        ],
+        "similarity": 0.434226,
+        "listeners": 28
+      },
+      {
+        "id": "6CJ3Acu95sSKa1Pn",
+        "genres": [
+          "speed metal",
+          "power metal",
+          "metal"
+        ],
+        "similarity": 0.433224,
+        "listeners": 24
+      },
+      {
+        "id": "w0aovQTb9PFBsNNt",
+        "genres": [
+          "power metal"
+        ],
+        "similarity": 0.422116,
+        "listeners": 21
+      },
+      {
+        "id": "74ir6zUhwuV3vTUl",
+        "genres": [
+          "power metal"
+        ],
+        "similarity": 0.422036,
+        "listeners": 23
+      },
+      {
+        "id": "ZSJCEIdMZF7kFEIR",
+        "genres": [
+          "speed metal",
+          "power metal",
+          "metal"
+        ],
+        "similarity": 0.402015,
+        "listeners": 20
+      },
+      {
+        "id": "UB0mrTscPnrm3pez",
+        "genres": [
+          "power metal"
+        ],
+        "similarity": 0.391972,
+        "listeners": 17
+      },
+      {
+        "id": "BonFJ9XXtBWICR0b",
+        "genres": [
+          "power metal",
+          "metal"
+        ],
+        "similarity": 0.39073,
+        "listeners": 23
+      },
+      {
+        "id": "kxCREUSVw4v3sL4R",
+        "genres": [
+          "hard rock",
+          "classic rock",
+          "metal"
+        ],
+        "similarity": 0.382951,
+        "listeners": 56
+      },
+      {
+        "id": "GpPDxKpLEPAfNW2L",
+        "genres": [
+          "speed metal",
+          "power metal",
+          "metal"
+        ],
+        "similarity": 0.381914,
+        "listeners": 19
+      },
+      {
+        "id": "kLW9wQHWSi5SupkP",
+        "genres": [
+          "speed metal",
+          "metal"
+        ],
+        "similarity": 0.376991,
+        "listeners": 47
+      },
+      {
+        "id": "J2BC90nYa1vXXA3Z",
+        "genres": [
+          "power metal",
+          "metal"
+        ],
+        "similarity": 0.376309,
+        "listeners": 27
+      },
+      {
+        "id": "2BDMbOecdFsX0MDa",
+        "genres": [
+          "power metal",
+          "speed metal",
+          "metal"
+        ],
+        "similarity": 0.374498,
+        "listeners": 19
+      },
+      {
+        "id": "qD23ryEyrW7DhERW",
+        "genres": [
+          "power metal",
+          "metal"
+        ],
+        "similarity": 0.3733,
+        "listeners": 26
+      },
+      {
+        "id": "WOOwboBw2UYYoE9p",
+        "genres": [
+          "speed metal",
+          "power metal",
+          "metal"
+        ],
+        "similarity": 0.373262,
+        "listeners": 20
+      },
+      {
+        "id": "boLtFF3Jejg1Pm5q",
+        "genres": [
+          "hard rock",
+          "classic rock",
+          "metal"
+        ],
+        "similarity": 0.372546,
+        "listeners": 46
+      },
+      {
+        "id": "CTZ5GhiFn994XIwL",
+        "genres": [
+          "speed metal",
+          "power metal",
+          "metal"
+        ],
+        "similarity": 0.369274,
+        "listeners": 18
+      },
+      {
+        "id": "fmdWJxs9YBNFzSia",
+        "genres": [
+          "power metal",
+          "metal"
+        ],
+        "similarity": 0.364267,
+        "listeners": 17
+      }
+    ],
+    "3Z2mxKTNkaayfjGf": [
+      {
+        "id": "SLfQt1GCoXXcPqoB",
+        "genres": [
+          "power metal",
+          "melodic death metal",
+          "death metal"
+        ],
+        "similarity": 0.719147,
+        "listeners": 48
+      },
+      {
+        "id": "jaeK1Fiw5T4oPEWA",
+        "genres": [
+          "power metal",
+          "melodic death metal",
+          "death metal"
+        ],
+        "similarity": 0.711195,
+        "listeners": 52
+      },
+      {
+        "id": "rKq43pnTmzgFoAgG",
+        "genres": [
+          "power metal",
+          "melodic death metal",
+          "death metal"
+        ],
+        "similarity": 0.689613,
+        "listeners": 43
+      },
+      {
+        "id": "qRUVHPoXPqstdnYL",
+        "genres": [
+          "power metal",
+          "melodic death metal",
+          "death metal"
+        ],
+        "similarity": 0.647776,
+        "listeners": 55
+      },
+      {
+        "id": "JNZtsWRjE4Qkcvz0",
+        "genres": [
+          "power metal",
+          "melodic death metal",
+          "death metal"
+        ],
+        "similarity": 0.632832,
+        "listeners": 43
+      },
+      {
+        "id": "AbyBHF8plxBqF6rJ",
+        "genres": [
+          "melodic death metal",
+          "death metal",
+          "metal"
+        ],
+        "similarity": 0.597505,
+        "listeners": 42
+      },
+      {
+        "id": "eaLJpaKwKdAB6A2g",
+        "genres": [
+          "power metal",
+          "melodic death metal",
+          "death metal"
+        ],
+        "similarity": 0.59018,
+        "listeners": 46
+      },
+      {
+        "id": "qWqCYlNXkUdI2dYD",
+        "genres": [
+          "melodic death metal",
+          "death metal",
+          "metal"
+        ],
+        "similarity": 0.579967,
+        "listeners": 38
+      },
+      {
+        "id": "G4V5eUIcWCpcRyFk",
+        "genres": [
+          "melodic death metal",
+          "death metal",
+          "metal"
+        ],
+        "similarity": 0.570733,
+        "listeners": 49
+      },
+      {
+        "id": "k0rpXNDQ9yOTfU0I",
+        "genres": [
+          "power metal",
+          "melodic death metal",
+          "death metal"
+        ],
+        "similarity": 0.527778,
+        "listeners": 38
+      },
+      {
+        "id": "8Uz7tAefbcTa1lTN",
+        "genres": [
+          "melodic death metal",
+          "death metal",
+          "metal"
+        ],
+        "similarity": 0.393179,
+        "listeners": 24
+      },
+      {
+        "id": "AkeYqvR2u32f0Zfa",
+        "genres": [
+          "viking metal",
+          "melodic death metal",
+          "death metal"
+        ],
+        "similarity": 0.386501,
+        "listeners": 22
+      },
+      {
+        "id": "739Wt0bZoK1TlDT9",
+        "genres": [
+          "thrash metal",
+          "metal"
+        ],
+        "similarity": 0.375624,
+        "listeners": 20
+      },
+      {
+        "id": "A3PASxSoyvg0eyoM",
+        "genres": [
+          "viking metal",
+          "melodic death metal",
+          "death metal"
+        ],
+        "similarity": 0.37037,
+        "listeners": 30
+      },
+      {
+        "id": "5fm936UVKHuDCp4Q",
+        "genres": [
+          "melodic death metal",
+          "death metal",
+          "metal"
+        ],
+        "similarity": 0.36474,
+        "listeners": 25
+      },
+      {
+        "id": "Q3EYnjfs6KMkvr6E",
+        "genres": [
+          "viking metal",
+          "melodic death metal",
+          "death metal"
+        ],
+        "similarity": 0.361551,
+        "listeners": 30
+      },
+      {
+        "id": "wyLZMFznkaQQQJJ9",
+        "genres": [
+          "gothenburg metal",
+          "melodic death metal",
+          "death metal"
+        ],
+        "similarity": 0.359573,
+        "listeners": 24
+      },
+      {
+        "id": "dvhol9hwaEiZKucA",
+        "genres": [
+          "viking metal",
+          "melodic death metal",
+          "death metal"
+        ],
+        "similarity": 0.357849,
+        "listeners": 23
+      },
+      {
+        "id": "6h1TscClEguq2gET",
+        "genres": [
+          "viking metal",
+          "melodic death metal",
+          "death metal"
+        ],
+        "similarity": 0.356348,
+        "listeners": 24
+      },
+      {
+        "id": "D2KsgZxfot8eazUv",
+        "genres": [
+          "melodic death metal",
+          "death metal"
+        ],
+        "similarity": 0.35584,
+        "listeners": 20
+      },
+      {
+        "id": "Wso3uC2lvMKIRZIq",
+        "genres": [
+          "gothenburg metal",
+          "melodic death metal",
+          "death metal"
+        ],
+        "similarity": 0.355658,
+        "listeners": 25
+      },
+      {
+        "id": "JZa7OJlzfQnZy7c9",
+        "genres": [
+          "viking metal",
+          "melodic death metal",
+          "death metal"
+        ],
+        "similarity": 0.355598,
+        "listeners": 26
+      },
+      {
+        "id": "D7Y31dZl7ziCdEew",
+        "genres": [
+          "melodic death metal",
+          "death metal",
+          "metal"
+        ],
+        "similarity": 0.345697,
+        "listeners": 22
+      },
+      {
+        "id": "oaShHxDLxKW41KBE",
+        "genres": [
+          "viking metal",
+          "melodic death metal",
+          "death metal"
+        ],
+        "similarity": 0.343434,
+        "listeners": 34
+      }
+    ]
+  },
+  "popular": [
+    {
+      "id": "ydWVq7i71emgU9YR",
+      "genres": [
+        "electropop",
+        "synthpop",
+        "electronic"
+      ]
+    },
+    {
+      "id": "lJKIbZNzpS6IsNgh",
+      "genres": [
+        "indie pop"
+      ]
+    },
+    {
+      "id": "x4hv0ALTsGICpzry",
+      "genres": [
+        "new age",
+        "ambient"
+      ]
+    },
+    {
+      "id": "yfm7RER1PWTqgjIp",
+      "genres": [
+        "electronic",
+        "pop"
+      ]
+    },
+    {
+      "id": "0ng9VQtWuSjd0arq",
+      "genres": [
+        "indie rock",
+        "rock"
+      ]
+    },
+    {
+      "id": "wQ4RdMXUKj1ry4p6",
+      "genres": [
+        "indie rock"
+      ]
+    },
+    {
+      "id": "170uvAQSKNE0DbGv",
+      "genres": [
+        "soul",
+        "pop"
+      ]
+    },
+    {
+      "id": "zp4zYVjiH2Tm3gTM",
+      "genres": [
+        "pop"
+      ]
+    },
+    {
+      "id": "EmPJO7fTwQlTDjGG",
+      "genres": [
+        "synthpop",
+        "indie pop",
+        "electronic"
+      ]
+    },
+    {
+      "id": "bU9zsndJzZ8fRZ92",
+      "genres": [
+        "britpop",
+        "alternative rock",
+        "rock"
+      ]
+    },
+    {
+      "id": "KxryDZFfi0mkMMiM",
+      "genres": [
+        "alternative rock",
+        "rock"
+      ]
+    },
+    {
+      "id": "8Ru0zKi4RmKM3UrW",
+      "genres": [
+        "grunge",
+        "rock"
+      ]
+    },
+    {
+      "id": "IiKMWlJ4N1MvBpHc",
+      "genres": [
+        "indietronica",
+        "art pop",
+        "synthpop"
+      ]
+    },
+    {
+      "id": "rrsXRmaMir5yOrZf",
+      "genres": [
+        "indietronica",
+        "art pop",
+        "indie pop"
+      ]
+    },
+    {
+      "id": "io7RYSOjKB4YpBKy",
+      "genres": [
+        "trip hop",
+        "electronic"
+      ]
+    },
+    {
+      "id": "Nyb0YqqyaSvWThIG",
+      "genres": [
+        "indie pop",
+        "indie rock",
+        "electronic"
+      ]
+    },
+    {
+      "id": "ky0GYGggJrd6oCG3",
+      "genres": [
+        "art pop",
+        "electronic"
+      ]
+    },
+    {
+      "id": "o2LcK38b4mFLa55g",
+      "genres": [
+        "alternative rock",
+        "rock"
+      ]
+    },
+    {
+      "id": "RPmWvNfWjSNfwcay",
+      "genres": [
+        "indietronica",
+        "electronic",
+        "pop"
+      ]
+    },
+    {
+      "id": "jG3xP50LBqErj1uh",
+      "genres": [
+        "britpop",
+        "alternative rock",
+        "rock"
+      ]
+    },
+    {
+      "id": "L4lGOjfg9lTLXh3U",
+      "genres": [
+        "alternative rock",
+        "grunge",
+        "rock"
+      ]
+    },
+    {
+      "id": "DIenz1hGgjltkjQF",
+      "genres": [
+        "soul"
+      ]
+    },
+    {
+      "id": "0X9aluHlz6iKWBMR",
+      "genres": [
+        "alternative rock",
+        "rock"
+      ]
+    },
+    {
+      "id": "GJBMg2XCb4yuAS4b",
+      "genres": [
+        "psychedelic rock",
+        "progressive rock",
+        "classic rock"
+      ]
+    }
+  ]
+}

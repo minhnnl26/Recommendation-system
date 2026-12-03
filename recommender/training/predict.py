@@ -100,6 +100,8 @@ class Recommender:
         self.config = json.loads((run / "config.json").read_text())
         self.users = json.loads((run / "prepared/user_ids.json").read_text())
         self.items = json.loads((run / "prepared/item_ids.json").read_text())
+        self.user_indices = {user: index for index, user in enumerate(self.users)}
+        self.item_indices = {item: index for index, item in enumerate(self.items)}
         self.catalog = json.loads((run / "prepared/catalog.json").read_text())
         self.genres = json.loads((run / "prepared/genre_names.json").read_text())
         self.train = sparse.load_npz(run / "prepared/train.npz")
@@ -112,8 +114,11 @@ class Recommender:
     def recommend(self, user_id=None, genres=(), recent=(), k=10):
         if not 1 <= k <= 100:
             raise ValueError("k must be between 1 and 100")
-        user = None if user_id is None else self.users.index(str(user_id))
-        recent_indices = [self.items.index(item) for item in dict.fromkeys(recent)]
+        try:
+            user = None if user_id is None else self.user_indices[str(user_id)]
+            recent_indices = [self.item_indices[item] for item in dict.fromkeys(recent)]
+        except KeyError as error:
+            raise ValueError(f"Unknown user or track ID: {error.args[0]}") from error
         if len(recent_indices) > 5:
             raise ValueError("At most five recent tracks")
         components, excluded = score_components(

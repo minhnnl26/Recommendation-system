@@ -22,7 +22,7 @@ The local reset command applies migrations and then runs `supabase/seed.sql`. To
 psql "postgresql://postgres:postgres@127.0.0.1:54322/postgres" -f supabase/seed.sql
 ```
 
-The seed catalog uses fictional demo metadata and leaves `preview_url` as `null`.
+The local seed catalog uses fictional demo metadata. Five ready songs have 24-second generated previews served by FastAPI. Draft and processing rows stay hidden.
 
 ## Apply To Supabase Cloud
 

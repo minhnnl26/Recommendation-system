@@ -37,10 +37,15 @@ def sha256(path):
 def read_catalog(root):
     path = Path(root) / "id_information.csv"
     with path.open(encoding="utf-8-sig", newline="") as stream:
-        sample = stream.read(16384)
+        header = stream.readline()
         stream.seek(0)
-        dialect = csv.Sniffer().sniff(sample, delimiters="\t,;")
-        rows = csv.DictReader(stream, dialect=dialect)
+        if "\t" in header:
+            # The original TSV stores literal quotation marks in artist and song names.
+            rows = csv.DictReader(stream, delimiter="\t", quoting=csv.QUOTE_NONE)
+        else:
+            rows = csv.DictReader(
+                stream, dialect=csv.Sniffer().sniff(header, delimiters=",;")
+            )
         fields = rows.fieldnames or []
         aliases = {
             "id": ("id", "track_id"),
@@ -58,6 +63,8 @@ def read_catalog(root):
             )
         catalog = {}
         for row in rows:
+            if None in row or any(row[column] is None for column in columns.values()):
+                raise ValueError("Malformed original catalog row")
             item = row[columns["id"]]
             if not item or item != item.strip() or item in catalog:
                 raise ValueError("Empty, padded or duplicate original track ID")

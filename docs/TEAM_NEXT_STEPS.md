@@ -1,6 +1,6 @@
 # Bàn giao nhóm: huấn luyện trước, hoàn thiện ứng dụng sau
 
-> Cập nhật: 2026-11-27. Có thể gửi file này cho các bạn phụ trách frontend, backend và training.
+> Cập nhật: 2026-11-29. Có thể gửi file này cho các bạn phụ trách frontend, backend và training.
 > Repository: https://github.com/minhnnl26/Recommendation-system
 
 ## 1. Quyết định hiện tại
@@ -17,23 +17,23 @@ Audio Music4All gốc là đoạn **30 giây**. Xin đủ bộ gốc không đ�
 
 | Thành phần | Đã có | Việc còn lại |
 |---|---|---|
-| Frontend | `/catalog`, player cơ bản, `/research` với demo Item-kNN | Nối artifact ALS mới qua backend, trạng thái lỗi/loading, hoàn thiện luồng demo |
-| Backend | Catalog API async; research API đọc SQLite Item-kNN | Adapter/model service cho ALS, contract response, validation, kiểm soát truy cập audio |
+| Frontend | `/catalog`, player cơ bản, `/research` hiển thị gợi ý và phiên bản mô hình từ backend | Demo cùng artifact Kaggle của nhóm |
+| Backend | Catalog API async; research API nạp SQLite Item-kNN hoặc run ALS đã kiểm hash | Nhận artifact Kaggle của nhóm và chuẩn bị tích hợp audio khi có dữ liệu |
 | Training | Notebook, prepare/train/eval, CLI inference, optional genre classifier | Chạy trên dữ liệu thật trong Kaggle, lưu model và kết quả, thí nghiệm validation |
 | Dữ liệu | Count + genre + tags Onion đã tải ở máy hiện tại | Chia sẻ input riêng cho bạn training; tải timestamp nếu đánh giá temporal |
 | Music4All gốc | Có hướng dẫn xin/tải/kiểm tra, chưa có archive | Liên hệ tác giả, nhận đủ metadata/audio/lyrics, kiểm tra inventory |
 | Xu hướng/session | Có heuristic recent-items khi suy luận | Thu event có thời gian, aggregation trending, lưu phiên; chưa có trending hiện tại |
 
-**Lưu ý:** CLI inference từ Kaggle chạy được không có nghĩa `/research` đã dùng model Kaggle. Phần kết nối này là đầu việc backend/frontend bên dưới.
+Sau khi nhóm tải ZIP từ Kaggle, trỏ `MUSIC4ALL_ALS_RUN` đến thư mục đã giải nén theo [hướng dẫn V1](KAGGLE_V1_QUICKSTART.md#dùng-zip-trên-research). Kiểm tra `model_version` trong API để xác nhận đúng run.
 
 ## 3. Bạn phụ trách training — làm trước
 
 ### T1. Nhận code và input
 
 - [ ] Clone repository, dùng branch `feat/kaggle-results` hoặc branch cá nhân.
-- [ ] Đọc [KAGGLE_TRAINING.md](KAGGLE_TRAINING.md), import `recommender/notebooks/music4all_kaggle.ipynb`.
+- [ ] Chạy [V1 tự chứa](KAGGLE_V1_QUICKSTART.md) trước. Dùng [notebook mở rộng](KAGGLE_TRAINING.md) khi cần toàn bộ count hoặc chia theo thời gian.
 - [ ] Nhận link private Dataset/Drive của nhóm và kiểm tra đúng file, version, checksum.
-- [ ] Attach code training và Onion input; chưa cần upload original audio.
+- [ ] Attach hai file Onion cho V1. Notebook mở rộng cần thêm ZIP code.
 
 **Dữ liệu phải gửi riêng cho bạn training, không đưa vào Git:**
 
@@ -47,7 +47,7 @@ data/raw/music4all-onion/
 
 Nếu muốn temporal: gửi/tải thêm `userid_trackid_timestamp.tsv.bz2`, đổi rõ `split` thành `temporal`, tạo output mới. Nếu muốn classifier: thêm audio feature TSV như `id_musicnn.tsv.bz2`; không dùng genre TF-IDF làm input dự đoán chính genre.
 
-Đóng gói code bản mới:
+Đóng gói code khi dùng notebook mở rộng:
 
 ```bash
 uv sync --project recommender/training --dev --locked
@@ -58,7 +58,7 @@ python scripts/package_kaggle_code.py --output artifacts/kaggle/training-code-on
 
 ### T2. Chạy và kiểm tra kết quả
 
-- [ ] Để `PROFILE='onion'` trong notebook; mặc định `original_root=null`, `require_full_original=false`, `split='hash'`.
+- [ ] Giữ cấu hình mặc định cho V1. Khi chạy notebook mở rộng với count, chọn `PROFILE='onion'` để dùng hash split.
 - [ ] Chạy chuẩn bị → fit ALS → so sánh popularity/content/ALS/hybrid → inference mẫu.
 - [ ] Xác nhận `catalog_source=onion`, số user/item, train/validation/test, và `max_users` đúng run thực tế.
 - [ ] Ghi Recall@10, NDCG@10, MRR@10, Precision@10, coverage, fit/eval time.
@@ -103,19 +103,19 @@ Không chỉ gửi `als.npz`: backend cần mapping ID và feature/history đún
 
 ### B1. Chốt contract cùng frontend
 
-- [ ] Chốt route gợi ý mới hoặc version hóa route research hiện có; đây là đề xuất, chưa có endpoint ALS serving.
-- [ ] Request gồm user nghiên cứu tùy chọn, genre, tối đa 5 recent track ID, limit.
-- [ ] Response gồm track ID, `display_name`, title/artist/album nullable, genres, score, thành phần điểm, lý do, model version và khả năng phát.
-- [ ] Giữ Music4All ID dạng chuỗi, phân biệt hoa thường. Không ép thành UUID hoặc ghép với UUID Supabase khi chưa mapping.
+- [x] Giữ route `POST /api/v1/research/recommendations` cho cả hai mô hình.
+- [x] Request gồm user nghiên cứu tùy chọn, genre, tối đa 5 recent track ID, limit.
+- [x] Response gồm track ID, `display_name`, title/artist/album nullable, genres, score, thành phần điểm, lý do, model version và khả năng phát.
+- [x] Giữ Music4All ID dạng chuỗi, phân biệt hoa thường.
 
 ### B2. Tích hợp model
 
 - [ ] Nhận toàn bộ artifact, kiểm tra checksum và version; đặt ngoài Git dưới `artifacts/`.
-- [ ] Nạp model/mapping một lần khi startup/lifespan, không train trong request.
-- [ ] Bọc CLI logic `Recommender` trong service nhỏ; không import project training nặng tùy tiện vào production dependency mà chưa chốt version.
-- [ ] Tác vụ I/O dùng async phù hợp; CPU inference chạy thread/worker hoặc được giới hạn, không chặn event loop.
-- [ ] Chặn thiếu model bằng lỗi chung, không lộ đường dẫn nội bộ/credential; không fallback cloud.
-- [ ] Unit test mock + integration với artifact nhỏ: known user, cold start, genre, session, bài đã thấy, ID lạ, limit, thiếu artifact.
+- [x] Nạp model/mapping một lần khi startup/lifespan.
+- [x] Tái sử dụng `Recommender` với nhóm dependency inference riêng `als`.
+- [x] Nạp artifact và chạy CPU inference trên worker thread của FastAPI.
+- [x] Trả lỗi chung khi thiếu artifact hoặc hash sai.
+- [x] Kiểm thử cold start, user đã có lịch sử, genre, session, loại bài đã thấy, ID lạ, limit và artifact hỏng.
 
 ### B3. Sau khi có original
 

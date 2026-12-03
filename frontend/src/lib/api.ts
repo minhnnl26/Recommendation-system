@@ -4,6 +4,7 @@ type SongListOptions = {
   limit?: number;
   offset?: number;
   query?: string;
+  artistId?: string;
 };
 
 type ArtistListOptions = {
@@ -49,7 +50,12 @@ function addPaginationParams(
 export function getSongs(options: SongListOptions = {}): Promise<Song[]> {
   const params = new URLSearchParams();
   addPaginationParams(params, options.limit, options.offset, options.query);
+  if (options.artistId) params.set("artist_id", options.artistId);
   return getJson<Song[]>(`/api/v1/songs?${params.toString()}`);
+}
+
+export function getSong(id: string): Promise<Song> {
+  return getJson<Song>(`/api/v1/songs/${encodeURIComponent(id)}`);
 }
 
 export function getArtists(options: ArtistListOptions = {}): Promise<Artist[]> {

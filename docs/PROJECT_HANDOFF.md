@@ -1,7 +1,7 @@
 # Music Recommendation Web — Project Handoff
 
-> Cập nhật gần nhất: 2026-11-27
-> Trạng thái: Backend Catalog API, Frontend Catalog, Minimal Audio Playback, Music Provider Feasibility Spike và demo gợi ý Music4All-Onion local đã có; authentication, recommendation production, event tracking và ingestion production chưa triển khai.
+> Cập nhật gần nhất: 2026-11-30
+> Trạng thái: Web MVP và research chạy local, V1 đã chạy trên Kaggle. Có cấu hình Render cho frontend/backend và migrations cho Supabase Cloud.
 
 ## Cách dùng file này khi đổi tài khoản
 
@@ -25,7 +25,7 @@ Sau đó hãy tiếp tục hỗ trợ tôi từ mục "Việc cần làm ngay ti
 - Đã thêm notebook Kaggle V1 tự chứa code để có baseline sớm: `music4all_kaggle_v1_quick.ipynb`, chỉ attach count + genre, giới hạn prefix 500.000 dòng/1.000 user/100 cặp mỗi user, ALS 32 factors × 8 vòng, eval tối đa 100 user/split. Đây là sample không thời gian, không phải full training. Xem `docs/KAGGLE_V1_QUICKSTART.md`.
 - Notebook hiện mặc định profile `onion.json`: chỉ cần count + genre, catalog từ ID genre, hash leave-two-out; không đợi original audio/lyrics và không bịa tên/link nhạc. Có thể chọn temporal khi có timestamp. Profile `full.json` và full inventory vẫn dành cho giai đoạn sau. Công việc còn lại, bàn giao input/artifact và quy tắc commit: `docs/TEAM_NEXT_STEPS.md`.
 - Đã thêm bộ training Kaggle trong `recommender/training`, notebook `recommender/notebooks/music4all_kaggle.ipynb`, hướng dẫn `docs/KAGGLE_TRAINING.md` và `docs/MUSIC4ALL_DATASET_SETUP.md`. Full config yêu cầu toàn bộ original Music4All: 109.269 catalog ID với metadata, audio 30 giây và lyrics; temporal split Onion, ALS + genre/popularity, optional classifier đa nhãn từ audio features.
-- Chưa nhận/tải original Music4All từ tác giả, chưa chạy full Kaggle và chưa thay model serving `/research`. Các kiểm thử pipeline dùng dữ liệu tổng hợp; không coi đó là metric full-scale. Data/model lưu private ngoài GitHub, có công cụ inventory/sharding/code-only package.
+- `/research` đã nạp artifact V1 chạy trên Kaggle. Thí nghiệm temporal riêng dùng một triệu sự kiện đầu file Onion. Original Music4All và full-scale benchmark còn phụ thuộc vào quyền truy cập dữ liệu. Data và model lưu ngoài GitHub.
 - Bản nghiên cứu Music4All-Onion local chạy độc lập qua `app.research_demo:app` và frontend `/research`: tra cứu ID/genre/tags, hồ sơ user mẫu, Item-kNN + genre cosine + popularity. Xem `docs/MUSIC4ALL_LOCAL_DEMO.md`.
 - Artifact mặc định có 3.000 track, 1.000 user, 44.037 cặp train và 1.000 holdout; không có tên bài/nghệ sĩ/audio, không nhập vào Supabase. Đây là baseline giai đoạn 1, chưa thay hướng LightFM giai đoạn 2.
 - Backend FastAPI hoạt động.
@@ -37,7 +37,7 @@ Sau đó hãy tiếp tục hỗ trợ tôi từ mục "Việc cần làm ngay ti
 - Song, album và artists được hiển thị từ backend.
 - Navigation Home ↔ Catalog hoạt động.
 - Minimal Audio Playback đã tích hợp cho các bài đáp ứng playback contract.
-- Authentication, recommendation production, event tracking và ingestion production chưa nằm trong phạm vi đã hoàn thành.
+- Supabase local đã kiểm thử Auth, hồ sơ, playlist và events chống trùng. Catalog gợi ý bài tiếp theo dựa trên lịch sử, phiên nghe và tổng hợp nghe gần đây.
 - Music Provider Feasibility Spike đã thêm adapter iTunes Search API, Jamendo API v3 và rule-based mood query normalization; chưa ghi dữ liệu vào Supabase hoặc tích hợp frontend.
 
 ## Catalog API
@@ -495,13 +495,13 @@ R2_BUCKET_NAME=
 
 ### Phase 1 — Web MVP end-to-end
 
-- [ ] Auth và profile.
+- [x] Auth và profile.
 - [x] Catalog API/UI.
 - [x] Search.
 - [x] Player và queue cơ bản.
-- [ ] Like và playlist.
-- [ ] Event tracking idempotent.
-- [ ] Recommendation baseline.
+- [x] Like và playlist.
+- [x] Event tracking idempotent.
+- [x] Recommendation baseline.
 - [ ] Deploy frontend/backend.
 - [ ] Smoke test toàn bộ user journey.
 
@@ -544,12 +544,12 @@ R2_BUCKET_NAME=
 
 ## 10. Việc cần làm ngay tiếp theo
 
-Ưu tiên hiện tại (2026-11-27):
+Trạng thái triển khai gần nhất:
 
-1. Bạn training chạy notebook profile Onion, bàn giao artifact và metric có ghi đúng split; không cần chờ original audio.
-2. Backend/frontend chốt contract rồi tích hợp artifact ALS vào luồng gợi ý; hiện CLI ALS chưa thay model serving Item-kNN.
-3. Nhận original metadata/audio 30 giây và hoàn thiện playback theo quyền sử dụng; bổ sung temporal evaluation và event/session sau.
-4. Chi tiết deliverable, test và những gì phải commit nằm trong `docs/TEAM_NEXT_STEPS.md`.
+1. [Kết quả Kaggle V1](experiments/KAGGLE_V1_RUN.md) có ZIP được kiểm checksum và nạp trong `/research`.
+2. Catalog web có đăng nhập, hồ sơ, yêu thích, playlist, preview demo, sự kiện nghe và gợi ý bài tiếp theo theo phiên.
+3. [Hướng dẫn chạy MVP](WEB_MVP.md) ghi cách cấu hình local, kiểm thử và chuẩn bị triển khai.
+4. Original Music4All, dữ liệu provider thực và cấu hình cloud cần nguồn hoặc tài khoản tương ứng để đưa vào demo.
 
 Thứ tự nền móng trước đây (lưu làm lịch sử; nhiều bước đã hoàn thành):
 

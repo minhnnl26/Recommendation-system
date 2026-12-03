@@ -1,3 +1,13 @@
+import type { ArtistSummary } from "@/types/catalog";
+
+export function artistsInOrder(artists: ArtistSummary[]): ArtistSummary[] {
+  return [...artists].sort(
+    (left, right) =>
+      (left.artist_order ?? Number.MAX_SAFE_INTEGER) -
+      (right.artist_order ?? Number.MAX_SAFE_INTEGER),
+  );
+}
+
 export function formatDuration(durationMs: number | null): string {
   if (durationMs === null || !Number.isFinite(durationMs) || durationMs < 0) {
     return "—";

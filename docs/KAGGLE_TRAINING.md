@@ -184,7 +184,7 @@ Có thể thêm `--recent '<track ID>'` tối đa 5 lần, mới nhất trước
 
 Response CLI có điểm thành phần. Profile original có tên bài/nghệ sĩ/album và đường dẫn tương đối `audios/<id>.mp3`; profile Onion trả các trường metadata/audio là null và `display_name='Track <ID>'`. Đường dẫn trong original **không phải URL public hoặc xác nhận quyền stream**. Nếu audio ở thư mục con, cần resolver theo ID khi tích hợp serving.
 
-**Chưa tự thay model của `/research` hoặc API production.** Entry point FastAPI hiện vẫn dùng SQLite Item-kNN của demo. Việc nạp ALS vào API, giới hạn truy cập audio và logging tương tác là bước tích hợp tiếp theo. Đây là bộ training + CLI inference, không phải deployment.
+Để dùng một run đã hoàn tất trong demo FastAPI `/research`, giải nén artifact và đặt `MUSIC4ALL_ALS_RUN` theo [hướng dẫn nạp model](KAGGLE_V1_QUICKSTART.md#dùng-zip-trên-research). Demo đọc catalog và lịch sử train của chính run đó. Phát audio và ghi nhận tương tác là các bước riêng.
 
 ## 7. Bộ phân loại thể loại mở rộng — độc lập với recommender
 

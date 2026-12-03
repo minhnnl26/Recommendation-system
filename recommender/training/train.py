@@ -15,9 +15,9 @@ from data_utils import sha256, write_json
 from predict import rank, score_components
 
 
-def evaluate(model, train, validation, test, genre, config):
+def evaluate(model, train, validation, test, genre, config, *, variants=None):
     popularity = np.asarray(train.sum(axis=0)).ravel()
-    variants = {
+    variants = variants or {
         "popularity": {"als": 0, "content": 0, "popularity": 1},
         "content": {"als": 0, "content": 1, "popularity": 0},
         "als": {"als": 1, "content": 0, "popularity": 0},
@@ -25,6 +25,8 @@ def evaluate(model, train, validation, test, genre, config):
     }
     results = {}
     for name, truth in (("validation", validation), ("test", test)):
+        if truth is None:
+            continue
         eligible = np.flatnonzero(truth.getnnz(axis=1) > 0)
         # Fixed seed subset, not just first IDs; same users for each method.
         users = np.random.default_rng(config["seed"]).permutation(eligible)[
@@ -84,20 +86,9 @@ def evaluate(model, train, validation, test, genre, config):
     return results
 
 
-def train(config):
+def fit_als(train_matrix, config):
     from implicit.als import AlternatingLeastSquares
 
-    output = Path(config["output_root"])
-    if json.loads((output / "config.json").read_text()) != config:
-        raise ValueError("Training config differs from prepared data; create a new run")
-    model_dir = output / "model"
-    if model_dir.exists():
-        raise ValueError("Model output already exists; use a new output_root")
-    model_dir.mkdir(parents=True)
-    train_matrix = sparse.load_npz(output / "prepared/train.npz").astype(np.float32)
-    validation = sparse.load_npz(output / "prepared/validation.npz")
-    test = sparse.load_npz(output / "prepared/test.npz")
-    genre = sparse.load_npz(output / "prepared/genre.npz")
     confidence = train_matrix.copy()
     confidence.data = 1 + config["alpha"] * np.log1p(confidence.data)
     model = AlternatingLeastSquares(
@@ -109,17 +100,33 @@ def train(config):
         num_threads=config["threads"],
         random_state=config["seed"],
     )
-    started = time.monotonic()
+    model.fit(confidence)
+    if config["use_gpu"]:
+        model = model.to_cpu()
+    if (
+        not np.isfinite(model.user_factors).all()
+        or not np.isfinite(model.item_factors).all()
+    ):
+        raise ValueError("Nonfinite ALS factors")
+    return model
+
+
+def train(config):
+    output = Path(config["output_root"])
+    if json.loads((output / "config.json").read_text()) != config:
+        raise ValueError("Training config differs from prepared data; create a new run")
+    model_dir = output / "model"
+    if model_dir.exists():
+        raise ValueError("Model output already exists; use a new output_root")
+    model_dir.mkdir(parents=True)
+    train_matrix = sparse.load_npz(output / "prepared/train.npz").astype(np.float32)
+    validation = sparse.load_npz(output / "prepared/validation.npz")
+    test = sparse.load_npz(output / "prepared/test.npz")
+    genre = sparse.load_npz(output / "prepared/genre.npz")
     with threadpool_limits(limits=1, user_api="blas"):
-        model.fit(confidence)
+        started = time.monotonic()
+        model = fit_als(train_matrix, config)
         fit_seconds = time.monotonic() - started
-        if config["use_gpu"]:
-            model = model.to_cpu()
-        if (
-            not np.isfinite(model.user_factors).all()
-            or not np.isfinite(model.item_factors).all()
-        ):
-            raise ValueError("Nonfinite ALS factors")
         # Checkpoint before evaluation so a long evaluation does not lose the fit.
         model.save(model_dir / "als.npz")
         metrics = evaluate(model, train_matrix, validation, test, genre, config)
@@ -140,7 +147,7 @@ def train(config):
             for path in sorted(output.rglob("*"))
             if path.is_file() and path.name != "artifact_manifest.json"
         },
-        "scope": "Recommender, not a genre classifier; no audio binary in output; not wired into FastAPI yet",
+        "scope": "ALS recommender artifact for offline inference and the research API",
         "evaluation": "Frozen train model; no validation/test refit or test-based tuning; unseen pairs only",
     }
     write_json(output / "artifact_manifest.json", manifest)
