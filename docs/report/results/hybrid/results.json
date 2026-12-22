@@ -1,0 +1,194 @@
+{
+  "selection_sha256": "3d93ed6a75df119c56bb4e2d205b7aa72181fbb409cd342064d20e6b30881909",
+  "selected": "lambdarank_120",
+  "k": 10,
+  "cutoff": 1537433040,
+  "refit_sha256": "5c04858403f71487fbbac20506f0b0070a3efe586fa471a64a663957be6391e3",
+  "cohort_sha256": "9344279a05231c3b7f9f09ff07180d5285fbaf7dd45b2303585eae0892d751f2",
+  "primary": {
+    "users": 492,
+    "total_truth": 94095,
+    "cold_truth": 16821,
+    "history_events": 5823957,
+    "history_pairs": 1205294,
+    "test_sha256": "ce7e3b0b5cf63af08d99ca2310752a50e2170f972a1f43f1edb83ca104da552b",
+    "methods": {
+      "item_knn": {
+        "ndcg": 0.10149009348959565,
+        "precision": 0.0975609756097561,
+        "recall": 0.007490064665592687,
+        "mrr": 0.2007549361207898,
+        "coverage": 0.018221087408139547,
+        "hits": 480,
+        "hit_users": 208,
+        "hit_rate": 0.42276422764227645,
+        "slots": 4920,
+        "candidates": 161644,
+        "retrieved": 8023,
+        "candidate_recall_micro": 0.08526489186460492,
+        "cold_retrieved": 0,
+        "cold_hits": 0,
+        "cold_slots": 0
+      },
+      "control": {
+        "ndcg": 0.15906996197923848,
+        "precision": 0.1522357723577236,
+        "recall": 0.015618689714996045,
+        "mrr": 0.2871676990579429,
+        "coverage": 0.02732705524897272,
+        "hits": 749,
+        "hit_users": 274,
+        "hit_rate": 0.556910569105691,
+        "slots": 4920,
+        "candidates": 161644,
+        "retrieved": 8023,
+        "candidate_recall_micro": 0.08526489186460492,
+        "cold_retrieved": 0,
+        "cold_hits": 0,
+        "cold_slots": 0
+      },
+      "lambdarank_120": {
+        "ndcg": 0.17657517836339512,
+        "precision": 0.1660569105691057,
+        "recall": 0.015631504394608246,
+        "mrr": 0.32300296812491935,
+        "coverage": 0.02216548151808839,
+        "hits": 817,
+        "hit_users": 301,
+        "hit_rate": 0.6117886178861789,
+        "slots": 4920,
+        "candidates": 371774,
+        "retrieved": 12849,
+        "candidate_recall_micro": 0.13655348318189064,
+        "cold_retrieved": 599,
+        "cold_hits": 0,
+        "cold_slots": 0
+      },
+      "binary_160": {
+        "ndcg": 0.1736162676633567,
+        "precision": 0.17012195121951218,
+        "recall": 0.014365440976978318,
+        "mrr": 0.2957526777648729,
+        "coverage": 0.02432528896576339,
+        "hits": 837,
+        "hit_users": 291,
+        "hit_rate": 0.5914634146341463,
+        "slots": 4920,
+        "candidates": 371774,
+        "retrieved": 12849,
+        "candidate_recall_micro": 0.13655348318189064,
+        "cold_retrieved": 599,
+        "cold_hits": 0,
+        "cold_slots": 4
+      }
+    },
+    "delta_vs_control": {
+      "mean": 0.01750521638415662,
+      "lower_95": 0.0022396997586366352,
+      "upper_95": 0.031942135625589146
+    },
+    "delta_vs_item_knn": {
+      "mean": 0.07508508487379946,
+      "lower_95": 0.0565550326509998,
+      "upper_95": 0.09448794448277728
+    },
+    "exploratory_lambdarank_vs_binary": {
+      "mean": 0.002958910700038447,
+      "lower_95": -0.009301825837482298,
+      "upper_95": 0.015036323772867321
+    }
+  },
+  "external": {
+    "users": 450,
+    "total_truth": 95584,
+    "cold_truth": 16108,
+    "history_events": 5934945,
+    "history_pairs": 1208201,
+    "test_sha256": "97ded1c97c8eb3f2f194fc9da4c956ebf6e407a0ae6a62dd3c06b36333c4379b",
+    "methods": {
+      "item_knn": {
+        "ndcg": 0.10768505473381222,
+        "precision": 0.10111111111111111,
+        "recall": 0.010262062498480735,
+        "mrr": 0.21420899470899474,
+        "coverage": 0.016015521328098546,
+        "hits": 455,
+        "hit_users": 210,
+        "hit_rate": 0.4666666666666667,
+        "slots": 4500,
+        "candidates": 146212,
+        "retrieved": 7945,
+        "candidate_recall_micro": 0.08312060595915634,
+        "cold_retrieved": 0,
+        "cold_hits": 0,
+        "cold_slots": 0
+      },
+      "control": {
+        "ndcg": 0.16064890764443474,
+        "precision": 0.15155555555555555,
+        "recall": 0.014595081922169904,
+        "mrr": 0.2993236331569665,
+        "coverage": 0.02478287528942335,
+        "hits": 682,
+        "hit_users": 257,
+        "hit_rate": 0.5711111111111111,
+        "slots": 4500,
+        "candidates": 146212,
+        "retrieved": 7945,
+        "candidate_recall_micro": 0.08312060595915634,
+        "cold_retrieved": 0,
+        "cold_hits": 0,
+        "cold_slots": 0
+      },
+      "lambdarank_120": {
+        "ndcg": 0.18215424769482158,
+        "precision": 0.17244444444444446,
+        "recall": 0.01592575928839794,
+        "mrr": 0.33176719576719577,
+        "coverage": 0.020088039608672177,
+        "hits": 776,
+        "hit_users": 282,
+        "hit_rate": 0.6266666666666667,
+        "slots": 4500,
+        "candidates": 335846,
+        "retrieved": 13069,
+        "candidate_recall_micro": 0.13672790425175763,
+        "cold_retrieved": 662,
+        "cold_hits": 1,
+        "cold_slots": 8
+      },
+      "binary_160": {
+        "ndcg": 0.18001354531164357,
+        "precision": 0.17133333333333334,
+        "recall": 0.01564068989406222,
+        "mrr": 0.32459523809523805,
+        "coverage": 0.022110571159249193,
+        "hits": 771,
+        "hit_users": 281,
+        "hit_rate": 0.6244444444444445,
+        "slots": 4500,
+        "candidates": 335846,
+        "retrieved": 13069,
+        "candidate_recall_micro": 0.13672790425175763,
+        "cold_retrieved": 662,
+        "cold_hits": 1,
+        "cold_slots": 9
+      }
+    },
+    "delta_vs_control": {
+      "mean": 0.021505340050386887,
+      "lower_95": 0.006139011536587669,
+      "upper_95": 0.03654408308743643
+    },
+    "delta_vs_item_knn": {
+      "mean": 0.07446919296100937,
+      "lower_95": 0.05418441528874015,
+      "upper_95": 0.09433233982006214
+    },
+    "exploratory_lambdarank_vs_binary": {
+      "mean": 0.002140702383178008,
+      "lower_95": -0.011377982611634646,
+      "upper_95": 0.014543011749887622
+    }
+  }
+}

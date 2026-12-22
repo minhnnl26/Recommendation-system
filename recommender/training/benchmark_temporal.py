@@ -20,56 +20,23 @@ from item_knn import (
     item_knn_scores,
     top_items,
 )
+from temporal_metrics import evaluate, evaluation_users, paired_interval
+from temporal_models import Factors, TemporalModels, save_components
 from train import fit_als
 
 
-def evaluate(target, users, score_user, candidates, seen, k):
-    sums, recommended, user_ndcg = {}, {}, {}
-    discount = 1 / np.log2(np.arange(2, k + 2))
-    for user in users:
-        truth = target[user].indices
-        ideal = discount[: min(len(truth), k)].sum()
-        for method, scores in score_user(user).items():
-            top = top_items(scores, candidates, seen[user].indices, k)
-            hits = np.isin(top, truth, assume_unique=True)
-            positions = np.flatnonzero(hits)
-            ndcg = discount[positions].sum() / ideal
-            user_ndcg.setdefault(method, []).append(ndcg)
-            sums.setdefault(method, np.zeros(4))[:] += (
-                hits.sum() / len(truth),
-                ndcg,
-                1 / (positions[0] + 1) if len(positions) else 0,
-                hits.sum() / k,
-            )
-            recommended.setdefault(method, set()).update(top.tolist())
-    metrics = {
-        method: {
-            **dict(
-                zip(
-                    ("recall", "ndcg", "mrr", "precision"),
-                    (totals / len(users)).tolist(),
-                )
-            ),
-            "coverage": len(recommended[method]) / int(candidates.sum()),
-        }
-        for method, totals in sums.items()
-    }
-    return metrics, user_ndcg
-
-
-def paired_interval(scores, left, right, seed):
-    if left not in scores or right not in scores:
-        return None
-    differences = np.asarray(scores[left]) - np.asarray(scores[right])
-    rng = np.random.default_rng(seed)
-    resamples = rng.integers(0, len(differences), size=(2000, len(differences)))
-    lower, upper = np.quantile(differences[resamples].mean(axis=1), [0.025, 0.975])
-    return {"mean": differences.mean(), "lower_95": lower, "upper_95": upper}
-
-
-def evaluation_users(target, seed, limit):
-    eligible = np.flatnonzero(target.getnnz(axis=1) > 0)
-    return len(eligible), np.random.default_rng(seed).permutation(eligible)[:limit]
+def fit_bpr(pairs, warm, seed):
+    bpr = BayesianPersonalizedRanking(
+        factors=64,
+        learning_rate=0.05,
+        regularization=0.01,
+        iterations=50,
+        verify_negative_samples=True,
+        num_threads=1,
+        random_state=seed,
+    )
+    bpr.fit(pairs[:, warm].tocsr(), show_progress=False)
+    return bpr
 
 
 def run(run_path, tags_path, output):
@@ -100,46 +67,26 @@ def run(run_path, tags_path, output):
     knn.fit(pairs, show_progress=False)
     knn_seconds = time.monotonic() - started
     started = time.monotonic()
-    bpr = BayesianPersonalizedRanking(
-        factors=64,
-        learning_rate=0.05,
-        regularization=0.01,
-        iterations=50,
-        verify_negative_samples=True,
-        num_threads=1,
-        random_state=seed,
-    )
-    bpr.fit(pairs[:, warm].tocsr(), show_progress=False)
+    bpr = fit_bpr(pairs, warm, seed)
     bpr_seconds = time.monotonic() - started
     print("Finished fitting ALS, Item-kNN and BPR", flush=True)
 
+    output.parent.mkdir(parents=True, exist_ok=True)
     weights = config["hybrid_weights"]
+    inference = save_components(output, prepared, als, bpr, popularity, weights)
+    models = TemporalModels(
+        Factors(als.user_factors, als.item_factors),
+        Factors(bpr.user_factors, bpr.item_factors),
+        knn.similarity,
+        genre,
+        tags,
+        popularity,
+        warm,
+        weights,
+    )
 
     def score_user(user):
-        genre_score = content_scores(history[user], genre)
-        tag_score = content_scores(history[user], tags)
-        als_score = np.maximum(als.item_factors @ als.user_factors[user], 0)
-        als_score[~warm] = 0
-        als_score /= max(float(als_score.max()), 1e-12)
-        common = weights["als"] * als_score + weights["popularity"] * popularity
-        bpr_score = np.full(len(item_ids), -np.inf, dtype=np.float32)
-        bpr_score[warm] = bpr.item_factors @ bpr.user_factors[user]
-        return {
-            "popularity": np.where(warm, popularity, -np.inf),
-            "item_knn": item_knn_scores(history[user], knn.similarity),
-            "bpr": bpr_score,
-            "als": np.where(warm, als_score, -np.inf),
-            "content_genre": np.where(genre_score > 0, genre_score, -np.inf),
-            "content_tags": np.where(tag_score > 0, tag_score, -np.inf),
-            "hybrid_genre": np.where(
-                common + genre_score > 0,
-                common + weights["content"] * genre_score,
-                -np.inf,
-            ),
-            "hybrid_tags": np.where(
-                common + tag_score > 0, common + weights["content"] * tag_score, -np.inf
-            ),
-        }
+        return models.score(user, history[user])
 
     def score_cold(user):
         genre_score = content_scores(history[user], genre)
@@ -199,6 +146,7 @@ def run(run_path, tags_path, output):
     test = sparse.load_npz(prepared / "test.npz")
     result = {
         "data": manifest,
+        "inference": inference,
         "tags_sha256": sha256(tags_path),
         "config": config,
         "item_knn_retained_per_track_including_self": knn.K,

@@ -1,0 +1,76 @@
+{
+  "architecture": "NeuMF, GMF + MLP 32/16/8, 16 dimensions per branch",
+  "objective": "Pointwise binary cross-entropy, one uniformly sampled unobserved warm item per positive",
+  "seed": 42,
+  "k": 10,
+  "device": "cpu",
+  "threads": 4,
+  "torch": "2.10.0",
+  "max_epochs": 12,
+  "best_epoch": 6,
+  "batch_size": 8192,
+  "warm_items": 42103,
+  "embedding_optimizer": "Adagrad, lr=0.05",
+  "dense_optimizer": "Adam, lr=0.002, weight_decay=1e-5",
+  "fit_seconds": 25.872993877041154,
+  "reference_report_sha256": "73b56c0dc28123c2419aa0d18d6b284c31f7d44221cd8ae571c25b28e2e3905d",
+  "test_split_sha256": "ce7e3b0b5cf63af08d99ca2310752a50e2170f972a1f43f1edb83ca104da552b",
+  "checkpoint_sha256": "6d54ce8d06822d072ddf676ae22cf16a42f879aaeff0a9a574d05e720fc1942c",
+  "validation_users": 649,
+  "validation": [
+    {
+      "epoch": 3,
+      "recall": 0.004217069181843861,
+      "ndcg": 0.06389200793621268,
+      "mrr": 0.1424566488125811,
+      "precision": 0.059784283513097176,
+      "coverage": 0.006680760325435393
+    },
+    {
+      "epoch": 6,
+      "recall": 0.003894694351431667,
+      "ndcg": 0.06596002618215537,
+      "mrr": 0.13551556729522837,
+      "precision": 0.06363636363636373,
+      "coverage": 0.01146711327091856
+    },
+    {
+      "epoch": 9,
+      "recall": 0.003730074099041958,
+      "ndcg": 0.06448090177504652,
+      "mrr": 0.14449397118888652,
+      "precision": 0.060400616332819825,
+      "coverage": 0.016701900813588483
+    },
+    {
+      "epoch": 12,
+      "recall": 0.004817975079892973,
+      "ndcg": 0.06441309746609193,
+      "mrr": 0.1400824222858122,
+      "precision": 0.06147919876733448,
+      "coverage": 0.020106343061618574
+    }
+  ],
+  "test_users": 492,
+  "test": {
+    "neumf": {
+      "recall": 0.003954577878745738,
+      "ndcg": 0.07398111624796205,
+      "mrr": 0.1676175958188154,
+      "precision": 0.06930894308943097,
+      "coverage": 0.010753278606009024
+    },
+    "item_knn": {
+      "recall": 0.005597419168535016,
+      "ndcg": 0.08555163212309555,
+      "mrr": 0.17402729384436708,
+      "precision": 0.08150406504065048,
+      "coverage": 0.019090501423093466
+    }
+  },
+  "neumf_minus_item_knn_ndcg": {
+    "mean": -0.011570515875133433,
+    "lower_95": -0.0255591358441459,
+    "upper_95": 0.0018051486176957005
+  }
+}

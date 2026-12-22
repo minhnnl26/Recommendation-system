@@ -1,0 +1,9 @@
+{
+  "source_sha256": "05f22c3c316cd62ee6f41ec82cab2c32486d9b575577518a6473c60e7ddfb1c1",
+  "reference_sha256": "73b56c0dc28123c2419aa0d18d6b284c31f7d44221cd8ae571c25b28e2e3905d",
+  "past_sha256": "050def9e742ee0446cc19024d7e5a007321784742c1ba6336b99a5ae8f0e470f",
+  "target_sha256": "97ded1c97c8eb3f2f194fc9da4c956ebf6e407a0ae6a62dd3c06b36333c4379b",
+  "users": 3000,
+  "skipped_after_excluding_original": 3000,
+  "cutoff": 1537433040
+}

@@ -1,0 +1,362 @@
+{
+  "data": {
+    "schema_version": 1,
+    "catalog_tracks": 109269,
+    "training_users": 3000,
+    "source_rows": 6471064,
+    "in_catalog_rows": 6471064,
+    "users_without_train_or_limited": 0,
+    "pairs": {
+      "train": 1101993,
+      "validation": 103301,
+      "test": 94095
+    },
+    "split": {
+      "kind": "global_temporal",
+      "validation_start": "2017-03-10 07:37:21+00:00",
+      "test_start": "2018-09-20 08:44:00+00:00",
+      "duplicates": "identical source events retained as listens",
+      "source_scope": "User sample from the full timestamp file",
+      "user_sampling": {
+        "population_users": 119140,
+        "population_source_rows": 252984396,
+        "sampled_users": 3000,
+        "seed": 42,
+        "method": "Smallest SHA-256(seed:user_id), all timestamped rows for each selected user"
+      }
+    },
+    "catalog_source": "onion",
+    "catalog_selection": "All onion catalog IDs; no popularity-based item selection",
+    "evaluation_target": "Unseen user-item discovery; validation excludes train, test excludes train + validation",
+    "genre_coverage": 109242,
+    "source_sha256": {
+      "userid_trackid_timestamp.tsv.bz2": "05f22c3c316cd62ee6f41ec82cab2c32486d9b575577518a6473c60e7ddfb1c1",
+      "id_genres_tf-idf.tsv.bz2": "a35f6a9951d3f8fd23df7a7afc69d0fc0829bf2f36430763c8c66db29a6afa99"
+    },
+    "full_original_verified": false
+  },
+  "tags_sha256": "8a62f5373ae386ea9de3c8c34391559be49a8f925579a509992485f66af84bdb",
+  "config": {
+    "catalog_source": "onion",
+    "original_root": null,
+    "require_full_original": false,
+    "onion_root": "data/raw/music4all-onion",
+    "output_root": "artifacts/music4all-full-user-benchmark",
+    "scratch_root": "artifacts/.music4all-temporal-scratch",
+    "split": "temporal",
+    "train_quantile": 0.8,
+    "validation_quantile": 0.9,
+    "max_users": null,
+    "seed": 42,
+    "factors": 64,
+    "iterations": 8,
+    "regularization": 0.05,
+    "alpha": 20.0,
+    "threads": 4,
+    "use_gpu": false,
+    "eval_users": 1000,
+    "k": 10,
+    "hybrid_weights": {
+      "als": 0.7,
+      "content": 0.2,
+      "popularity": 0.1
+    },
+    "temporal_user_sample_size": 3000
+  },
+  "item_knn_retained_per_track_including_self": 101,
+  "bpr": {
+    "factors": 64,
+    "learning_rate": 0.05,
+    "regularization": 0.01,
+    "iterations": 50,
+    "threads": 1
+  },
+  "training_seconds": {
+    "als": 3.336670208023861,
+    "item_knn": 9.526392333908007,
+    "bpr": 13.489507957943715
+  },
+  "cold_candidates": 67166,
+  "chosen_by_validation_ndcg": "item_knn",
+  "cold_chosen_by_validation_ndcg": "content_genre",
+  "validation": {
+    "all": {
+      "eligible_users": 649,
+      "evaluated_users": 649,
+      "relevant_pairs": 103301,
+      "methods": {
+        "popularity": {
+          "recall": 0.001508991825038096,
+          "ndcg": 0.022722370682521566,
+          "mrr": 0.0476104874409959,
+          "precision": 0.02480739599383665,
+          "coverage": 0.0004392828707135601
+        },
+        "item_knn": {
+          "recall": 0.0061635540154288794,
+          "ndcg": 0.08429043283874176,
+          "mrr": 0.17040929879912928,
+          "precision": 0.0801232665639447,
+          "coverage": 0.021790260732687222
+        },
+        "bpr": {
+          "recall": 0.005171062952077915,
+          "ndcg": 0.05153051391315779,
+          "mrr": 0.11958140729327177,
+          "precision": 0.049614791987673414,
+          "coverage": 0.046051487613138216
+        },
+        "als": {
+          "recall": 0.004969214241079996,
+          "ndcg": 0.059286830307179454,
+          "mrr": 0.13429085039254543,
+          "precision": 0.0563944530046226,
+          "coverage": 0.03346786371248936
+        },
+        "content_genre": {
+          "recall": 0.000833983838510824,
+          "ndcg": 0.00873290062225672,
+          "mrr": 0.02096387604862181,
+          "precision": 0.008782742681047761,
+          "coverage": 0.018770190996531495
+        },
+        "content_tags": {
+          "recall": 0.0008406460087065921,
+          "ndcg": 0.01136571148847288,
+          "mrr": 0.030513366106586434,
+          "precision": 0.010323574730354385,
+          "coverage": 0.01916371523487906
+        },
+        "hybrid_genre": {
+          "recall": 0.0065860302557776106,
+          "ndcg": 0.06500532958860093,
+          "mrr": 0.13681304571135083,
+          "precision": 0.06286594761171044,
+          "coverage": 0.03151854597369794
+        },
+        "hybrid_tags": {
+          "recall": 0.006494454626293529,
+          "ndcg": 0.06623069230781926,
+          "mrr": 0.14509929806539978,
+          "precision": 0.06224961479198776,
+          "coverage": 0.0319669805708847
+        }
+      },
+      "paired_ndcg": {}
+    },
+    "cold": {
+      "eligible_users": 546,
+      "evaluated_users": 546,
+      "relevant_pairs": 32088,
+      "methods": {
+        "random": {
+          "recall": 4.268106928046134e-05,
+          "ndcg": 0.00042449281074700106,
+          "mrr": 0.000902668759811617,
+          "precision": 0.0005494505494505496,
+          "coverage": 0.07806032814221481
+        },
+        "content_genre": {
+          "recall": 0.0012114251625999011,
+          "ndcg": 0.007714602383431114,
+          "mrr": 0.022959183673469385,
+          "precision": 0.00622710622710623,
+          "coverage": 0.02349402971741655
+        },
+        "genre75_tags25": {
+          "recall": 0.0005805888916362766,
+          "ndcg": 0.005020769788405264,
+          "mrr": 0.011975986975986974,
+          "precision": 0.004761904761904763,
+          "coverage": 0.02532531340261442
+        },
+        "genre50_tags50": {
+          "recall": 0.0005242417495990348,
+          "ndcg": 0.005431889208038061,
+          "mrr": 0.014872230943659515,
+          "precision": 0.004578754578754579,
+          "coverage": 0.02429800792067415
+        },
+        "genre25_tags75": {
+          "recall": 0.0006303618534401401,
+          "ndcg": 0.006058371538520769,
+          "mrr": 0.01523417059131345,
+          "precision": 0.0053113553113553124,
+          "coverage": 0.02337492183545246
+        },
+        "content_tags": {
+          "recall": 0.0005843844220317921,
+          "ndcg": 0.0060402690055673626,
+          "mrr": 0.01504884004884005,
+          "precision": 0.0053113553113553124,
+          "coverage": 0.02306226364529673
+        }
+      },
+      "tags_minus_genre_ndcg": {
+        "mean": -0.0016743333778637534,
+        "lower_95": -0.006369354472081061,
+        "upper_95": 0.002651285741209228
+      },
+      "paired_ndcg": {}
+    }
+  },
+  "test": {
+    "all": {
+      "eligible_users": 492,
+      "evaluated_users": 492,
+      "relevant_pairs": 94095,
+      "methods": {
+        "popularity": {
+          "recall": 0.0016823237842550705,
+          "ndcg": 0.02903106170854928,
+          "mrr": 0.058220415537488676,
+          "precision": 0.031097560975609728,
+          "coverage": 0.0004758897766063568
+        },
+        "item_knn": {
+          "recall": 0.005597419168535016,
+          "ndcg": 0.08555163212309555,
+          "mrr": 0.17402729384436708,
+          "precision": 0.08150406504065048,
+          "coverage": 0.019090501423093466
+        },
+        "bpr": {
+          "recall": 0.0033657431186519047,
+          "ndcg": 0.04857751685342619,
+          "mrr": 0.11537214479287657,
+          "precision": 0.047154471544715505,
+          "coverage": 0.03699127840467104
+        },
+        "als": {
+          "recall": 0.0048808435582234685,
+          "ndcg": 0.06707718525612442,
+          "mrr": 0.14072218995999491,
+          "precision": 0.06666666666666674,
+          "coverage": 0.0286632073140598
+        },
+        "content_genre": {
+          "recall": 0.0015899742585534942,
+          "ndcg": 0.010132859389110953,
+          "mrr": 0.030481352432571936,
+          "precision": 0.008333333333333335,
+          "coverage": 0.01661953527532969
+        },
+        "content_tags": {
+          "recall": 0.0008374067329985752,
+          "ndcg": 0.011850642390539701,
+          "mrr": 0.029782875209704473,
+          "precision": 0.011585365853658533,
+          "coverage": 0.016884935343052465
+        },
+        "hybrid_genre": {
+          "recall": 0.004576321429476111,
+          "ndcg": 0.07211411914497244,
+          "mrr": 0.16042795844625118,
+          "precision": 0.06829268292682932,
+          "coverage": 0.027812096752052276
+        },
+        "hybrid_tags": {
+          "recall": 0.005253371226305263,
+          "ndcg": 0.07784447897494527,
+          "mrr": 0.16451638921151132,
+          "precision": 0.07439024390243909,
+          "coverage": 0.027711427760847084
+        }
+      },
+      "paired_ndcg": {
+        "item_knn_minus_als": {
+          "mean": 0.018474446866971046,
+          "lower_95": 0.005009796730915841,
+          "upper_95": 0.03247922967893505
+        },
+        "item_knn_minus_popularity": {
+          "mean": 0.056520570414546174,
+          "lower_95": 0.045173340916161764,
+          "upper_95": 0.0691029293452056
+        }
+      }
+    },
+    "cold": {
+      "eligible_users": 448,
+      "evaluated_users": 448,
+      "relevant_pairs": 33334,
+      "methods": {
+        "random": {
+          "recall": 0.00037303576417098167,
+          "ndcg": 0.00199084966863724,
+          "mrr": 0.0058407738095238105,
+          "precision": 0.0020089285714285712,
+          "coverage": 0.06473513384748236
+        },
+        "content_genre": {
+          "recall": 0.0010102209144727508,
+          "ndcg": 0.007736710656480156,
+          "mrr": 0.024334785997732422,
+          "precision": 0.00691964285714286,
+          "coverage": 0.02202006967811095
+        },
+        "genre75_tags25": {
+          "recall": 0.0009108769595154068,
+          "ndcg": 0.005633890100555664,
+          "mrr": 0.015292835884353739,
+          "precision": 0.005133928571428572,
+          "coverage": 0.024089569127236993
+        },
+        "genre50_tags50": {
+          "recall": 0.0005887584802534327,
+          "ndcg": 0.004908668502417153,
+          "mrr": 0.013969494047619047,
+          "precision": 0.004017857142857143,
+          "coverage": 0.023255813953488372
+        },
+        "genre25_tags75": {
+          "recall": 0.000541222757242554,
+          "ndcg": 0.00431911655218819,
+          "mrr": 0.011386585884353742,
+          "precision": 0.004017857142857143,
+          "coverage": 0.02242205877973975
+        },
+        "content_tags": {
+          "recall": 0.0005718399203740443,
+          "ndcg": 0.004184097779870643,
+          "mrr": 0.012148348922902494,
+          "precision": 0.0037946428571428575,
+          "coverage": 0.021975404222374414
+        }
+      },
+      "tags_minus_genre_ndcg": {
+        "mean": -0.0035526128766095147,
+        "lower_95": -0.0072804893678343665,
+        "upper_95": 0.0003824605148290712
+      },
+      "paired_ndcg": {
+        "content_genre_minus_random": {
+          "mean": 0.005745860987842918,
+          "lower_95": 0.0023493750591311088,
+          "upper_95": 0.009324414973960218
+        },
+        "content_genre_minus_content_tags": {
+          "mean": 0.0035526128766095147,
+          "lower_95": -0.00038246051482907525,
+          "upper_95": 0.007280489367834361
+        }
+      }
+    }
+  },
+  "item_knn_artifact": {
+    "filename": "final_benchmark-item-knn.npz",
+    "sha256": "60727c63c3c85dd2e807dd1bcc647da19fb0d58d9f96de18631c78b5c479a0c7",
+    "prepared_files": {
+      "item_ids.json": "bcb4d17d36948b350cb9bd97e93d40e6f858db9ba21767a69fd5dd25853c70e2",
+      "user_ids.json": "75951ff613b15df9e55393c80bc76f47e240b77c267f87b4d21e696b5d6bd02e",
+      "train.npz": "fc068584cc1505cbd405eeed9b6d032219551b090b819003c837df1183d6f574",
+      "validation.npz": "300a8ef5e14a7cb58b0f4527ce13105c6084b8dacd5785a605a9b848cfb62172"
+    }
+  },
+  "cold_content_artifact": {
+    "filename": "final_benchmark-tags.npz",
+    "sha256": "4ebb62753348f8d44dd3af86aa7c1c6b1867d6d247dcb040dada7f65ab7cc509",
+    "genre_sha256": "6707ad1ce9f8f59b916a1234021b39c3e446543d399447346d637f3c3807e2a9",
+    "tags_weight": 0.0
+  }
+}

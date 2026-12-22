@@ -2,6 +2,12 @@
 
 A music recommendation class project with a Next.js frontend, async FastAPI catalog API, Supabase catalog migrations, and an independent local Music4All-Onion recommendation prototype.
 
+## Hybrid retrieval and LambdaRank
+
+The [final experiment](docs/experiments/HYBRID_RANKING.md) combines Item-kNN, ALS, content and trending candidates. The validation-selected ranker achieved NDCG@10 of 0.17658 on the original test cohort and 0.18215 on a separate listener cohort. See the [report](docs/report/HeGoiY_Nhom17.pdf), [LaTeX source](docs/report/main.tex), [metrics](docs/report/results/hybrid/metrics.csv) and [example rankings](docs/report/results/hybrid/profiles.json).
+
+The LambdaRank demo runs offline with the team's private model bundle. The web demo below uses Item-kNN. The repository excludes private checkpoints and listening histories.
+
 [Run the team demo](docs/MUSIC4ALL_LOCAL_DEMO.md#chạy-bản-dành-cho-thành-viên-nhóm) to search Music4All by title or artist and get Item-kNN recommendations. [Benchmark](docs/experiments/ONION_FOLLOWUP.md) compares Item-kNN, ALS, BPR, hybrid methods, and NeuMF on a temporal split. [Web setup](docs/WEB_MVP.md) covers the hosted demo and Supabase catalog.
 
 ## Full Music4All training on Kaggle

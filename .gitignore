@@ -32,6 +32,11 @@ htmlcov/
 # IDE
 .vscode/
 .idea/
+.DS_Store
+
+# Private submission copies include student names and IDs. Public version in docs/report/.
+/output/latex/HeGoiY_Nhom17*/
+/output/pdf/HeGoiY_Nhom17*.pdf
 
 # Generated data and models
 data/

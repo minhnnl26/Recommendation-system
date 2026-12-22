@@ -1,0 +1,172 @@
+{
+  "model": "lambdarank_120",
+  "synthetic_history": [
+    "WMPyZbE6EvI5f4wF",
+    "aUK9S7VD2EMvvqXt"
+  ],
+  "days_ago": [
+    2,
+    1
+  ],
+  "candidates": 555,
+  "top": [
+    {
+      "track_id": "63EHEFeQvEOlUrWE",
+      "score": -0.18609677765189658,
+      "sources": [
+        "trending"
+      ],
+      "baseline": -1.2604002556546259,
+      "largest_effects": {
+        "history_size": 0.5996101358142216,
+        "recent_artist_share": 0.5172117575696241,
+        "als": -0.41985669641563295
+      },
+      "title": "Be Alright",
+      "artist": "Dean Lewis"
+    },
+    {
+      "track_id": "40c5Um2HSf3T38fi",
+      "score": -0.25906297940282513,
+      "sources": [
+        "trending"
+      ],
+      "baseline": -1.2604002556546259,
+      "largest_effects": {
+        "history_size": 0.593061424392231,
+        "recent_artist_share": 0.48453642325737195,
+        "als": -0.4109788581398711
+      },
+      "title": "Shotgun",
+      "artist": "George Ezra"
+    },
+    {
+      "track_id": "zi7vUgfKC012duwE",
+      "score": -0.42989457521329516,
+      "sources": [
+        "knn",
+        "trending"
+      ],
+      "baseline": -1.2604002556546259,
+      "largest_effects": {
+        "history_size": 0.5486640249555725,
+        "als": -0.3278944751882897,
+        "recent_artist_share": 0.27241688890914356
+      },
+      "title": "sweetener",
+      "artist": "Ariana Grande"
+    },
+    {
+      "track_id": "TcUb75QrVdYnF7Jo",
+      "score": -0.4693347972106971,
+      "sources": [
+        "knn",
+        "trending"
+      ],
+      "baseline": -1.2604002556546259,
+      "largest_effects": {
+        "history_size": 0.3926093591497765,
+        "als": -0.348145802613464,
+        "trend_30d": 0.3110632577058828
+      },
+      "title": "God is a woman",
+      "artist": "Ariana Grande"
+    },
+    {
+      "track_id": "h0LCV99d7Kd4dwtv",
+      "score": -0.5072346256305251,
+      "sources": [
+        "knn",
+        "als"
+      ],
+      "baseline": -1.2604002556546259,
+      "largest_effects": {
+        "history_size": 0.5689549918311864,
+        "recent_artist_share": 0.38479465919910705,
+        "als": -0.24426136879199253
+      },
+      "title": "Sign of the Times",
+      "artist": "Harry Styles"
+    },
+    {
+      "track_id": "rYpCigVudV96DZpT",
+      "score": -0.5531078131441245,
+      "sources": [
+        "knn",
+        "als"
+      ],
+      "baseline": -1.2604002556546259,
+      "largest_effects": {
+        "history_size": 0.6240630877078683,
+        "recent_artist_share": 0.42104507546662434,
+        "als": -0.26489112927716435
+      },
+      "title": "Ghost",
+      "artist": "Ella Henderson"
+    },
+    {
+      "track_id": "XTc37KUdXzBsDGhP",
+      "score": -0.6151203572512647,
+      "sources": [
+        "knn",
+        "als"
+      ],
+      "baseline": -1.2604002556546259,
+      "largest_effects": {
+        "history_size": 0.5142020503610334,
+        "recent_artist_share": 0.3989254057518464,
+        "als": -0.30529395515182406
+      },
+      "title": "DNCE",
+      "artist": "DNCE"
+    },
+    {
+      "track_id": "vU52nk593cIiBSSU",
+      "score": -0.6237077320058698,
+      "sources": [
+        "knn",
+        "trending"
+      ],
+      "baseline": -1.2604002556546259,
+      "largest_effects": {
+        "history_size": 0.5286839943906627,
+        "als": -0.3171938904580471,
+        "recent_artist_share": 0.3107061339184935
+      },
+      "title": "IDGAF",
+      "artist": "Dua Lipa"
+    },
+    {
+      "track_id": "RLr5e7MmIsMyGzLR",
+      "score": -0.638026676421014,
+      "sources": [
+        "knn",
+        "content"
+      ],
+      "baseline": -1.2604002556546259,
+      "largest_effects": {
+        "history_size": 0.3309151004623412,
+        "als": -0.2543496914833305,
+        "recent_artist_share": 0.231276530867324
+      },
+      "title": "Gorgeous",
+      "artist": "Taylor Swift"
+    },
+    {
+      "track_id": "UPLD6S6eyvsZN4gr",
+      "score": -0.6404468132669991,
+      "sources": [
+        "knn",
+        "als"
+      ],
+      "baseline": -1.2604002556546259,
+      "largest_effects": {
+        "history_size": 0.5544712038159048,
+        "recent_artist_share": 0.38546694020136785,
+        "als": -0.14905842015998455
+      },
+      "title": "Love Yourself",
+      "artist": "Justin Bieber"
+    }
+  ]
+}

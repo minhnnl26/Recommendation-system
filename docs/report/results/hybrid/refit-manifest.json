@@ -1,0 +1,14 @@
+{
+  "epochs": 6,
+  "seed": 42,
+  "users": 3000,
+  "catalog": 109269,
+  "past_sha256": "1ece93791a2fdf7141cf9b2c2b690b09df54b6ba7d0dabd9628e846692690f26",
+  "mapping": "bcb4d17d36948b350cb9bd97e93d40e6f858db9ba21767a69fd5dd25853c70e2",
+  "files": {
+    "warm.npy": "0680047571aa3dba1cb9832071060e911c9b6bd0af9e88c76667c247bd5bf8d8",
+    "als.npz": "10d5abf622e9d3c980897d17f340f687f8605d49c6342ba713bf73ff67ed7e31",
+    "bpr.npz": "ab58098b380cb02d69c7138f851e1f580ff029f6057b1138943c814c85c072cb",
+    "neumf.pt": "7a42e5fca760c90577a5468e12eb817c75118f05017dd85edc2b27320aa2b44a"
+  }
+}

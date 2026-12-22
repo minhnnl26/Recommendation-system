@@ -1,0 +1,373 @@
+{
+  "pop": {
+    "model": "lambdarank_120",
+    "synthetic_history": [
+      "WMPyZbE6EvI5f4wF",
+      "aUK9S7VD2EMvvqXt",
+      "uPkF3pcyHPAQ4rCn",
+      "VSx4dyV7xeMsTltE",
+      "NKjiXWheZKlWcPZR",
+      "8xrJB9uhruYJUVAL",
+      "emfrFnthPWX2mGuU",
+      "pzDReyjgfMr7mNTX"
+    ],
+    "days_ago": [
+      8,
+      7,
+      6,
+      5,
+      4,
+      3,
+      2,
+      1
+    ],
+    "candidates": 607,
+    "top": [
+      {
+        "track_id": "40c5Um2HSf3T38fi",
+        "score": -0.25906297940282513,
+        "sources": [
+          "trending"
+        ],
+        "baseline": -1.2604002556546259,
+        "largest_effects": {
+          "history_size": 0.593061424392231,
+          "recent_artist_share": 0.48518030736056206,
+          "als": -0.4109788581398711
+        },
+        "title": "Shotgun",
+        "artist": "George Ezra"
+      },
+      {
+        "track_id": "zi7vUgfKC012duwE",
+        "score": -0.2830322703864382,
+        "sources": [
+          "knn",
+          "trending"
+        ],
+        "baseline": -1.2604002556546259,
+        "largest_effects": {
+          "history_size": 0.5486640249555725,
+          "recent_artist_share": 0.27095514983787417,
+          "als": -0.22955376337062358
+        },
+        "title": "sweetener",
+        "artist": "Ariana Grande"
+      },
+      {
+        "track_id": "63EHEFeQvEOlUrWE",
+        "score": -0.2881737283839423,
+        "sources": [
+          "trending"
+        ],
+        "baseline": -1.2604002556546259,
+        "largest_effects": {
+          "history_size": 0.5924739466210773,
+          "recent_artist_share": 0.5178556416728142,
+          "als": -0.4825319309940566
+        },
+        "title": "Be Alright",
+        "artist": "Dean Lewis"
+      },
+      {
+        "track_id": "rYpCigVudV96DZpT",
+        "score": -0.2908876507156125,
+        "sources": [
+          "knn"
+        ],
+        "baseline": -1.2604002556546259,
+        "largest_effects": {
+          "history_size": 0.638443256469302,
+          "recent_artist_share": 0.42326605887416147,
+          "recent_genre": 0.19924469522079422
+        },
+        "title": "Ghost",
+        "artist": "Ella Henderson"
+      },
+      {
+        "track_id": "ssRuTfIXvxK9Aey5",
+        "score": -0.43174254365885883,
+        "sources": [
+          "knn",
+          "als"
+        ],
+        "baseline": -1.2604002556546259,
+        "largest_effects": {
+          "history_size": 0.568860740266617,
+          "recent_artist_share": 0.39882278320485975,
+          "recent_genre": 0.14251495207606732
+        },
+        "title": "A Thousand Years",
+        "artist": "Christina Perri"
+      },
+      {
+        "track_id": "XTc37KUdXzBsDGhP",
+        "score": -0.4412533015418393,
+        "sources": [
+          "knn"
+        ],
+        "baseline": -1.2604002556546259,
+        "largest_effects": {
+          "history_size": 0.5190645023478749,
+          "recent_artist_share": 0.3949252527144347,
+          "als": -0.23144913365993744
+        },
+        "title": "DNCE",
+        "artist": "DNCE"
+      },
+      {
+        "track_id": "3XEYqanKwXPluf4B",
+        "score": -0.4439043979553201,
+        "sources": [
+          "knn"
+        ],
+        "baseline": -1.2604002556546259,
+        "largest_effects": {
+          "history_size": 0.5594603744935951,
+          "recent_artist_share": 0.38154420213035184,
+          "als": -0.15823223231837893
+        },
+        "title": "The Sweet Escape",
+        "artist": "Gwen Stefani"
+      },
+      {
+        "track_id": "OlMgiYbFuwQNGl7B",
+        "score": -0.45711958874672526,
+        "sources": [
+          "knn",
+          "als"
+        ],
+        "baseline": -1.2604002556546259,
+        "largest_effects": {
+          "history_size": 0.5968162903772889,
+          "recent_artist_share": 0.21817562738582488,
+          "recent_genre": 0.18778350428489488
+        },
+        "title": "Just the Way You Are",
+        "artist": "Bruno Mars"
+      },
+      {
+        "track_id": "h0LCV99d7Kd4dwtv",
+        "score": -0.46411299119364113,
+        "sources": [
+          "knn"
+        ],
+        "baseline": -1.2604002556546259,
+        "largest_effects": {
+          "history_size": 0.5691343944307967,
+          "recent_artist_share": 0.3740517897389523,
+          "als": -0.16926309331446115
+        },
+        "title": "Sign of the Times",
+        "artist": "Harry Styles"
+      },
+      {
+        "track_id": "TcUb75QrVdYnF7Jo",
+        "score": -0.4693347972106971,
+        "sources": [
+          "knn",
+          "trending"
+        ],
+        "baseline": -1.2604002556546259,
+        "largest_effects": {
+          "history_size": 0.3926093591497765,
+          "als": -0.348145802613464,
+          "trend_30d": 0.3110632577058828
+        },
+        "title": "God is a woman",
+        "artist": "Ariana Grande"
+      }
+    ]
+  },
+  "rock": {
+    "model": "lambdarank_120",
+    "synthetic_history": [
+      "t69cOklpskwuIzkN",
+      "tphxkY9gxhn6hYJu",
+      "kWKXqMR0EYBhpmul",
+      "Ova9bRMy3Wi1KdEA",
+      "VKvF5oSWmxCDL97f",
+      "ki0XZDpBDL8y8GvT",
+      "8nG0vZiRQXrHbrQK",
+      "Z7QnpPTgYsc4TVLA"
+    ],
+    "days_ago": [
+      8,
+      7,
+      6,
+      5,
+      4,
+      3,
+      2,
+      1
+    ],
+    "candidates": 561,
+    "top": [
+      {
+        "track_id": "x3F1Mv2t7zEXj55x",
+        "score": -0.35926862626413403,
+        "sources": [
+          "knn",
+          "als",
+          "content"
+        ],
+        "baseline": -1.2604002556546259,
+        "largest_effects": {
+          "artist_recency": 0.31238150077058097,
+          "artist_affinity": 0.18195701591490224,
+          "album_tracks": 0.14875548932847524
+        },
+        "title": "With You",
+        "artist": "Linkin Park"
+      },
+      {
+        "track_id": "2LbZR1gy0vfqxIar",
+        "score": -0.36437659459283184,
+        "sources": [
+          "knn",
+          "als",
+          "content"
+        ],
+        "baseline": -1.2604002556546259,
+        "largest_effects": {
+          "artist_recency": 0.3113242967598128,
+          "artist_affinity": 0.17703917947060796,
+          "album_tracks": 0.1366077545355259
+        },
+        "title": "Runaway",
+        "artist": "Linkin Park"
+      },
+      {
+        "track_id": "1U3Na5V7Wlbr5wej",
+        "score": -0.3715229878726711,
+        "sources": [
+          "knn",
+          "als",
+          "content"
+        ],
+        "baseline": -1.2604002556546259,
+        "largest_effects": {
+          "artist_recency": 0.3100239336963577,
+          "artist_affinity": 0.1689277908621873,
+          "album_tracks": 0.16755509127834697
+        },
+        "title": "By Myself",
+        "artist": "Linkin Park"
+      },
+      {
+        "track_id": "bPohej9vwoSnoOJW",
+        "score": -0.37665124654720383,
+        "sources": [
+          "knn",
+          "als",
+          "content"
+        ],
+        "baseline": -1.2604002556546259,
+        "largest_effects": {
+          "artist_recency": 0.3100239336963577,
+          "album_tracks": 0.1762534344627567,
+          "artist_affinity": 0.1630793001926317
+        },
+        "title": "Forgotten",
+        "artist": "Linkin Park"
+      },
+      {
+        "track_id": "VxkJOjheEZ2KmXhv",
+        "score": -0.3788516111777593,
+        "sources": [
+          "knn",
+          "als"
+        ],
+        "baseline": -1.2604002556546259,
+        "largest_effects": {
+          "history_size": 0.5601964103913591,
+          "recent_artist_share": 0.4400819890375198,
+          "als": -0.1935341951812135
+        },
+        "title": "Butterfly",
+        "artist": "Crazy Town"
+      },
+      {
+        "track_id": "kNuzMF5JBr524FbI",
+        "score": -0.4022138804370956,
+        "sources": [
+          "knn",
+          "als"
+        ],
+        "baseline": -1.2604002556546259,
+        "largest_effects": {
+          "history_size": 0.5464376158926239,
+          "recent_artist_share": 0.37008887282806646,
+          "als": -0.12373421273113226
+        },
+        "title": "Smooth Criminal",
+        "artist": "Alien Ant Farm"
+      },
+      {
+        "track_id": "VUwJpQjeH7lOujed",
+        "score": -0.410599124647549,
+        "sources": [
+          "als"
+        ],
+        "baseline": -1.2604002556546259,
+        "largest_effects": {
+          "history_size": 0.49961993585319076,
+          "recent_artist_share": 0.3917822315978829,
+          "als": -0.19868872553409075
+        },
+        "title": "Poison",
+        "artist": "Alice Cooper"
+      },
+      {
+        "track_id": "vj08Cdr6XjyU45JY",
+        "score": -0.4214385049847924,
+        "sources": [
+          "knn",
+          "als",
+          "content"
+        ],
+        "baseline": -1.2604002556546259,
+        "largest_effects": {
+          "artist_recency": 0.29045196626042064,
+          "album_tracks": 0.1551291764486039,
+          "artist_affinity": 0.14138665415340237
+        },
+        "title": "Pushing Me Away",
+        "artist": "Linkin Park"
+      },
+      {
+        "track_id": "0uHEgZtGXwDtPyVy",
+        "score": -0.43761560912098024,
+        "sources": [
+          "knn",
+          "als",
+          "content"
+        ],
+        "baseline": -1.2604002556546259,
+        "largest_effects": {
+          "artist_recency": 0.3153575271564178,
+          "album_tracks": 0.1673326485205599,
+          "artist_affinity": 0.1548650647409571
+        },
+        "title": "Cure for the Itch",
+        "artist": "Linkin Park"
+      },
+      {
+        "track_id": "RldiNdhSFd7Y6GKD",
+        "score": -0.4617487064134339,
+        "sources": [
+          "knn",
+          "als"
+        ],
+        "baseline": -1.2604002556546259,
+        "largest_effects": {
+          "recent_artist_share": 0.4415601262232994,
+          "history_size": 0.2825086819873922,
+          "artist_recency": -0.13876411993293736
+        },
+        "title": "Last Resort",
+        "artist": "Papa Roach"
+      }
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+n / size percentiles / recall ceiling: 492 [1.000e+00 3.675e+01 1.290e+02 2.785e+02 1.600e+03] 0.24684984153839876
+cold pairs / users with no warm target: 33334 12
+train / val / test plays in matrices: 5176851 316298 277237
+tracks with one listener: 2787
+minimum listeners / tracks / test pairs: 0 67166 33334
+minimum listeners / tracks / test pairs: 1 8959 5743
+minimum listeners / tracks / test pairs: 5 15767 15152
+minimum listeners / tracks / test pairs: 20 15678 29481
+minimum listeners / tracks / test pairs: 100 1699 10385
+prepared/genre.npz nonempty rows / nonempty cold rows: 109242 67148
+final_benchmark-tags.npz nonempty rows / nonempty cold rows: 88092 49348
+overlap validation and test users: 447
+positive non-self edges / nonempty rows: 4205090 42103
+positions, hits, distinct, short lists: 4920.0 401.0 2086 0
+P / Recall / NDCG / hit-rate: 0.08150406504065041 0.005597419168535017 0.08555163212309543 0.3780487804878049
+histogram of hits / reachable pairs / users with no reachable target: [306  78  50  31  18   3   3   1   1   0   1] 45962.0 19
+targets from 1 : 156 22 0.08974358974358974 0.007709572791653854 0.012576669550536154
+targets from 51 : 153 97 0.35947712418300654 0.0052888200030230025 0.0650305456372521
+targets from 201 : 183 282 0.639344262295082 0.004054903906878184 0.1649167708862281
+positive non-self edges / nonempty rows: 1723119 31033
+positions, hits, distinct, short lists: 4920.0 403.0 2007 0
+P / Recall / NDCG / hit-rate: 0.08191056910569106 0.005445304257001711 0.08621611835430766 0.3821138211382114
+histogram of hits / reachable pairs / users with no reachable target: [304  80  50  31  18   3   3   1   1   0   1] 38798.0 20
+targets from 1 : 156 20 0.08333333333333333 0.007220369012976393 0.012412313382317396
+targets from 51 : 153 95 0.35294117647058826 0.005190208027368543 0.06436638528157491
+targets from 201 : 183 288 0.6612021857923497 0.004145411476683812 0.16739864696501036
+filtered minus full, 95% CI: 0.0006644862312122237 [-0.00059348  0.00208086]

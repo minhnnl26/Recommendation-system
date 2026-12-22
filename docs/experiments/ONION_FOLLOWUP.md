@@ -1,5 +1,9 @@
 # Thí nghiệm mở rộng trên Music4All-Onion
 
+Phần dưới ghi kết quả của các thử nghiệm ban đầu. Xem [thí nghiệm hợp nhất ứng viên và LambdaRank](HYBRID_RANKING.md) để đối chiếu các mô hình trên cùng lịch sử cập nhật.
+
+Xem [thí nghiệm xếp lại ứng viên Item-kNN](ITEM_KNN_RERANK.md) để đối chiếu kết quả khi giữ nguyên lịch sử, cập nhật lịch sử và kiểm tra trên nhóm người nghe khác.
+
 Chạy local ngày 2026-11-30 sau [baseline Kaggle V1](KAGGLE_V1_RUN.md). Dữ liệu từ [Music4All-Onion v2](https://zenodo.org/records/15394646).
 
 ## Chọn cấu hình bằng validation
@@ -177,3 +181,25 @@ PYTHONPATH="$PWD/artifacts/.neumf-deps" OPENBLAS_NUM_THREADS=1 \
   artifacts/music4all-full-user-benchmark/final_benchmark.json \
   artifacts/music4all-full-user-benchmark/neumf_benchmark.json --epochs 12 --threads 4
 ```
+
+## Lưu và kiểm tra lại chín phương pháp
+
+`benchmark_temporal.py` lưu ma trận ALS và BPR theo định dạng của implicit, ma trận tương đồng Item-kNN, hai ma trận nội dung, điểm phổ biến và thứ tự mã bài. Hai cấu hình lai dùng chung ALS và độ phổ biến, mỗi cấu hình chọn một ma trận nội dung. BPR và NeuMF chỉ có hàng cho 42.103 bài đã có lượt nghe trong train. Dùng `warm_indices` trong tệp `*-ranking.npz` để quy về chỉ số của danh mục.
+
+Để giữ nguyên báo cáo gốc và checkpoint NeuMF đã chọn ở epoch 6, chạy lại tám phương pháp còn lại trong thư mục riêng. Các lệnh sau dùng thư mục `prepared` và môi trường PyTorch ở bước trên.
+
+```bash
+BASE=artifacts/music4all-full-user-benchmark
+OUT=artifacts/music4all-complete-17
+OPENBLAS_NUM_THREADS=1 recommender/training/.venv/bin/python recommender/training/benchmark_temporal.py \
+  "$BASE" "$OUT/models.json" --tags data/raw/music4all-onion/id_tags_dict.tsv.bz2
+PYTHONPATH="$PWD/artifacts/.neumf-deps" OPENBLAS_NUM_THREADS=1 \
+  recommender/training/.venv/bin/python recommender/training/temporal_inference.py \
+  "$OUT/models.json" --neumf "$BASE/neumf_benchmark.json" --verify "$BASE/prepared"
+```
+
+`--verify` kiểm tra mã băm của các tệp, tính lại năm chỉ số trên validation và test cho bảng so sánh toàn danh mục rồi đối chiếu với các báo cáo. Bỏ `--verify "$BASE/prepared"` để xem Top-10 minh họa. Bỏ `--neumf` và đường dẫn kèm theo để chạy tám phương pháp không cần PyTorch.
+
+Ví dụ dùng `--user` để chọn hàng người nghe đã học và `--tracks` để nhập lịch sử giả lập cho Item-kNN và nội dung. Các mô hình có embedding người dùng giữ nguyên hàng đã chọn. Ví dụ chỉ loại các bài đã nhập. Khi đánh giá, chương trình loại toàn bộ bài đã nghe theo quy tắc của từng tập.
+
+Đây là các tệp dùng để tính điểm sau huấn luyện. Chúng không lưu đầy đủ trạng thái để tiếp tục một vòng huấn luyện bị gián đoạn. Giữ các tệp này trong nội bộ nhóm. Ví dụ độc lập không cần gửi kèm `user_ids.json` hay ma trận lịch sử nghe.

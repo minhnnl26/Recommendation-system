@@ -1,0 +1,866 @@
+% !TeX program = xelatex
+% Biên dịch từ thư mục chứa main.tex. Hướng dẫn trong README.md.
+\documentclass[12pt,a4paper]{article}
+\usepackage{fontspec}
+\setmainfont{texgyretermes}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic,Ligatures=TeX]
+\setmonofont{texgyrecursor}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic,Scale=.87]
+\usepackage[left=29mm,right=23mm,top=25mm,bottom=25mm,headheight=25pt,headsep=9mm,footskip=14mm]{geometry}
+\usepackage{amsmath,amssymb,graphicx,xcolor,booktabs,tabularx,fancyhdr,caption}
+\usepackage[unicode=true,bookmarksnumbered=true]{hyperref}
+\definecolor{ink}{HTML}{183F44}
+\definecolor{quiet}{HTML}{40555D}
+\definecolor{faint}{HTML}{A2BCBB}
+\definecolor{best}{HTML}{00645B}
+\hypersetup{colorlinks=true,citecolor=best,linkcolor=black,urlcolor=best,
+ pdftitle={Hệ thống gợi ý bài hát cá nhân hóa dựa trên lịch sử nghe và sở thích âm nhạc của người dùng},
+ pdfauthor={Nhóm 17},
+ pdfsubject={Báo cáo học phần Hệ gợi ý — Lớp 172918}}
+\graphicspath{{figures/}}
+\renewcommand{\contentsname}{Mục lục}
+\renewcommand{\listfigurename}{Danh mục hình}
+\renewcommand{\listtablename}{Danh mục bảng}
+\renewcommand{\refname}{Tài liệu tham khảo}
+\renewcommand{\tablename}{Bảng}
+\renewcommand{\figurename}{Hình}
+\captionsetup{hypcap=false,font=small,labelfont=bf,labelsep=period,justification=centering,skip=6pt}
+\captionsetup[table]{position=top}
+\setlength{\parindent}{1.5em}
+\setlength{\parskip}{4.2pt}
+\renewcommand{\baselinestretch}{1.26}
+\setlength{\emergencystretch}{1.8em}
+\raggedbottom
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{quiet}Hệ gợi ý \enspace$\cdot$\enspace Nhóm 17}
+\fancyhead[R]{\small\color{quiet}\itshape\nouppercase{\leftmark}}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{faint}\leaders\hrule height .55pt\hfill}}
+\renewcommand{\sectionmark}[1]{\markboth{#1}{}}
+\newcommand{\newpart}[1]{\clearpage\section{#1}}
+\makeatletter
+\renewcommand\section{\@startsection{section}{1}{0pt}{-2.2ex}{1.3ex}{\normalfont\fontsize{20}{23}\selectfont\bfseries\color{ink}}}
+\renewcommand\subsection{\@startsection{subsection}{2}{0pt}{-1.65ex}{.75ex}{\normalfont\large\bfseries}}
+\makeatother
+\newcommand{\key}[1]{\par\noindent\textbf{#1.}\enspace\ignorespaces}
+\newcommand{\best}[1]{\textcolor{best}{\textbf{#1}}}
+\newcommand{\smallnote}[1]{\par\smallskip{\small\noindent\color{quiet}\emph{#1}\par}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newenvironment{bang}[2]{\par\medskip\begingroup\noindent\begin{minipage}{\linewidth}
+ \centering\small\renewcommand{\arraystretch}{1.12}\setlength{\tabcolsep}{5pt}
+ \captionof{table}{#1}\label{#2}\ignorespaces}{\par\end{minipage}\endgroup\par\medskip}
+\newcommand{\hinh}[3]{\par\medskip\noindent\begin{minipage}{\linewidth}\centering
+ \includegraphics[width=\linewidth]{#1}\captionof{figure}{#2}\label{#3}\end{minipage}\par\medskip}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{doi\kern.15em #1}}
+\newcommand{\ten}{Hệ thống gợi ý bài hát cá nhân hóa dựa trên lịch sử nghe và sở thích âm nhạc của người dùng}
+\begin{document}
+\hypersetup{pageanchor=false}
+\begin{titlepage}
+\centering
+{\fontsize{16.5}{20}\selectfont\bfseries ĐẠI HỌC BÁCH KHOA HÀ NỘI\par}
+\vspace{.35cm}
+{\fontsize{14}{17}\selectfont\bfseries TRƯỜNG CÔNG NGHỆ THÔNG TIN VÀ TRUYỀN THÔNG\par}
+\vspace{1.05cm}
+\includegraphics[width=2.9cm]{hust.png}\par
+\vspace{1.1cm}
+{\fontsize{21}{26}\selectfont\bfseries BÁO CÁO HỌC PHẦN HỆ GỢI Ý\par}
+\vspace{.65cm}
+{\fontsize{17.8}{23}\selectfont\bfseries
+Hệ thống gợi ý bài hát cá nhân hóa\\
+dựa trên lịch sử nghe và sở thích âm nhạc\\
+của người dùng\par}
+\vspace{1.12cm}
+{\Large\textbf{Nhóm 17}\par}
+\vspace{.35cm}
+{\large\textbf{Mã lớp}\quad 172918\par}
+\vfill
+{\large Hà Nội, 12/2026\par}
+\end{titlepage}
+\pagenumbering{roman}\hypersetup{pageanchor=true}
+\markboth{Tóm tắt nội dung}{}\pdfbookmark[1]{Tóm tắt nội dung}{abstract}
+\section*{Tóm tắt nội dung}
+Từ lịch sử nghe của một người, hệ thống có thể tìm được bao nhiêu bài mà người đó sẽ khám phá trong tương lai? Nhóm nghiên cứu câu hỏi này với danh sách gợi ý giới hạn ở mười vị trí. Một gợi ý được tính là trúng khi bài đó xuất hiện trong lịch sử tương lai của chính người này và chưa từng xuất hiện trong các giai đoạn trước.
+
+Nhóm sử dụng Music4All-Onion v2, gồm 109.269 bài và hơn 252 triệu lượt nghe. Để tránh phụ thuộc vào thứ tự lưu tệp, nhóm lấy mẫu 3.000 người từ toàn bộ 119.140 người nghe, giữ đủ 6.471.064 sự kiện của họ rồi chia theo hai mốc thời gian chung. Có 649 người đủ điều kiện chọn mô hình trên tập xác thực và 492 người đủ điều kiện đánh giá trên tập kiểm thử.
+
+Với lịch sử giữ nguyên từ khi huấn luyện, Item-kNN đứng đầu chín phương án ban đầu, đạt NDCG@10 bằng 0,08555. Khi cập nhật lịch sử đến sát kỳ kiểm thử, Item-kNN đạt 0,10149. Nhóm tiếp tục kết hợp ứng viên từ Item-kNN, ALS, nội dung và xu hướng, sau đó học xếp hạng bằng LambdaRank. Mô hình 120 cây được chọn trên tập xác thực.
+
+Trên cùng lịch sử cập nhật, \textbf{LambdaRank đạt NDCG@10 bằng 0,17658}, cao hơn mức 0,15907 của bộ xếp lại chỉ dùng ứng viên Item-kNN. Mô hình gợi ý trúng 817 trong 4.920 vị trí và giúp 301 trong 492 người nhận ít nhất một bài trúng. Trên một mẫu khác với 450 người đủ điều kiện, NDCG@10 tăng từ 0,16065 lên 0,18215. Khoảng tin cậy ghép cặp 95\% của mức tăng ở mẫu này từ 0,00614 đến 0,03654.
+
+Cải thiện về thứ hạng đi kèm sự suy giảm độ phủ danh mục. Trong mẫu chính, hệ thống tìm thấy 599 cặp đích liên quan đến bài chưa có người nghe nhưng không đưa được bài nào trong số đó vào mười vị trí đầu. Nhóm phân tích giới hạn này bằng thí nghiệm loại từng thành phần và minh họa cách mô hình phản ứng với hai lịch sử nghe khác nhau.
+\medskip
+\key{Từ khóa} Gợi ý âm nhạc, phản hồi ngầm, Item-kNN, NeuMF, LambdaRank, khởi đầu lạnh, đánh giá theo thời gian.
+\clearpage
+\begingroup
+\setlength{\parskip}{0pt}
+\renewcommand{\baselinestretch}{.965}\small
+\pdfbookmark[1]{Mục lục}{contents}
+\tableofcontents\markboth{Mục lục}{}
+\clearpage
+\pdfbookmark[1]{Danh mục bảng, hình và từ viết tắt}{lists}
+\listoftables
+\vspace{.5em}
+\listoffigures
+\markboth{Danh mục bảng, hình và từ viết tắt}{}
+\vspace{.6em}
+\section*{Các từ viết tắt}
+\begingroup\small
+\renewcommand{\arraystretch}{1.14}
+\noindent\begin{tabularx}{\linewidth}{@{}lY@{}}
+\toprule
+\textbf{Ký hiệu} & \textbf{Ý nghĩa trong báo cáo}\\
+\midrule
+Item-kNN & Lọc cộng tác theo $k$ bài hát có độ tương đồng cao nhất.\\
+ALS & Alternating Least Squares, bình phương tối thiểu luân phiên.\\
+BPR & Bayesian Personalized Ranking, xếp hạng cá nhân hóa theo cặp.\\
+NeuMF & Neural Matrix Factorization, phân rã ma trận bằng mạng nơ-ron.\\
+GMF & Generalized Matrix Factorization, phân rã ma trận tổng quát.\\
+MLP & Multilayer Perceptron, mạng truyền thẳng nhiều lớp.\\
+TF--IDF & Tần suất của một từ hoặc nhãn nhân với nghịch đảo tần suất tài liệu theo thang logarit.\\
+NDCG & Normalized Discounted Cumulative Gain, độ lợi tích lũy có chiết khấu theo thứ hạng, đã chuẩn hóa.\\
+MRR & Mean Reciprocal Rank, trung bình nghịch đảo thứ hạng trúng đầu tiên.\\
+\bottomrule
+\end{tabularx}
+\endgroup
+\clearpage
+\endgroup
+\pagenumbering{arabic}
+\section{Đặt vấn đề}
+\subsection{Từ lịch sử nghe đến danh sách khám phá}
+Một người vừa chọn \emph{Shake It Off} của Taylor Swift. Hệ thống có thể gợi ý một bản hit đang thịnh hành, một bài khác của cùng nghệ sĩ hoặc một bài mà nhiều người nghe \emph{Shake It Off} cũng từng chọn. Cả ba cách đều hợp lý ở thời điểm đưa ra gợi ý. Để so sánh chúng, nhóm đặt mình vào một thời điểm trong quá khứ, chỉ sử dụng lịch sử có sẵn khi đó và đối chiếu từng danh sách với những bài người này thực sự khám phá sau đó.
+
+Bài toán có hai khó khăn. Thứ nhất, một bài chưa xuất hiện trong lịch sử có thể do người dùng chưa biết tới bài đó. Nếu xem mọi ô trống là một lượt chê, mô hình sẽ nhận rất nhiều nhãn âm thiếu căn cứ. Thứ hai, một bài mới trong danh mục có thể chưa có đủ người nghe để xác định bài nào thường được nghe cùng nó. Trong trường hợp ấy, thông tin về thể loại và các nhãn mô tả trở nên hữu ích.
+
+\subsection{Câu hỏi nghiên cứu}
+\key{Câu hỏi 1} So với một bảng xếp hạng phổ biến chung, lịch sử nghe cá nhân giúp cải thiện thứ hạng những bài người dùng sẽ nghe bao nhiêu? Thứ tự giữa Item-kNN và các mô hình nhân tử ẩn có giữ nguyên khi đổi cách lấy mẫu dữ liệu hay không?
+
+\key{Câu hỏi 2} Trên cùng tập người nghe và cùng mốc thời gian, mạng nơ-ron NeuMF có đưa các bài phù hợp lên cao hơn Item-kNN và ALS không? Nhóm dùng độ chênh lệch trên từng người để ước lượng mức bất định của kết quả.
+
+\key{Câu hỏi 3} Nếu mọi bài ứng viên đều chưa có lượt nghe trong tập huấn luyện, mô tả bằng thể loại, nhãn tự do hay tổ hợp hai tín hiệu cho thứ hạng tốt hơn?
+
+\key{Câu hỏi 4} Khi cập nhật lịch sử, hợp nhiều nguồn ứng viên và học xếp hạng có giúp dự đoán tốt hơn trên một nhóm người nghe khác không?
+
+\subsection{Phạm vi và tiêu chí lựa chọn}
+Đầu ra là danh sách tối đa mười bài chưa nghe, có thứ tự và có thể truy nguyên lý do gợi ý. Nhóm ưu tiên NDCG@10 trên tập xác thực vì vị trí đầu danh sách có giá trị cao hơn vị trí cuối. Các chỉ số bổ sung đo tỷ lệ tìm lại, số người nhận được ít nhất một kết quả trúng và mức độ khai thác danh mục.
+
+Phạm vi đánh giá là khám phá bài hát trong dữ liệu lịch sử. Trang thử nghiệm cho phép thay đổi đầu vào và kiểm tra kết quả. Việc người nghe có hài lòng, có nghe hết bài hay có quay lại sử dụng dịch vụ cần được đo riêng qua tương tác thực tế.
+
+\newpart{Dữ liệu và cách xây dựng mẫu}
+\subsection{Nguồn dữ liệu và đơn vị quan sát}
+Music4All-Onion mở rộng bộ Music4All \cite{music4all} bằng lịch sử nghe từ Last.fm cùng nhiều nhóm đặc trưng mô tả bài hát \cite{onion,zenodo}. Nhóm sử dụng bản v2. Mã bài hát là khóa nối xuyên suốt quá trình xử lý. Bảng tên bài và nghệ sĩ của Music4All được nối theo đúng mã, giữ nguyên chữ hoa và chữ thường. Cách nối này tránh gộp hai bản thu chỉ vì chúng trùng tên.
+
+\begin{bang}{Các nguồn đầu vào và vai trò trong hệ thống}{tab:source}
+\begin{tabularx}{\linewidth}{@{}lY@{}}
+\toprule
+\textbf{Tệp nguồn} & \textbf{Thông tin được sử dụng}\\
+\midrule
+\texttt{userid\_trackid\_count.tsv.bz2} & Tổng số lượt nghe của mỗi cặp người--bài, dùng để khảo sát dữ liệu và chạy thử trên Kaggle.\\
+\texttt{userid\_trackid\_timestamp.tsv.bz2} & Mỗi dòng là một lượt nghe có thời gian, dùng để lấy mẫu và tách ba giai đoạn.\\
+\texttt{id\_genres\_tf-idf.tsv.bz2} & Vectơ 685 chiều theo thể loại và tập mã bài dùng để lập danh mục.\\
+\texttt{id\_tags\_dict.tsv.bz2} & Các nhãn mô tả tự do kèm trọng số cho mỗi bài.\\
+\texttt{id\_information.csv} & Tên bài, nghệ sĩ và album để tra cứu, hiển thị và giải thích gợi ý.\\
+\bottomrule
+\end{tabularx}
+\end{bang}
+\key{Phân biệt lượt nghe và cặp tương tác} Bảng tổng hợp chứa 50.016.042 cặp khác nhau của 119.140 người với 56.512 bài. Tổng số lượt nghe là 252.984.396. Một người nghe cùng bài mười lần tạo ra mười sự kiện nhưng chỉ chiếm một ô trong ma trận người--bài. Nếu chỉ xét các bài có lượt nghe, độ thưa của ma trận là
+\[
+ 1-\frac{50\,016\,042}{119\,140\times56\,512}\approx 99{,}26\%.
+\]
+Nhóm giữ toàn bộ 109.269 mã bài trong danh mục, kể cả 52.757 bài vắng mặt trong bảng lượt nghe. Nếu loại sẵn các bài này, thí nghiệm sẽ bỏ qua một phần quan trọng của bài toán khởi đầu lạnh. Mặt khác, số bài không có lượt nghe còn phụ thuộc vào người được chọn và thời điểm cắt dữ liệu. Vì vậy, nhóm xác định lại trạng thái của mỗi bài sau khi chia tập.
+
+\clearpage
+\subsection{Chất lượng đặc trưng và độ phủ}
+Mỗi bài có thể mang nhiều thể loại. Chẳng hạn, khi tổng hợp theo trọng số dương, nhóm đếm được 23.949 bài có nhãn rock và 20.267 bài có nhãn pop. Một bài thuộc cả hai nhóm được tính trong cả hai con số. Trọng số TF--IDF diễn tả độ đặc trưng của nhãn đối với bản nhạc, nên tổng trọng số trên một hàng không nhất thiết bằng một.
+
+\begin{bang}{Số bài có đặc trưng dương trong từng phạm vi}{tab:features}
+\begin{tabularx}{\linewidth}{@{}Yrrr@{}}
+\toprule
+\textbf{Phạm vi} & \textbf{Số bài} & \textbf{Thể loại} & \textbf{Nhãn tự do}\\
+\midrule
+Toàn bộ danh mục & 109.269 & 109.242 & 88.092\\
+Có lượt nghe trong toàn bộ tệp đếm & 56.512 & 56.498 & 45.589\\
+Chưa có lượt nghe trong tập huấn luyện chính & 67.166 & 67.148 & 49.348\\
+\bottomrule
+\end{tabularx}
+\end{bang}
+\key{Kiểm tra tệp đặc trưng} Nhóm đối chiếu mã kiểm tra của các tệp tải về, kiểm tra số cột, mã trống, giá trị âm và giá trị không hữu hạn. Trong 109.269 dòng nhãn tự do có 108.286 mã phân biệt và 983 dòng lặp mã. Những dòng lặp của cùng một mã có cùng tập nhãn dương. Khi thống kê độ phủ, mỗi bài chỉ được đếm một lần. Khi lập ma trận thưa cho mô hình, các trọng số cùng tọa độ được cộng trước bước TF--IDF.
+
+\key{Thiếu thông tin tập trung ở đâu?} Trong 56.512 bài có người nghe, chỉ 80,67\% có nhãn tự do hữu dụng. Tuy vậy, những bài có nhãn lại chiếm 97,36\% số lượt nghe. Đo độ phủ theo lượt nghe dễ tạo cảm giác dữ liệu gần như đầy đủ vì các bài phổ biến chi phối phép tính. Với 67.166 bài lạnh của thí nghiệm chính, nhãn tự do chỉ phủ 73,47\%, trong khi thể loại phủ tới 99,97\%.
+
+\key{Hệ quả đối với mô hình} Nhóm giữ các hàng đặc trưng rỗng dưới dạng vectơ không. Một bài thiếu nhãn sẽ không nhận điểm dương từ thành phần đó. Việc tự gán thể loại phổ biến nhất cho các bài này có thể làm tăng giả tạo độ giống nhau. Trong đánh giá riêng cho bài lạnh, nhóm giữ nguyên cả những bài thiếu đặc trưng trong mẫu số để phản ánh giới hạn của từng phương pháp.
+
+\clearpage
+\subsection{Lấy mẫu theo người nghe và phân bố tương tác}
+Lấy một đoạn đầu của tệp sự kiện có thể cắt ngang lịch sử một người hoặc ưu tiên những khoảng thời gian xuất hiện sớm trong tệp. Nhóm quét toàn bộ dữ liệu, tính SHA-256 trên chuỗi gồm hạt giống 42, dấu hai chấm và mã người dùng, sau đó lấy 3.000 mã có giá trị băm nhỏ nhất. Mỗi người được chọn đóng góp toàn bộ lịch sử sẵn có. Mẫu thu được có 6.471.064 lượt nghe, tương ứng khoảng 2,56\% tổng số sự kiện.
+
+Nhóm chia mẫu này theo thời gian như trình bày ở Mục~\ref{sec:time}. Với mỗi bài, nhóm đếm số người phân biệt đã nghe nó trong giai đoạn huấn luyện. Hình~\ref{fig:freq} đặt tỷ lệ số bài bên cạnh tỷ lệ cặp người--bài mà hệ thống cần tìm lại ở giai đoạn kiểm thử.
+\hinh{phan-bo.pdf}{Phân bố theo số người từng nghe mỗi bài trong tập huấn luyện}{fig:freq}
+Trong danh mục, 1.699 bài có ít nhất 100 người nghe, tương ứng 1,55\% số bài. Nhóm nhỏ này chiếm 10.385 cặp kiểm thử, tức 11,04\%. Ngược lại, 67.166 bài không có người nghe ở giai đoạn huấn luyện lại chiếm 35,43\% số cặp cần dự đoán. Dữ liệu vì thế tạo ra hai yêu cầu đồng thời. Hệ thống phải tận dụng được tín hiệu mạnh ở các bài quen thuộc và vẫn tìm được bài phù hợp trong phần danh mục ít tương tác.
+
+Khái niệm \emph{bài lạnh} trong báo cáo chỉ phụ thuộc vào tập huấn luyện của mẫu đang xét. Một bản thu phát hành nhiều năm trước vẫn có thể là bài lạnh nếu chưa ai trong mẫu nghe nó trước mốc cắt. Ngược lại, một bài đã được nhiều người nghe vẫn là bài mới đối với một cá nhân chưa từng nghe bài đó.
+\newpart{Các phương pháp gợi ý}
+\subsection{Biểu diễn phản hồi ngầm và xếp hạng theo nội dung}
+Gọi $U$ là tập người dùng, $I$ là danh mục bài hát, $r_{ui}$ là số lần người $u$ nghe bài $i$ trong tập huấn luyện và $H_u=\{i:r_{ui}>0\}$. Nhóm sử dụng hai biểu diễn của lịch sử.
+\[
+ b_{ui}=\mathbf{1}[r_{ui}>0],\qquad w_{ui}=\ln(1+r_{ui}).
+\]
+Biến $b_{ui}$ ghi nhận người dùng đã tiếp xúc với bài hát. Trọng số $w_{ui}$ giữ thêm thông tin về tần suất nghe nhưng làm giảm ảnh hưởng của các bài được nghe lặp lại quá nhiều. Chẳng hạn, khi số lượt tăng từ 1 lên 10, trọng số chỉ tăng từ 0,69 lên 2,40.
+
+\key{Xếp hạng theo độ phổ biến} Gọi $n_i=\sum_u r_{ui}$. Phương pháp đối chứng dùng điểm $s_{\mathrm{pop}}(i)=\ln(1+n_i)/\max_j\ln(1+n_j)$. Các bài có $n_i=0$ đứng ngoài danh sách ứng viên của phương pháp này. Hai người nhận cùng thứ tự ưu tiên trước bước loại bài đã nghe. Nhờ vậy, có thể kiểm tra mức cải thiện do sử dụng lịch sử riêng thay vì tận dụng xu hướng chung.
+
+\key{Gợi ý theo thể loại và nhãn tự do} Với mỗi loại đặc trưng, gọi $x_i$ là vectơ của bài $i$ sau chuẩn hóa $L_2$. Vectơ thể loại dùng trọng số TF--IDF có sẵn trong dữ liệu. Đối với nhãn tự do, nhóm giữ các trọng số dương và nhân trọng số nhãn $t$ với hệ số $\ln((1+|I|)/(1+\mathrm{df}_t))+1$, trong đó $\mathrm{df}_t$ đếm số bài có nhãn này. Những nhãn xuất hiện trên rất nhiều bài do đó ít có khả năng chi phối hồ sơ.
+\begin{equation}
+ q_u=\sum_{i\in H_u}w_{ui}x_i,\qquad
+ s_{\mathrm{nd}}(u,j)=\frac{q_u^\top x_j}{\lVert q_u\rVert_2}.
+ \label{eq:profile}
+\end{equation}
+Nếu $q_u$ rỗng, hàm chấm điểm trả về vectơ không. Khi xếp hạng thuần nội dung, chỉ những bài có điểm dương mới đủ điều kiện. Phương trình~\eqref{eq:profile} cho phép tính điểm cho một bài chưa có người nghe, miễn là mô tả của nó giao với hồ sơ sở thích.
+
+Hai hồ sơ có thể giống nhau về thể loại dù người nghe chưa từng chọn chung bài nào. Đổi lại, các bài có cùng một vài nhãn dễ nhận điểm bằng nhau. Nhóm kiểm tra trường hợp này trên một bài cụ thể ở Mục~\ref{sec:coldcase}.
+
+\clearpage
+\subsection{Lọc cộng tác theo bài hát với Item-kNN}
+Item-kNN dựa vào tập người nghe chung để nhận diện những bài có quan hệ gần gũi \cite{sarwar}. Một bài có thể gần một bài khác dù tên nghệ sĩ và nhãn thể loại khác nhau. Gọi $U_i=\{u:b_{ui}=1\}$ là tập người từng nghe bài $i$. Với hai cột khác không của ma trận $B=(b_{ui})$, độ tương đồng cosine là
+\begin{equation}
+ S_{ij}=\frac{\sum_{u\in U} b_{ui}b_{uj}}
+ {\sqrt{\sum_{u\in U} b_{ui}^2}\sqrt{\sum_{u\in U} b_{uj}^2}}
+ =\frac{|U_i\cap U_j|}{\sqrt{|U_i|\,|U_j|}}.
+ \label{eq:cos}
+\end{equation}
+Mẫu số giúp phân biệt một cặp bài có nhiều người nghe chung do cả hai vốn phổ biến với một cặp có tỷ lệ giao nhau thực sự cao. Mỗi người chỉ đóng góp một đơn vị vào tử số, kể cả khi người đó đã nghe cả hai bài hàng trăm lần.
+
+\key{Xây dựng lân cận} Với mỗi bài, nhóm giữ tối đa 101 phần tử có độ tương đồng cao nhất, kể cả chính nó. Gọi ma trận sau bước này là $\widetilde S$. Do cắt riêng từng hàng, quan hệ còn lại có thể có hướng. Bài $j$ thuộc nhóm gần nhất của $i$ chưa chắc kéo theo điều ngược lại. Nhóm lưu ma trận dưới dạng thưa, nên khi phục vụ một người chỉ cần cộng các hàng ứng với lịch sử của họ.
+\begin{equation}
+ s_{\mathrm{kNN}}(u,j)=\sum_{i\in H_u}\underbrace{w_{ui}\,\widetilde S_{ij}}_{\text{đóng góp của bài } i}.
+ \label{eq:knn}
+\end{equation}
+Hệ thống loại các bài đã biết và những ứng viên có tổng điểm không dương. Các số hạng lớn nhất trong~\eqref{eq:knn} đồng thời là căn cứ giải thích gợi ý. Điểm tổng có thể lớn hơn một vì nhiều bài đầu vào có thể ủng hộ cùng một ứng viên.
+
+\key{Một phép tính trên dữ liệu thật} Trong 3.000 người của mẫu, 133 người nghe \emph{Shake It Off}, 71 người nghe \emph{Style} và 66 người nghe cả hai ở giai đoạn huấn luyện. Theo~\eqref{eq:cos}, độ tương đồng là $66/\sqrt{133\times71}=0{,}679186$. Khi phiên thử nghiệm chỉ có \emph{Shake It Off} với trọng số một, đây cũng chính là điểm của \emph{Style}. Nếu $U_j$ rỗng thì ứng viên $j$ không thể nhận điểm cộng tác dương.
+
+\key{Trường hợp ít người nghe chung} Nếu hai bài đều chỉ có một người nghe và đó là cùng một người, cosine bằng 1 dù bằng chứng rất ít. Trong tập huấn luyện có 2.787 bài chỉ một người nghe. Điều này đặt ra câu hỏi liệu lọc bỏ các cặp có ít người nghe chung có làm giảm chất lượng gợi ý hay không. Nhóm đối chiếu trực tiếp hai ma trận trước và sau khi lọc ở Mục~\ref{sec:filter}.
+
+\clearpage
+\subsection{Mô hình nhân tử ẩn và phương pháp kết hợp}
+Hai mô hình sau biểu diễn mỗi người dùng bằng một vectơ $p_u$ và mỗi bài hát bằng một vectơ $v_i$. Tích vô hướng $p_u^\top v_i$ mô tả mức phù hợp. Khác biệt chính nằm ở điều mô hình học từ một ô trống trong ma trận tương tác.
+
+\key{ALS cho phản hồi ngầm} Theo cách tiếp cận của Hu và cộng sự \cite{als}, nhóm đặt nhãn sở thích bằng $b_{ui}$ và độ tin cậy $c_{ui}=1+20\ln(1+r_{ui})$. Một cặp chưa quan sát có nhãn 0 với độ tin cậy thấp nhất. Một cặp được nghe đi nghe lại có cùng nhãn 1 với cặp chỉ nghe một lần nhưng tham gia mạnh hơn vào hàm mất mát.
+\begin{equation}
+ \min_{P,V}\ \sum_{u,i}c_{ui}(b_{ui}-p_u^\top v_i)^2+
+ \lambda\big(\lVert P\rVert_F^2+\lVert V\rVert_F^2\big).
+ \label{eq:als}
+\end{equation}
+ALS cố định các vectơ bài hát để cập nhật các vectơ người dùng, rồi đổi vai hai phía. Nhóm chạy tám vòng với 64 chiều ẩn và $\lambda=0{,}05$. Khi xếp hạng, nhóm đặt các điểm âm về 0, chỉ giữ bài đã có lượt nghe và chia điểm cho giá trị lớn nhất của người dùng đó nếu giá trị này dương.
+
+\key{BPR} Bayesian Personalized Ranking \cite{bpr} học một quan hệ thứ tự. Mỗi bộ $(u,i,j)$ gồm bài $i$ đã nghe và bài $j$ chưa quan sát ở người $u$, cả hai thuộc nhóm bài đã xuất hiện trong tập huấn luyện. Mô hình tối đa hóa
+\begin{equation}
+ \sum_{(u,i,j)}\ln\sigma\big(p_u^\top v_i-p_u^\top v_j\big)
+ -\lambda\lVert\Theta\rVert_2^2,
+\end{equation}
+với $\sigma$ là hàm sigmoid và $\Theta$ là tập tham số. Nhóm chạy 50 vòng, 64 chiều ẩn, tốc độ học 0,05 và hệ số điều chuẩn 0,01. Thư viện kiểm tra lại mẫu âm để tránh chọn bài người đó đã nghe trong tập huấn luyện.
+
+\key{Kết hợp tín hiệu} Nhóm thử hai biến thể, thay lần lượt thể loại và nhãn tự do vào thành phần nội dung của công thức
+\begin{equation}
+ s_{\mathrm{lai}}=0{,}70\,s_{\mathrm{ALS}}+0{,}20\,s_{\mathrm{nd}}+0{,}10\,s_{\mathrm{pop}}.
+ \label{eq:hybrid}
+\end{equation}
+Với bài lạnh, hai thành phần ALS và phổ biến đều bằng 0. Bài này vẫn có thể lọt vào danh sách nhờ đặc trưng mô tả, nhưng phải cạnh tranh với những bài nhận điểm từ cả ba nguồn.
+
+\clearpage
+\subsection{Lọc cộng tác bằng mạng nơ-ron NeuMF}
+Nhóm xây dựng một biến thể gọn của Neural Matrix Factorization \cite{ncf} để kiểm tra liệu một hàm tương tác phi tuyến có cải thiện thứ hạng hay không. Mô hình có hai nhánh, mỗi nhánh học riêng hai bảng vectơ nhúng 16 chiều cho người nghe và bài hát.
+
+\hinh{neumf.pdf}{Hai nhánh của NeuMF và cách tạo điểm cho một cặp người--bài}{fig:neumf}
+
+Nhánh GMF tính tích từng phần tử $g_{ui}=p_u^G\odot v_i^G$. Nhánh MLP ghép hai vectơ đầu vào rồi lần lượt đi qua các lớp 32, 16 và 8 nút với hàm kích hoạt ReLU. Gọi đầu ra của nhánh thứ hai là $h_{ui}$. Lớp cuối cùng nhận 24 giá trị và tính điểm $z_{ui}=a^\top[g_{ui}\,;\,h_{ui}]+b$. Xếp hạng dùng trực tiếp $z_{ui}$ vì phép biến đổi sigmoid bảo toàn thứ tự.
+
+\key{Tạo mẫu huấn luyện} Với mỗi cặp dương $(u,i)$, nhóm lấy đều ngẫu nhiên một bài $j$ trong 42.103 bài có tương tác, đồng thời loại mọi bài đã xuất hiện trong lịch sử huấn luyện của $u$. Một vòng học đi qua 1.101.993 cặp dương và số cặp âm tương ứng. Hàm mất mát cho mỗi cặp mẫu là
+\begin{equation}
+ \ell_{uij}=\tfrac{1}{2}\big[\ln(1+\exp(-z_{ui}))+\ln(1+\exp(z_{uj}))\big].
+\end{equation}
+BPR phạt việc sắp sai thứ tự tương đối giữa hai bài. NeuMF trong thí nghiệm này học hai nhãn riêng và phạt cả trường hợp hai bài đã đúng thứ tự nhưng cùng có điểm quá cao. Mẫu âm vẫn có thể là một bài người dùng sẽ thích trong tương lai.
+
+\key{Huấn luyện và chọn phiên bản} Nhóm dùng PyTorch 2.10.0 trên bốn luồng CPU, kích thước lô 8.192, Adagrad với tốc độ học 0,05 cho các bảng nhúng và Adam với tốc độ học 0,002, hệ số suy giảm trọng số $10^{-5}$ cho các lớp còn lại. Sau mỗi ba vòng, nhóm đo NDCG@10 trên tập xác thực và lưu bộ trọng số tốt nhất. Khi kiểm thử, mô hình chấm toàn bộ bài đủ điều kiện, tránh việc chỉ phải phân biệt bài đích với vài bài âm ngẫu nhiên.
+\newpart{Thiết kế thực nghiệm}
+\subsection{Chia dữ liệu toàn cục theo thời gian}\label{sec:time}
+Nhóm dùng DuckDB để nối sự kiện với danh mục và chuyển thời gian sang UTC. Hai mốc $t_1$ và $t_2$ lần lượt là phân vị rời rạc 80\% và 90\% của thời gian trên toàn bộ 6.471.064 sự kiện trong mẫu. Mọi người dùng chung hai mốc. Như vậy, dữ liệu huấn luyện của người này cũng nằm trước giai đoạn cần dự đoán của người khác.
+
+Gọi $A_u$, $B_u$ và $C_u$ là tập bài người $u$ nghe trước $t_1$, từ $t_1$ đến trước $t_2$, và từ $t_2$ trở đi. Các lượt trùng thời gian vẫn được tính khi đếm tần suất. Sau khi gộp theo cặp người--bài, tập xác thực chỉ giữ $V_u=B_u\setminus A_u$ và tập kiểm thử chỉ giữ $T_u=C_u\setminus(A_u\cup B_u)$.
+
+\begin{bang}{Các mốc thời gian và số cặp còn lại sau khi loại bài nghe lại}{tab:split}
+\begin{tabularx}{\linewidth}{@{}Ylrr@{}}
+\toprule
+\textbf{Giai đoạn} & \textbf{Bắt đầu (UTC)} & \textbf{Người có dữ liệu} & \textbf{Cặp người--bài}\\
+\midrule
+Huấn luyện & Đầu lịch sử & 3.000 & 1.101.993\\
+Xác thực & 10/03/2017 07:37:21 & 649 & 103.301\\
+Kiểm thử & 20/09/2018 08:44:00 & 492 & 94.095\\
+\bottomrule
+\end{tabularx}
+\end{bang}
+Các tỷ lệ 80\%, 10\%, 10\% áp dụng cho sự kiện trước khi gộp. Một người có thể nghe nhiều nhưng không khám phá thêm bài nào trong một giai đoạn. Nhóm chỉ tính chỉ số cho người có lịch sử huấn luyện và ít nhất một bài đích ở giai đoạn tương ứng. Có 447 người cùng góp mặt ở tập xác thực và kiểm thử, nhưng các cặp người--bài giữa ba ma trận không giao nhau.
+
+\key{Ví dụ về cách loại bài} Giả sử một người lần lượt nghe $\{a,b\}$, $\{b,c\}$ và $\{a,c,d\}$ ở ba giai đoạn. Khi xác thực, chỉ $c$ là bài đích. Khi kiểm thử, chỉ $d$ là bài đích. Cả hai cách dùng lịch sử đều loại $c$ khỏi danh sách kiểm thử vì người dùng đã nghe nó trước $t_2$.
+
+Ở thí nghiệm đầu, nhóm giữ nguyên lịch sử huấn luyện khi chấm cả hai giai đoạn. Từ Mục~\ref{sec:hybrid}, nhóm cập nhật lịch sử đến trước $t_2$, giữ nguyên người đánh giá và tập đích kiểm thử.
+
+\clearpage
+\subsection{Chỉ số xếp hạng và cách ước lượng chênh lệch}
+Với người $u$, gọi $L_u$ là danh sách tối đa mười bài sau khi loại bài đã nghe, $R_u$ là tập bài đích của giai đoạn đang xét và $h_{ur}$ bằng 1 nếu bài ở vị trí $r$ nằm trong $R_u$. Vị trí trống nhận giá trị 0. Khi hai điểm bằng nhau, nhóm ưu tiên chỉ số bài nhỏ hơn để kết quả có thể tái lập.
+
+\key{Độ chính xác và độ tìm lại} Đặt $m_u=\sum_{r=1}^{10}h_{ur}$. Hai chỉ số dùng cùng số bài trúng nhưng trả lời hai câu hỏi khác nhau.
+\[
+ \mathrm{Precision@10}_u=\frac{m_u}{10},\qquad
+ \mathrm{Recall@10}_u=\frac{m_u}{|R_u|}.
+\]
+Chẳng hạn, trúng hai bài trong mười gợi ý cho người có 100 bài đích cho Precision bằng 20\% và Recall bằng 2\%. Nhóm tính riêng trên từng người rồi lấy trung bình, nên mỗi người có cùng trọng số dù lịch sử ngắn hay dài.
+
+\key{Chất lượng thứ tự} NDCG ưu tiên các bài trúng ở thứ hạng cao \cite{ndcg}. Với nhãn nhị phân, điểm chuẩn hóa của một người là
+\begin{equation}
+ \mathrm{NDCG@10}_u =
+ \frac{\displaystyle\sum_{r=1}^{10} h_{ur}/\log_2(r+1)}
+ {\displaystyle\sum_{r=1}^{\min(10,|R_u|)} 1/\log_2(r+1)}.
+\end{equation}
+MRR@10 là trung bình nghịch đảo vị trí trúng đầu tiên, quy ước bằng 0 khi không trúng. Chẳng hạn, nếu một người có 100 bài đích và chỉ trúng ở vị trí 2 và 7 thì điểm nghịch đảo là $1/2$. Điểm NDCG của người này tính cả hai vị trí và bằng $(1/\log_2 3+1/\log_2 8)/4{,}54356\approx0{,}21223$. Tỷ lệ trúng theo người (Hit Rate) chỉ xét điều kiện $m_u>0$.
+
+\key{Độ phủ danh mục} Coverage@10 là $|\bigcup_u L_u|/|I_{\mathrm{eval}}|$. Mẫu số là 109.269 khi đánh giá chung và 67.166 khi chỉ xét bài lạnh. Với 492 người và mười vị trí, ngay cả khi không có bài nào lặp giữa hai danh sách, độ phủ chung cũng chỉ đạt tối đa $4.920/109.269\approx 4{,}50\%$.
+
+\key{Khoảng tin cậy} Nhóm tính chênh lệch NDCG của hai phương pháp trên từng người. Mỗi lần bootstrap lấy mẫu có hoàn lại đúng số người ban đầu và tính lại trung bình chênh lệch. Hai phân vị 2,5\% và 97,5\% của 2.000 lần lấy mẫu với hạt giống 42 tạo thành khoảng tin cậy 95\%. Khoảng này phản ánh biến thiên giữa người nghe với các mô hình đã học cố định.
+
+\clearpage
+\subsection{Từ thử nghiệm ban đầu đến đối chứng chính}
+Nhóm phát triển quy trình qua ba bước. Mỗi bước giải quyết một hạn chế của cách đánh giá trước đó. Các con số giữa các bước dùng những tập bài đích khác nhau, nên nhóm chỉ so sánh trực tiếp các mô hình trong cùng một bước.
+
+\key{Chạy thử trên Kaggle} Nhóm đọc 500.000 dòng đầu của tệp đếm và giữ 62.609 cặp của 694 người, tối đa 100 cặp mỗi người. Với hạt giống 42, thứ tự băm xác định một bài dùng cho xác thực và một bài dùng cho kiểm thử của mỗi người. Mô hình lai tìm lại đúng bài đã giữ riêng cho 16 trong 100 người được đánh giá trên tập kiểm thử, đạt NDCG@10 bằng 0,10073. Cách chia này kiểm tra được quy trình, nhưng không cho biết liệu bài cần dự đoán có thực sự nằm sau lịch sử dùng để học hay không.
+
+\key{Chọn cấu hình} Trên 694 người có dữ liệu xác thực của mẫu thử, nhóm xét 30 tổ hợp gồm ba số chiều ẩn (16, 32, 64), hai hệ số điều chuẩn (0,05 và 0,10) và năm bộ trọng số. Cấu hình được chọn theo NDCG@10, dùng Recall@10 nếu bằng điểm.
+
+\begin{bang}{Điều chỉnh mô hình lai trên tập xác thực của mẫu Kaggle}{tab:tune}
+\begin{tabularx}{\linewidth}{@{}Ycrrr@{}}
+\toprule
+\textbf{Cấu hình} & \textbf{Chiều ẩn} & \textbf{Trọng số} & \textbf{NDCG@10} & \textbf{Recall@10}\\
+\midrule
+Ban đầu & 32 & 0,50 / 0,40 / 0,10 & 0,06760 & 0,13545\\
+Được chọn & 64 & 0,70 / 0,20 / 0,10 & \best{0,09601} & 0,17435\\
+\bottomrule
+\end{tabularx}
+\smallnote{Trọng số theo thứ tự ALS, thể loại và độ phổ biến. Cả hai hàng đều dùng hệ số điều chuẩn 0,05.}
+\end{bang}
+
+\key{Kiểm tra theo thời gian} Nhóm chuyển sang dữ liệu có dấu thời gian, mở rộng đến năm triệu sự kiện đầu tệp rồi lặp lại trên mẫu lấy theo người từ toàn bộ tệp. Mẫu sau cùng là cơ sở cho kết luận chính. Tám phương pháp truyền thống dùng chung danh sách người đánh giá. Nhóm bổ sung NeuMF trên cùng các ma trận và chọn vòng học theo tập xác thực.
+
+Mọi phương pháp đều dùng cùng quy tắc loại bài đã nghe và cùng tập đích. Những mô hình chỉ học từ tương tác có thể chấm ít bài hơn mô hình dùng nội dung. Nhóm vẫn giữ bài lạnh trong tập đích khi đánh giá chung, đồng thời tách thêm một phép thử riêng để đo mức hữu ích của đặc trưng mô tả.
+\newpart{Kết quả và phân tích}
+\subsection{So sánh chín phương án xếp hạng}
+Với lịch sử giữ nguyên, Item-kNN dẫn đầu tập xác thực với NDCG@10 bằng 0,08429. Trong các phương án còn lại, mô hình lai dùng nhãn tự do đạt 0,06623 và NeuMF đạt 0,06596. Bảng~\ref{tab:all} sắp xếp theo tiêu chí xác thực này. Các cột kiểm thử được tính trên cùng 492 người.
+
+\begin{bang}{Chất lượng Top-10 trên mẫu lấy theo người từ toàn bộ tệp}{tab:all}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
+\toprule
+ & \textbf{Xác thực} & \multicolumn{5}{c}{\textbf{Kiểm thử}}\\
+\cmidrule(lr){2-2}\cmidrule(l){3-7}
+\textbf{Phương pháp} & NDCG & NDCG & Precision & Recall & MRR & Phủ (\%)\\
+\midrule
+\best{Item-kNN} & \best{0,08429} & \best{0,08555} & \best{0,08150} & \best{0,00560} & \best{0,17403} & 1,91\\
+Lai với nhãn & 0,06623 & 0,07784 & 0,07439 & 0,00525 & 0,16452 & 2,77\\
+NeuMF & 0,06596 & 0,07398 & 0,06931 & 0,00395 & 0,16762 & 1,08\\
+Lai với thể loại & 0,06501 & 0,07211 & 0,06829 & 0,00458 & 0,16043 & 2,78\\
+ALS & 0,05929 & 0,06708 & 0,06667 & 0,00488 & 0,14072 & 2,87\\
+BPR & 0,05153 & 0,04858 & 0,04715 & 0,00337 & 0,11537 & \best{3,70}\\
+Phổ biến & 0,02272 & 0,02903 & 0,03110 & 0,00168 & 0,05822 & 0,05\\
+Nhãn tự do & 0,01137 & 0,01185 & 0,01159 & 0,00084 & 0,02978 & 1,69\\
+Thể loại & 0,00873 & 0,01013 & 0,00833 & 0,00159 & 0,03048 & 1,66\\
+\bottomrule
+\end{tabular*}
+\end{bang}
+\key{Lợi ích của tín hiệu cộng tác} Trên tập kiểm thử, Item-kNN đạt NDCG@10 cao gấp khoảng 2,95 lần phương pháp phổ biến và cao hơn ALS 27,54\% theo tỷ lệ tương đối. Kết quả phù hợp với giả thuyết rằng các quan hệ giữa những bài từng được nghe cùng nhau cung cấp thông tin xếp hạng ngoài mức độ phổ biến của từng bài.
+
+\key{Khi kết hợp nhiều tín hiệu} Mô hình chỉ dùng nhãn tự do đạt 0,01185. Khi kết hợp với ALS và độ phổ biến, điểm đạt 0,07784, cao hơn ALS riêng lẻ. Do công thức~\eqref{eq:hybrid} thay đổi cả ba thành phần, đóng góp riêng của nhãn chưa thể xác định từ phép so sánh này. Giữ cùng trọng số và thay thể loại bằng nhãn cho chênh lệch quan sát được là 0,00573.
+
+\key{Đánh đổi với độ phủ} Item-kNN đưa 2.086 bài khác nhau vào các danh sách. BPR có độ phủ lớn nhất nhưng NDCG@10 chỉ đạt 0,04858. Nếu mục tiêu chuyển sang quảng bá nhiều bài hơn, lựa chọn theo NDCG đơn thuần có thể cần xem xét lại.
+
+\clearpage
+\subsection{Độ ổn định của kết quả và vai trò của học sâu}
+Để xác định một chênh lệch điểm có phụ thuộc mạnh vào thành phần người nghe hay không, nhóm ghép điểm của cùng một người giữa hai mô hình. Trong Hình~\ref{fig:ci}, dấu chấm là trung bình chênh lệch và đoạn ngang là khoảng tin cậy 95\%. Giá trị dương nghiêng về Item-kNN.
+\hinh{khoang-tin-cay.pdf}{Chênh lệch NDCG@10 trên 492 người kiểm thử và khoảng tin cậy 95\%}{fig:ci}
+
+Khoảng tin cậy khi so với xếp hạng phổ biến là $[0{,}04517\,;\,0{,}06910]$, còn khi so với ALS là $[0{,}00501\,;\,0{,}03248]$. Cả hai khoảng đều nằm bên phải mốc 0. Với NeuMF, khoảng $[-0{,}00181\,;\,0{,}02556]$ chứa 0. Vì thế, nhóm chọn Item-kNN dựa trên điểm xác thực cao hơn và khả năng giải thích trực tiếp, đồng thời giới hạn nhận định về học sâu trong phạm vi cấu hình đã thử.
+
+\begin{bang}{Quá trình chọn vòng học của NeuMF trên 649 người xác thực}{tab:epoch}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+\textbf{Vòng học} & \textbf{NDCG@10} & \textbf{Recall@10} & \textbf{MRR@10} & \textbf{Độ phủ (\%)}\\
+\midrule
+3  & 0,06389 & 0,00422 & 0,14246 & 0,67\\
+\best{6} & \best{0,06596} & 0,00389 & 0,13552 & 1,15\\
+9  & 0,06448 & 0,00373 & 0,14449 & 1,67\\
+12 & 0,06441 & 0,00482 & 0,14008 & 2,01\\
+\bottomrule
+\end{tabular*}
+\end{bang}
+
+Từ vòng 6 đến vòng 12, Recall và độ phủ tăng trong khi NDCG giảm. Mô hình cuối tìm được thêm bài đích tính trung bình theo người, nhưng không đạt kết quả tốt nhất theo tiêu chí ưu tiên thứ hạng. Nhóm dùng bộ trọng số ở vòng 6 để kiểm thử. Một cấu hình, một hạt giống và một cách lấy mẫu âm chưa đủ để kết luận về toàn bộ họ mô hình nơ-ron.
+
+\clearpage
+\subsection{Ai nhận được gợi ý trúng?}
+Item-kNN trả đủ mười bài cho cả 492 người. Trong 4.920 vị trí có 401 lần trúng, tức Precision@10 bằng 8,15\%. Khi đếm theo người, 306 người không trúng bài nào, 78 người trúng đúng một bài và 108 người trúng từ hai bài trở lên. Tỷ lệ người nhận được ít nhất một bài trúng vì thế là $186/492=37{,}80\%$.
+
+\begin{bang}{Kết quả Item-kNN theo số bài đích của mỗi người ở tập kiểm thử}{tab:groups}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+\textbf{Số bài đích} & \textbf{Người} & \textbf{Lần trúng} & \textbf{Hit Rate} & \textbf{Recall@10} & \textbf{NDCG@10}\\
+\midrule
+1--50 & 156 & 22 & 8,97\% & 0,00771 & 0,01258\\
+51--200 & 153 & 97 & 35,95\% & 0,00529 & 0,06503\\
+Trên 200 & 183 & 282 & 63,93\% & 0,00405 & 0,16492\\
+\midrule
+Tất cả & 492 & 401 & 37,80\% & 0,00560 & 0,08555\\
+\bottomrule
+\end{tabular*}
+\end{bang}
+\key{Vì sao Hit Rate tăng trong khi Recall giảm?} Một người khám phá nhiều bài tạo ra nhiều cơ hội trùng với danh sách mười bài. Tuy nhiên, mẫu số của Recall cũng lớn hơn. Người có 250 bài đích chỉ có thể đạt Recall tối đa 4\% dù cả mười gợi ý đều đúng. Với người chỉ có 5 bài đích, trúng một bài đã đạt Recall 20\%.
+
+Số bài đích trung vị là 129, nhỏ nhất là 1 và lớn nhất là 1.600. Nếu có một bộ xếp hạng biết trước mọi bài đích, Recall trung bình cao nhất dưới giới hạn mười vị trí là
+\[
+ \frac{1}{492}\sum_u\frac{\min(10,|T_u|)}{|T_u|}=0{,}24685.
+\]
+Kết quả 0,00560 của Item-kNN còn cách xa mức này. Giới hạn mười vị trí chỉ giải thích một phần điểm Recall thấp.
+
+\key{Giới hạn của phân tích nhóm} Có 70,32\% số lần trúng tập trung ở 183 người có trên 200 bài đích. Số bài đích chỉ biết được sau thời điểm dự đoán. Nhóm dùng nó để phân tích sai số, không dùng làm đặc trưng đầu vào. Muốn kiểm tra tác động của lịch sử dài hay ngắn, cần phân nhóm theo độ dài lịch sử \emph{trước} mốc cắt và kiểm soát số bài đích.
+
+\clearpage
+\subsection{Sai số ở bước tạo ứng viên và bước xếp hạng}
+Với Item-kNN, một bài chỉ có cơ hội vào Top-10 khi nhận được ít nhất một đóng góp dương từ lịch sử. Nhóm đối chiếu từng cặp kiểm thử với ma trận tương đồng đã lưu, trước và sau thao tác chọn mười điểm cao nhất. Hình~\ref{fig:funnel} tách các cặp bị mất ở từng bước.
+
+\hinh{ung-vien.pdf}{Số cặp kiểm thử còn lại qua từng bước chọn bài của Item-kNN}{fig:funnel}
+
+\key{Thiếu tín hiệu cộng tác} Trong 94.095 cặp kiểm thử, có 33.334 cặp thuộc bài chưa có lượt nghe khi huấn luyện. Ngay cả trong 60.761 cặp còn lại, 14.799 cặp không có đường nối trực tiếp từ các bài trong lịch sử sau khi cắt lân cận. Do đó, chỉ 45.962 cặp, tương đương 48,85\% tổng số cặp đích, có điểm dương. Tăng số hàng xóm có thể giúp nhóm thứ hai, nhưng không tạo tín hiệu cho bài hoàn toàn chưa có người nghe.
+
+\key{Khó khăn ở thứ hạng đầu} Có 19 người không có bài đích nào nhận điểm dương. Trong số 306 người không trúng bài nào, 287 người còn lại có ít nhất một bài đích trong tập ứng viên nhưng tất cả đều xếp dưới vị trí thứ mười. Như vậy, ngay cả khi bổ sung được bài lạnh, bài toán sắp xếp các ứng viên hiện có vẫn cần cải thiện.
+
+\key{Hai hướng can thiệp} Để tách vai trò của tìm bài và xếp hạng, nhóm kiểm tra riêng bài lạnh ở mục tiếp theo, sau đó hợp bốn nguồn ứng viên và học cách sắp thứ tự ở Mục~\ref{sec:hybrid}.
+
+\clearpage
+\subsection{Thí nghiệm riêng cho bài chưa có lượt nghe}
+Nhóm thu hẹp tập ứng viên còn 67.166 bài lạnh. Với mỗi người, chỉ những bài đích cũng thuộc nhóm này mới được dùng tính điểm. Còn 546 người hợp lệ trên tập xác thực và 448 người trên tập kiểm thử, với 33.334 cặp kiểm thử. Phép thử này đo khả năng phân biệt các bài lạnh với nhau khi đã có lịch sử của người nghe.
+
+Với mỗi nguồn nội dung, nhóm chia điểm của một người cho điểm cao nhất của nguồn đó trên tập ứng viên lạnh. Nếu mọi điểm đều bằng 0, thành phần này giữ nguyên giá trị 0. Gọi $g$ và $t$ lần lượt là điểm thể loại và nhãn sau chuẩn hóa. Nhóm xét $s_\beta=(1-\beta)g+\beta t$ với năm giá trị $\beta$ từ 0 đến 1. Phương pháp ngẫu nhiên tạo một thứ tự riêng cho mỗi người, dùng hạt giống cố định để đối chứng.
+
+\begin{bang}{Khả năng tìm lại bài lạnh khi thay đổi tỷ trọng nhãn tự do}{tab:cold}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+ & \textbf{Xác thực} & \multicolumn{3}{c}{\textbf{Kiểm thử}}\\
+\cmidrule(lr){2-2}\cmidrule(l){3-5}
+\textbf{Phương pháp} & NDCG@10 & NDCG@10 & Recall@10 & MRR@10\\
+\midrule
+Ngẫu nhiên & 0,00042 & 0,00199 & 0,00037 & 0,00584\\
+\best{Chỉ thể loại} & \best{0,00771} & \best{0,00774} & \best{0,00101} & \best{0,02433}\\
+75\% thể loại, 25\% nhãn & 0,00502 & 0,00563 & 0,00091 & 0,01529\\
+50\% thể loại, 50\% nhãn & 0,00543 & 0,00491 & 0,00059 & 0,01397\\
+25\% thể loại, 75\% nhãn & 0,00606 & 0,00432 & 0,00054 & 0,01139\\
+Chỉ nhãn tự do & 0,00604 & 0,00418 & 0,00057 & 0,01215\\
+\bottomrule
+\end{tabular*}
+\end{bang}
+Cấu hình chỉ dùng thể loại được chọn trên tập xác thực. Chênh lệch NDCG@10 so với ngẫu nhiên đạt 0,00575, với khoảng tin cậy 95\% $[0{,}00235\,;\,0{,}00932]$. So với nhãn tự do, mức chênh là 0,00355 và khoảng $[-0{,}00038\,;\,0{,}00728]$ vẫn chứa 0.
+
+Mặc dù có độ phủ đặc trưng gần như đầy đủ, thể loại chỉ mang lại 31 lần trúng trong 4.480 vị trí. Nhiều bài có mô tả gần giống nhau nên khó phân biệt bằng cosine. Một phép thử tiếp theo hữu ích là chỉ xét những bài có đủ cả hai loại đặc trưng, qua đó tách ảnh hưởng của độ phủ khỏi khả năng phân biệt của nhãn.
+\clearpage
+\subsection{Từ tìm bài tương tự đến học xếp hạng}
+\label{sec:hybrid}
+Thí nghiệm ban đầu dùng một lịch sử cố định. Tại thời điểm dự đoán $t_2$, nhóm đã có thêm các lượt nghe trong kỳ xác thực. Câu hỏi tiếp theo là liệu mô hình có khai thác được phần lịch sử này và đưa những bài phù hợp hơn lên đầu danh sách hay không.
+
+\key{Tách ảnh hưởng của lịch sử} Với cùng 492 người và cùng tập đích, Item-kNN đạt NDCG@10 bằng 0,08555 khi giữ lịch sử cũ và 0,10149 khi cập nhật đến sát $t_2$. Vì vậy, để so sánh các cách xếp hạng, nhóm dùng chung 5.823.957 lượt nghe trước $t_2$, tạo thành 1.205.294 cặp người--bài. Tất cả bài từng nghe đều bị loại trước khi chọn ứng viên.
+
+\key{Bốn nguồn ứng viên} Gọi $\mathcal{P}_u$ là hợp các danh sách sau khi loại trùng. Mỗi bài giữ lại thông tin về tất cả nguồn đã đề xuất nó.
+\begin{bang}{Các nguồn tìm bài cho một hồ sơ}{tab:retrieval}
+\begin{tabularx}{\linewidth}{@{}L{2.45cm}Y r@{}}
+\toprule
+Nguồn & Cách tạo danh sách & Giới hạn\\
+\midrule
+Item-kNN & Cosine, ưu tiên gần đây, bình phương cosine, gần đây kết hợp xu hướng & 4 × 200\\
+ALS & Tích vô hướng hai nhân tố, chỉ lấy điểm dương của bài có người nghe & 150\\
+Nội dung & Tương đồng thể loại và một danh sách riêng kết hợp thể loại với nghệ sĩ quen thuộc & 2 × 100\\
+Xu hướng & Số người nghe gần đây, có điều chỉnh theo quy mô công chúng của bài & 150\\
+\bottomrule
+\end{tabularx}
+\end{bang}
+
+Gọi $m_{i,d}$ là số người khác nhau nghe bài $i$ trong $d$ ngày gần nhất, $m_i$ là số người nghe tích lũy. Điểm xu hướng được tính bằng
+\[
+ T_i=(m_{i,30}+0{,}2\,m_{i,180})\sqrt{\frac{m_{i,180}+2}{m_i+10}}.
+\]
+Ở nhánh Item-kNN gần đây, trọng số $\log(1+r_{ui})$ được nhân với $0{,}15+0{,}85\cdot 2^{-d_{ui}/120}$, trong đó $d_{ui}$ là số ngày từ lần nghe bài $i$ gần nhất đến sự kiện cuối của người $u$. Nhánh nội dung kết hợp hồ sơ toàn kỳ và hồ sơ có chu kỳ bán rã 60 ngày. Nhờ nhánh này, một bài chưa có lượt nghe vẫn có thể lọt vào $\mathcal{P}_u$.
+
+\clearpage
+\subsection{Học từ các cửa sổ quá khứ và chọn mô hình}
+\key{Tạo nhãn đúng thời điểm} Nhóm đặt hai mốc phụ vào 10/03/2014 và 10/09/2015, cùng lúc 07 giờ 37 phút 21 giây UTC. Tại mỗi mốc, nhóm dựng lại Item-kNN, ALS và hồ sơ từ các lượt nghe trước mốc. Một ứng viên mang nhãn 1 nếu người đó nghe bài trong cửa sổ kế tiếp, nhãn 0 nếu không quan sát thấy. Cửa sổ thứ hai kết thúc ngay trước $t_1$. Không bổ sung bài đích vào danh sách ứng viên.
+
+Hai cửa sổ tạo 2.237 nhóm theo người và thời điểm, gồm 1.558.307 dòng với 53.528 nhãn dương. Mỗi dòng có 32 đặc trưng về điểm cộng tác, thể loại, nghệ sĩ, album, quy mô lịch sử, số người nghe và độ mới. Mã bài và mã người chỉ dùng để liên kết các bảng.
+
+\key{Hai mục tiêu học} Mô hình phân loại ước lượng nhãn riêng cho từng dòng. Với LambdaRank, các bài trong cùng hồ sơ được so sánh theo cặp. Nếu việc đổi chỗ hai bài có nhãn khác nhau làm NDCG thay đổi nhiều, cặp đó nhận trọng số cập nhật lớn hơn \cite{lambda}. Nhóm dùng cây tăng cường của LightGBM \cite{lightgbm}, tốc độ học 0,05, tối đa 15 lá, tối thiểu 100 dòng mỗi lá và hệ số điều chuẩn $L_2$ bằng 2. Ngưỡng cắt của LambdaRank là 13.
+
+\begin{bang}{Chọn số cây theo NDCG@10 trên 649 người xác thực}{tab:rankchoice}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+Mục tiêu học & 40 cây & 80 cây & 120 cây & 160 cây\\
+\midrule
+Phân loại nhị phân & 0,14782 & 0,15334 & 0,15484 & 0,15662\\
+LambdaRank & 0,15802 & 0,15975 & \best{0,16487} & 0,16341\\
+\bottomrule
+\end{tabular*}
+\smallnote{Cả hai dùng cùng tập ứng viên. Khi chuẩn hóa NDCG, danh sách lý tưởng được tính trên toàn bộ bài đích, kể cả các bài nằm ngoài tập ứng viên.}
+\end{bang}
+
+Bộ xếp lại trước đó dùng 80 cây HistGradientBoosting, 20 đặc trưng và chỉ lấy ứng viên từ bốn biến thể Item-kNN. Trên cùng tập xác thực, bộ này đạt 0,14207. Nhóm chọn \textbf{LambdaRank 120 cây} và giữ cố định các cây cho cả hai lần kiểm thử. Các mô hình tạo ứng viên cùng thống kê lịch sử được cập nhật tới thời điểm dự đoán.
+
+\clearpage
+\subsection{Nguồn ứng viên và đặc trưng nào hữu ích?}
+Nhóm lần lượt bỏ từng nguồn khi suy luận và đo lại NDCG@10 trên tập xác thực. Nếu hai nguồn cùng đưa một bài vào danh sách, việc bỏ một nguồn vẫn giữ lại bài đó. Thí nghiệm thứ hai giữ nguyên toàn bộ ứng viên, bỏ nhóm đặc trưng tương ứng rồi huấn luyện lại LambdaRank với 120 cây. Cách tách này giúp phân biệt vai trò tìm bài với vai trò sắp thứ tự.
+
+\begin{bang}{Ảnh hưởng của việc bỏ từng thành phần trên tập xác thực}{tab:ablation}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+& \multicolumn{2}{c}{Bỏ nguồn ứng viên} & Bỏ đặc trưng\\
+\cmidrule(lr){2-3}\cmidrule(l){4-4}
+Thành phần bị bỏ & Cặp đích tìm thấy & NDCG@10 & NDCG@10\\
+\midrule
+Giữ đầy đủ & \best{14.413} & \best{0,16487} & \best{0,16487}\\
+Item-kNN & 8.650 & 0,15851 & 0,15952\\
+ALS & 12.439 & 0,16474 & 0,15716\\
+Nội dung và nghệ sĩ & 12.603 & 0,16241 & 0,13184\\
+Xu hướng và độ mới & 13.076 & 0,16457 & 0,12057\\
+\bottomrule
+\end{tabular*}
+\smallnote{Có 103.301 cặp đích xác thực. Một số đặc trưng kết hợp nhiều nguồn, chẳng hạn điểm Item-kNN có điều chỉnh xu hướng. Không cộng các mức giảm để suy ra tổng đóng góp.}
+\end{bang}
+
+\key{Tìm bài} Khi mất Item-kNN, 5.763 cặp đúng biến mất khỏi danh sách ứng viên. Đây là mức giảm lớn nhất. Riêng ALS bổ sung 1.974 cặp đúng mà các nguồn khác bỏ sót. Dù vậy, loại nguồn ALS chỉ làm NDCG giảm khoảng 0,00013. Nhiều bài tìm thêm chưa đạt thứ hạng đủ cao để ảnh hưởng tới mười vị trí đầu.
+
+\key{Xếp hạng} Tác động lớn nhất xuất hiện khi bỏ đặc trưng xu hướng và độ mới. NDCG giảm từ 0,16487 xuống 0,12057. Trong khi đó, chỉ bỏ danh sách bài thịnh hành làm điểm giảm khoảng 0,00030. Thông tin về thời điểm có ích ngay cả khi một bài đã được tìm thấy bằng lọc cộng tác.
+
+\key{Bài lạnh} Nguồn nội dung tìm được 1.202 trong 32.088 cặp đích thuộc bài lạnh trên tập xác thực. Nếu tắt nguồn này, số cặp tìm được giảm về 0. Tuy vậy, mô hình đầy đủ vẫn chưa xếp trúng bài lạnh nào trong mười vị trí đầu trên tập này.
+
+\clearpage
+\subsection{Kiểm thử với cùng lịch sử đã cập nhật}
+Nhóm huấn luyện lại ALS, BPR và NeuMF trên dữ liệu trước $t_2$. Các cấu hình được giữ nguyên, gồm 8 vòng ALS, 50 vòng BPR và 6 vòng NeuMF. Cả bảy phương án cùng dự đoán 94.095 cặp đích của 492 người trong danh mục 109.269 bài.
+
+\begin{bang}{Kết quả Top-10 với lịch sử cập nhật đến trước 08:44 UTC ngày 20/09/2018}{tab:refit}
+\setlength{\tabcolsep}{2pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+Phương pháp & NDCG & Precision & Recall & Lượt trúng & Người trúng\\
+\midrule
+BPR & 0,05850 & 5,49\% & 0,00344 & 270 & 158\\
+ALS & 0,07563 & 7,50\% & 0,00495 & 369 & 185\\
+NeuMF & 0,08622 & 8,39\% & 0,00585 & 413 & 213\\
+Item-kNN & 0,10149 & 9,76\% & 0,00749 & 480 & 208\\
+Xếp lại bằng 80 cây & 0,15907 & 15,22\% & 0,01562 & 749 & 274\\
+Phân loại nhị phân & 0,17362 & \best{17,01\%} & 0,01437 & \best{837} & 291\\
+\best{LambdaRank} & \best{0,17658} & 16,61\% & \best{0,01563} & 817 & \best{301}\\
+\bottomrule
+\end{tabular*}
+\end{bang}
+
+\key{Vì sao chọn LambdaRank?} Mô hình nhị phân trúng thêm 20 vị trí so với LambdaRank. Tuy nhiên, LambdaRank có NDCG cao hơn và giúp thêm 10 người nhận ít nhất một bài trúng. Nhóm giữ quyết định dựa trên NDCG khi xác thực. Với 817 vị trí trúng trong tổng số 4.920, Precision đạt 16,61\%. Tỷ lệ người trúng ít nhất một bài là $301/492=61{,}18\%$.
+
+\key{Mức cải thiện so với bộ xếp lại trước} Chênh lệch NDCG@10 đạt $+0{,}01751$. Khoảng tin cậy bootstrap ghép cặp 95\% từ 0,00224 đến 0,03194 dựa trên 2.000 lần lấy mẫu lại theo người. Recall trung bình gần như giữ nguyên. Độ phủ danh mục giảm từ 2,73\% xuống 2,22\%, cho thấy danh sách tập trung vào một tập bài nhỏ hơn.
+
+\key{Giới hạn của bước tìm bài} Hợp bốn nguồn làm số cặp đích tìm thấy tăng từ 8.023 lên 12.849, tức từ 8,53\% lên 13,66\% tổng số cặp. Số ứng viên cũng tăng từ 161.644 lên 371.774. Trong số 16.821 cặp đích thuộc các bài vẫn còn lạnh sau cập nhật, 599 cặp đã vào danh sách ứng viên. LambdaRank không đưa bài lạnh nào vào Top-10 của mẫu chính.
+
+\clearpage
+\subsection{Kiểm chứng trên những người nghe chưa dùng để chọn mô hình}
+Mẫu chính từng được dùng để phân tích sai số. Để kiểm tra xem cải thiện có còn xuất hiện ở người nghe khác hay không, nhóm dành riêng một mẫu mới trước khi chọn số cây. Từ những người có lịch sử trước $t_1$, nhóm loại mẫu chính rồi sắp theo mã băm SHA-256 của hạt giống 42 và mã người. Nhóm bỏ qua 3.000 người đã được dùng trong lần kiểm tra bộ xếp lại trước và chọn 3.000 người kế tiếp.
+
+Mẫu mới có 5.934.945 lượt nghe trước $t_2$, tương ứng 1.208.201 cặp người--bài. Trong số 3.000 người, 450 người có ít nhất một bài đích, tổng cộng 95.584 cặp. Nhóm tính lại độ tương đồng, nhân tố ALS và các thống kê bằng lịch sử của chính mẫu này. Các cây xếp hạng được giữ nguyên.
+
+\begin{bang}{Kiểm chứng trên mẫu mới với 450 người đủ điều kiện}{tab:external}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+Phương pháp & NDCG@10 & Precision@10 & Người trúng & Hit Rate@10\\
+\midrule
+Item-kNN & 0,10769 & 10,11\% & 210 & 46,67\%\\
+Xếp lại bằng 80 cây & 0,16065 & 15,16\% & 257 & 57,11\%\\
+Phân loại nhị phân & 0,18001 & 17,13\% & 281 & 62,44\%\\
+\best{LambdaRank} & \best{0,18215} & \best{17,24\%} & \best{282} & \best{62,67\%}\\
+\bottomrule
+\end{tabular*}
+\end{bang}
+
+Trên 4.500 vị trí, LambdaRank trúng 776 lần, nhiều hơn bộ xếp lại trước 94 lần. Mức tăng NDCG@10 là $+0{,}02151$, với khoảng tin cậy ghép cặp 95\% từ 0,00614 đến 0,03654. So với Item-kNN, mức tăng là $+0{,}07447$.
+\hinh{kiem-chung.pdf}{LambdaRank trừ từng đối chứng, với khoảng tin cậy ghép cặp 95\%}{fig:rank-ci}
+Khi đối chiếu thêm với phân loại nhị phân sau kiểm thử, cả hai khoảng đều chứa 0. Chưa đủ bằng chứng kết luận LambdaRank vượt ổn định biến thể này.
+
+\key{Điều còn hạn chế} Trong 16.108 cặp đích lạnh, 662 cặp vào tập ứng viên. Bài lạnh xuất hiện ở tám vị trí và chỉ trúng một lần. Hai nhóm cùng danh mục và kỳ kiểm thử, nên kết quả mới kiểm chứng khả năng chuyển sang nhóm người khác trong cùng giai đoạn.
+\newpart{Hệ thống thử nghiệm}
+\subsection{Từ mô hình đã học đến dịch vụ gợi ý}
+Hệ thống tách khâu tính độ tương đồng khỏi khâu phục vụ người nghe. Khi xử lý ngoại tuyến, nhóm tạo các ma trận thưa, huấn luyện, đánh giá và lưu mô hình cùng danh sách mã bài theo đúng thứ tự cột. Khi người dùng chọn bài, dịch vụ chỉ cần tạo hồ sơ, tính điểm, áp dụng bộ lọc và trả về kết quả kèm các thành phần giải thích.
+
+\hinh{kien-truc.pdf}{Luồng xử lý từ lịch sử nghe đến trang thử nghiệm}{fig:architecture}
+
+\key{Chế độ nghiên cứu} Dịch vụ FastAPI kiểm tra mã SHA-256 của mô hình và các ma trận liên quan trước khi sử dụng. Trang \texttt{/research} có thể nạp lịch sử huấn luyện của một hồ sơ mẫu. Khi không thêm bài hoặc bộ lọc, hệ thống sử dụng cùng hàm chấm điểm và loại cùng các bài đã biết như ở bước kiểm thử Item-kNN. Bảng tên bài khớp đủ 109.269 mã, nên người dùng có thể tìm theo tên và nghệ sĩ.
+
+\key{Bản chia sẻ cho nhóm} Gói dữ liệu tổng hợp chỉ giữ các cạnh có ít nhất năm người nghe chung, kèm thông tin bài hát và thể loại. Thành viên nhóm có thể tạo một phiên mới với tối đa năm bài đầu vào. Mỗi lựa chọn đóng góp trọng số một. Nếu người dùng chưa chọn bài nào, hệ thống dùng độ phổ biến. Nếu đã có ngữ cảnh nhưng không còn ứng viên cộng tác hợp lệ, hệ thống chuyển sang thể loại.
+
+\key{Phạm vi của trang công khai} Trang chủ minh họa Item-kNN bằng sáu hồ sơ sở thích, 12 bài đầu vào và tối đa 24 hàng xóm cho mỗi bài. Chức năng tìm nhạc bên ngoài, lưu bài yêu thích và danh sách phát trong Supabase dùng nguồn dữ liệu riêng. Kết quả tại Bảng~\ref{tab:all} được đo trên danh mục Music4All-Onion. Một kết quả tìm kiếm từ nguồn ngoài chưa có mã tương ứng sẽ không tự động trở thành đầu vào của mô hình này.
+
+\clearpage
+\subsection{Thay đổi danh sách khi người dùng chọn thêm bài}
+Nhóm bắt đầu một phiên mới trên bản chia sẻ, chọn \emph{Shake It Off} và để bộ lọc thể loại ở trạng thái mặc định. Ba vị trí đầu thuộc về \emph{Style}, \emph{Wonderland} và \emph{You Are in Love}. Khi mở phần giải thích của \emph{Style}, giao diện hiển thị đóng góp 0,679 của bài đầu vào, khớp với phép tính từ 66 người nghe chung ở Mục~3.2.
+
+\hinh{swift.png}{Kết quả trên trang nghiên cứu khi chọn \emph{Shake It Off}}{fig:swift}
+
+\begin{bang}{Năm vị trí đầu trước và sau khi thêm \emph{Style} vào ngữ cảnh}{tab:songs}
+\begin{tabularx}{\linewidth}{@{}cYrYr@{}}
+\toprule
+\textbf{Hạng} & \textbf{Một bài đầu vào} & \textbf{Điểm} & \textbf{Hai bài đầu vào} & \textbf{Điểm}\\
+\midrule
+1 & Style & 0,679 & Wonderland & 1,198\\
+2 & Wonderland & 0,514 & You Are in Love & 1,142\\
+3 & You Are in Love & 0,491 & One Last Time & 0,868\\
+4 & Chandelier & 0,483 & Boom Clap & 0,800\\
+5 & Boom Clap & 0,469 & Chandelier & 0,795\\
+\bottomrule
+\end{tabularx}
+\end{bang}
+Khi người dùng chọn thêm \emph{Style}, bài này bị loại khỏi kết quả. Điểm của \emph{Wonderland} tăng lên $0{,}513740+0{,}684134=1{,}197874$. \emph{One Last Time} của Ariana Grande đi từ ngoài năm vị trí đầu lên vị trí thứ ba nhờ hai đóng góp 0,445399 và 0,422989. Như vậy, việc thêm một bài vừa thay đổi tập bài cần loại vừa làm thay đổi thứ tự tương đối giữa các ứng viên còn lại.
+
+\clearpage
+\subsection{Khi bài đầu vào chưa có người nghe}\label{sec:coldcase}
+Nhóm xóa ngữ cảnh cũ rồi chọn \emph{You and Whose Army?} của Radiohead. Bài này có số lượt nghe bằng 0 trong tập huấn luyện. Không có hàng xóm cộng tác để truy xuất, nên hệ thống dùng vectơ thể loại của chính bài đầu vào. Ba kết quả đầu tiên là \emph{Hollywood}, \emph{Self Destructive Mind} và \emph{Hyper Chondriac Music}.
+
+\hinh{radiohead.png}{Gợi ý dựa trên thể loại khi đầu vào là \emph{You and Whose Army?}}{fig:radiohead}
+
+\key{Vì sao nhiều bài cùng được 1,000 điểm?} Bài đầu vào chỉ có hai thành phần khác không, gồm alternative rock với trọng số xấp xỉ 0,827 và rock với trọng số 0,562. Sau khi loại bài đầu vào, 25.839 bài có điểm cosine dương. Trong đó có tới 1.471 bài đạt cùng điểm tối đa bằng 1. Khi đồng điểm, thứ tự chỉ số bài quyết định bài nào xuất hiện trước.
+
+Giá trị 1,000 biểu thị mức trùng khớp của biểu diễn thể loại trong mô hình. Nó không phải xác suất người dùng sẽ thích bài hát. Việc mở thêm phần giải thích giúp nhận biết nguồn điểm, đồng thời cho thấy hai nhãn thể loại chưa đủ để phân biệt nhiều bản thu.
+
+\key{Hai tình huống khởi đầu lạnh} Trong ví dụ trên, \emph{đầu vào} là bài lạnh và ứng viên có thể là mọi bài trong danh mục. Trong thí nghiệm ở Bảng~\ref{tab:cold}, \emph{đầu ra} bị giới hạn ở các bài lạnh, còn hồ sơ được lập từ lịch sử đã biết. Do hai nhiệm vụ có tập ứng viên khác nhau, kết quả của một phiên thử không thể thay thế chỉ số kiểm thử.
+
+\clearpage
+\subsection{Ảnh hưởng của việc lọc các cặp ít người nghe chung}\label{sec:filter}
+Để đánh giá bản chia sẻ, nhóm thay ma trận tương đồng đầy đủ bằng ma trận đã lọc, giữ nguyên 492 hồ sơ huấn luyện, tập bài cần loại, tập đích và hàm chấm điểm. Đây là phép đo bổ sung trên tập kiểm thử có sẵn. Ngưỡng năm người đã được dùng trong bản chia sẻ trước phép đo này.
+
+\begin{bang}{Đối chiếu hai ma trận Item-kNN trên cùng lịch sử kiểm thử}{tab:shared}
+\begin{tabularx}{\linewidth}{@{}Yrr@{}}
+\toprule
+\textbf{Đại lượng} & \textbf{Đầy đủ} & \textbf{Đã lọc}\\
+\midrule
+Cạnh dương giữa hai bài khác nhau & 4.205.090 & 1.723.119\\
+Cặp đích nhận được điểm dương & 45.962 & 38.798\\
+Số bài khác nhau được gợi ý & 2.086 & 2.007\\
+Số lần trúng trong 4.920 vị trí & 401 & 403\\
+Người có ít nhất một bài trúng & 186 & 188\\
+Precision@10 & 0,08150 & 0,08191\\
+Recall@10 & 0,00560 & 0,00545\\
+NDCG@10 & 0,08555 & 0,08622\\
+\bottomrule
+\end{tabularx}
+\end{bang}
+Việc lọc loại bỏ khoảng 59,02\% số cạnh dương ngoài đường chéo và làm 7.164 cặp đích mất điểm cộng tác. Tuy vậy, điểm NDCG@10 của bản lọc chỉ cao hơn 0,00066. Khoảng tin cậy ghép cặp 95\% của hiệu số bản lọc trừ bản đầy đủ là $[-0{,}00059\,;\,0{,}00208]$. Khoảng này chứa 0. Chênh lệch quan sát được chưa chứng minh việc lọc làm tăng chất lượng, cũng chưa đủ để kết luận hai mô hình tương đương.
+
+Một lý do có thể giải thích kết quả là nhiều cạnh bị loại vốn chỉ góp phần vào các ứng viên ở rất xa mười vị trí đầu. Ở những hồ sơ có lịch sử dài, các cạnh còn lại vẫn có thể đưa đủ bài vào danh sách. Cả hai ma trận đều trả đủ mười bài cho từng hồ sơ kiểm thử.
+
+\key{Điều phép đo chưa phản ánh} Người mới trong bản chia sẻ chỉ chọn được tối đa năm bài. Một bài ít phổ biến có thể mất toàn bộ cạnh sau khi lọc. Vì vậy, nhóm tiến hành một phép thử thứ hai, rút ngắn phần lịch sử được phép dùng để tính điểm và đo tỷ lệ phải chuyển sang gợi ý theo nội dung.
+
+\clearpage
+\subsection{Khi hồ sơ chỉ có một, ba hoặc năm bài}
+Trong 492 hồ sơ kiểm thử, người có lịch sử ngắn nhất từng nghe 30 bài khác nhau, người có lịch sử dài nhất từng nghe 4.239 bài và trung vị là 752,5 bài. Bản thử nghiệm chỉ cho chọn tối đa năm bài. Để đánh giá ảnh hưởng của việc có ít thông tin, nhóm giới hạn số bài được đưa vào hàm tính điểm.
+
+\key{Cách thiết lập} Với mỗi người, nhóm lấy ngẫu nhiên năm bài khác nhau từ lịch sử huấn luyện, lần lượt dùng một, ba và cả năm bài đầu trong cùng mẫu. Các bài có trọng số bằng nhau. Mô hình dùng ma trận đã lọc, chuyển sang thể loại khi không còn kết quả cộng tác. Tập đích và danh sách loại trừ vẫn giữ như ở thí nghiệm chính. Điều này ngăn việc mô hình nhận điểm nhờ gợi ý lại một bài đã nghe nhưng bị ẩn khỏi hồ sơ rút gọn.
+
+\begin{bang}{Kết quả trung bình khi giới hạn số bài dùng để tính điểm}{tab:short}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+\textbf{Đầu vào} & \textbf{NDCG@10} & \textbf{Precision@10} & \textbf{Hit Rate} & \textbf{Dùng nội dung} & \textbf{Dưới 10 bài}\\
+\midrule
+1 bài & 0,03007 & 0,02823 & 14,31\% & 6,81\% & 7,83\%\\
+3 bài & 0,03929 & 0,03746 & 18,62\% & 0,20\% & 0,65\%\\
+5 bài & 0,04100 & 0,03947 & 20,53\% & 0,06\% & 0,10\%\\
+\bottomrule
+\end{tabular*}
+\smallnote{Mỗi hàng lấy trung bình qua 10 lần rút mẫu với hạt giống từ 42 đến 51. Hai cột cuối tính theo tỷ lệ phiên phải dùng thể loại và tỷ lệ phiên trả về ít hơn mười bài.}
+\end{bang}
+
+Khi tăng từ một lên ba bài, NDCG@10 trung bình tăng khoảng 0,00922. Thêm hai bài nữa chỉ tăng khoảng 0,00171. Mức thay đổi phụ thuộc vào bài đầu vào. Với ba bài, NDCG@10 giữa các lần lấy mẫu dao động từ 0,02890 đến 0,04660. Với năm bài, khoảng quan sát là 0,03635 đến 0,04603. Đây là khoảng nhỏ nhất đến lớn nhất qua mười lần thử, không dùng để suy luận ý nghĩa thống kê.
+
+\key{Ý nghĩa đối với bản thử nghiệm} Mức 0,04100 với năm bài thấp hơn mức 0,08622 khi dùng cả lịch sử có trọng số trên cùng ma trận. Phép thử đã thay đổi cả độ dài lẫn trọng số hồ sơ. Hơn nữa, các bài được rút ngẫu nhiên trong khi người thật có thể chủ động chọn những bài thể hiện rõ gu âm nhạc. Vì vậy, điểm ở Bảng~\ref{tab:short} mô tả tình huống mô phỏng, chưa đo trực tiếp mức hài lòng của người mới.
+
+\clearpage
+\subsection{Thay đổi lịch sử nghe trong bản chạy ngoại tuyến}
+\label{sec:demorank}
+Các phép thử trên trang web ở các mục trước dùng Item-kNN. Để kiểm tra riêng bộ xếp hạng hai giai đoạn, nhóm nạp mô hình LambdaRank đã chọn cùng ma trận tương đồng, nhân tố ALS và thống kê bài tại $t_2$ bằng chương trình ngoại tuyến. Với hồ sơ giả lập, nhóm giữ cố định nhân tố bài và giải lại bước tối ưu nhân tố người nghe của ALS.
+
+Hai hồ sơ đều có tám lượt nghe, mỗi ngày một bài trong tám ngày trước $t_2$. Mỗi nghệ sĩ đóng góp bốn bài có số người nghe lớn nhất của họ trước mốc này. Hồ sơ thứ nhất gồm Taylor Swift và Katy Perry. Hồ sơ thứ hai gồm Metallica và Linkin Park. Chương trình loại tám bài đầu vào trước khi xếp hạng.
+
+\begin{bang}{Năm vị trí đầu khi thay đổi hai nghệ sĩ trong lịch sử}{tab:profiles}
+\begin{tabularx}{\linewidth}{@{}cYY@{}}
+\toprule
+Hạng & Hồ sơ pop, 607 ứng viên & Hồ sơ rock, 561 ứng viên\\
+\midrule
+1 & Shotgun (George Ezra) & With You (Linkin Park)\\
+2 & sweetener (Ariana Grande) & Runaway (Linkin Park)\\
+3 & Be Alright (Dean Lewis) & By Myself (Linkin Park)\\
+4 & Ghost (Ella Henderson) & Forgotten (Linkin Park)\\
+5 & A Thousand Years (Christina Perri) & Butterfly (Crazy Town)\\
+\bottomrule
+\end{tabularx}
+\end{bang}
+
+\key{Vì sao có bài With You?} Ba nguồn cùng tìm được bài này, gồm Item-kNN, ALS và nội dung. Nhóm phân rã điểm thô bằng chức năng tính đóng góp của LightGBM. Ba đóng góp lớn nhất đến từ tỷ trọng nghe nghệ sĩ gần đây ($+0{,}3124$), mức gắn bó với nghệ sĩ ($+0{,}1820$) và số bài cùng album trong hồ sơ ($+0{,}1488$). Cộng đủ 32 đóng góp vào giá trị cơ sở $-1{,}2604$ cho điểm $-0{,}3593$, cao nhất trong 561 ứng viên. Giá trị này dùng để so thứ tự trong cùng hồ sơ.
+
+\key{Cá nhân hóa và độ đa dạng} Hai danh sách mười bài không trùng nhau. Riêng hồ sơ rock có sáu bài của Linkin Park. Ví dụ cho thấy hệ thống phản ứng với lịch sử đầu vào, đồng thời gợi ra nhu cầu giới hạn số bài cùng nghệ sĩ. Vì đây là hai hồ sơ do nhóm dựng, kết quả không tham gia vào các chỉ số kiểm thử.
+\newpart{Kết luận và hướng phát triển}
+\subsection{Kết quả chính}
+Với lịch sử cố định, Item-kNN dẫn đầu chín phương án ban đầu. NeuMF vượt ALS và BPR về NDCG@10 ở cả hai cách dùng lịch sử. Khi cập nhật lịch sử, NeuMF đạt 0,08622 và Item-kNN đạt 0,10149. Phiên bản NeuMF chỉ học từ mã người và mã bài, vì vậy kết quả này chưa trả lời được liệu mạng có thêm thông tin về trình tự nghe sẽ hiệu quả hơn hay không.
+
+\key{Mô hình được chọn} Nhóm chọn LambdaRank 120 cây trên bốn nguồn ứng viên theo NDCG@10 xác thực. Trên mẫu chính, so với cách xếp lại 80 cây, số người nhận ít nhất một bài trúng tăng từ 274 lên 301 trong 492 người. Trên mẫu mới, con số tương ứng tăng từ 257 lên 282 trong 450 người. Khoảng tin cậy ghép cặp của mức tăng NDCG nằm trên 0 ở cả hai mẫu.
+
+\key{Vai trò của từng thành phần} Item-kNN tìm được nhiều cặp đích riêng nhất trong bốn nguồn. Khi giữ nguyên ứng viên, bỏ các đặc trưng xu hướng và độ mới làm NDCG xác thực giảm mạnh nhất. Hai kết quả này giải thích vì sao hệ thống cần kết hợp tín hiệu cộng tác với thời gian nghe.
+
+\subsection{Giới hạn và hướng kiểm chứng tiếp theo}
+\key{Bài chưa có lượt nghe} Thể loại hữu ích khi chỉ xếp hạng bài lạnh. Khi phải cạnh tranh với các bài đã có tương tác, rất ít bài lạnh lên được đầu danh sách. Nhóm đề xuất thử dành riêng một vị trí cho ứng viên nội dung, chọn chính sách trên tập xác thực và đo đồng thời độ chính xác chung lẫn số bài lạnh trúng.
+
+\key{Độ đa dạng} Mô hình mới tập trung vào ít bài hơn. Một hướng kiểm tra là giới hạn số bài của cùng nghệ sĩ trong mỗi danh sách, rồi đo sự đánh đổi giữa độ phủ và NDCG. Người nghe thực có thể đánh giá độ mới lạ của các bài mà nhật ký trước đây chưa ghi nhận.
+
+\key{Khả năng khái quát} Hai mẫu chung kỳ kiểm thử và danh mục tĩnh. Việc giới hạn đánh giá ở người còn hoạt động cũng tạo thiên lệch chọn mẫu. Cần lặp lại ở nhiều giai đoạn và đánh giá riêng người có lịch sử ngắn trước khi suy rộng sang một dịch vụ trực tuyến.
+\clearpage
+\phantomsection\addcontentsline{toc}{section}{Tài liệu tham khảo}
+\begingroup
+\renewcommand{\baselinestretch}{1.15}\normalsize
+\begin{thebibliography}{99}\small
+\markboth{Tài liệu tham khảo}{}
+\raggedright\setlength{\itemsep}{7pt}
+\bibitem{music4all}
+I. A. P. Santana và cộng sự (2020).
+\emph{Music4All: A New Music Database and Its Applications}.
+International Conference on Systems, Signals and Image Processing (IWSSIP).
+\doi{10.1109/IWSSIP48289.2020.9145170}.
+
+\bibitem{onion}
+M. Moscati, E. Parada-Cabaleiro, Y. Deldjoo, E. Zangerle và M. Schedl (2022).
+\emph{Music4All-Onion: A Large-Scale Multi-faceted Content-Centric Music Recommendation Dataset}.
+Proceedings of the 31st ACM International Conference on Information and Knowledge Management, tr. 4339--4343.
+\doi{10.1145/3511808.3557656}.
+
+\bibitem{zenodo}
+M. Moscati, E. Parada-Cabaleiro, Y. Deldjoo, E. Zangerle và M. Schedl (2025).
+\emph{Music4All-Onion}, phiên bản 2. Zenodo.
+\doi{10.5281/zenodo.15394646}.
+
+\bibitem{sarwar}
+B. Sarwar, G. Karypis, J. Konstan và J. Riedl (2001).
+\emph{Item-Based Collaborative Filtering Recommendation Algorithms}.
+Proceedings of the 10th International Conference on World Wide Web, tr. 285--295.
+\doi{10.1145/371920.372071}.
+
+\bibitem{als}
+Y. Hu, Y. Koren và C. Volinsky (2008).
+\emph{Collaborative Filtering for Implicit Feedback Datasets}.
+IEEE International Conference on Data Mining, tr. 263--272.
+\doi{10.1109/ICDM.2008.22}.
+
+\bibitem{bpr}
+S. Rendle, C. Freudenthaler, Z. Gantner và L. Schmidt-Thieme (2009).
+\emph{BPR: Bayesian Personalized Ranking from Implicit Feedback}.
+Proceedings of the 25th Conference on Uncertainty in Artificial Intelligence, tr. 452--461.
+\href{https://arxiv.org/abs/1205.2618}{arXiv 1205.2618}.
+
+\bibitem{ncf}
+X. He, L. Liao, H. Zhang, L. Nie, X. Hu và T.-S. Chua (2017).
+\emph{Neural Collaborative Filtering}.
+Proceedings of the 26th International Conference on World Wide Web, tr. 173--182.
+\href{https://arxiv.org/abs/1708.05031}{arXiv 1708.05031}.
+
+\bibitem{ndcg}
+K. Järvelin và J. Kekäläinen (2002).
+\emph{Cumulated Gain-Based Evaluation of IR Techniques}.
+ACM Transactions on Information Systems, 20(4), tr. 422--446.
+\doi{10.1145/582415.582418}.
+
+\bibitem{lambda}
+C. J. C. Burges, R. Ragno và Q. V. Le (2006).
+\href{https://papers.nips.cc/paper_files/paper/2006/file/af44c4c56f385c43f2529f9b1b018f6a-Paper.pdf}{\emph{Learning to Rank with Nonsmooth Cost Functions}}.
+Advances in Neural Information Processing Systems 19.
+
+\bibitem{lightgbm}
+G. Ke và cộng sự (2017).
+\href{https://papers.nips.cc/paper_files/paper/2017/hash/6449f44a102fde848669bdd9eb6b76fa-Abstract.html}{\emph{LightGBM: A Highly Efficient Gradient Boosting Decision Tree}}.
+Advances in Neural Information Processing Systems 30.
+
+\bibitem{repo}
+Nhóm 17 (2026).
+\emph{Recommendation-system}. Mã nguồn, cấu hình và nhật ký thí nghiệm.
+\href{https://github.com/minhnnl26/Recommendation-system/tree/89da5c1cd7fd050f327a7eb55aff15953bc0e43b}{GitHub, bản mã 89da5c1}.
+\end{thebibliography}
+\endgroup
+\appendix
+\newpart{Đối chứng bổ sung và chi phí huấn luyện}
+\key{Mẫu năm triệu sự kiện đầu tệp} Phép thử này sử dụng 4.250 người có lịch sử huấn luyện, 1.186.998 cặp huấn luyện, 103.511 cặp xác thực và 88.710 cặp kiểm thử. Hai mốc chia theo UTC là 04 giờ 25 phút 38 giây ngày 18/08/2013 và 22 giờ 28 phút 02 giây ngày 01/12/2013. Nhóm đánh giá 1.000 người hợp lệ ở mỗi giai đoạn, dùng chung danh sách người giữa các phương pháp.
+
+\begin{bang}{Kết quả trên năm triệu lượt nghe đầu tệp có dấu thời gian}{tab:prefix}
+\begin{tabularx}{\linewidth}{@{}Yrrr@{}}
+\toprule
+& \textbf{Xác thực} & \multicolumn{2}{c}{\textbf{Kiểm thử}}\\
+\cmidrule(lr){2-2}\cmidrule(l){3-4}
+\textbf{Phương pháp} & NDCG@10 & NDCG@10 & Recall@10\\
+\midrule
+Phổ biến & 0,01890 & 0,02056 & 0,00577\\
+Thể loại & 0,00403 & 0,00267 & 0,00096\\
+Nhãn tự do & 0,01181 & 0,00682 & 0,00165\\
+ALS & 0,04904 & 0,04409 & 0,01408\\
+BPR & 0,03548 & 0,03197 & 0,01095\\
+Lai với thể loại & 0,05267 & 0,04542 & 0,01489\\
+Lai với nhãn & 0,05350 & 0,04586 & 0,01491\\
+\best{Item-kNN} & \best{0,06467} & \best{0,05395} & \best{0,01749}\\
+\bottomrule
+\end{tabularx}
+\end{bang}
+Item-kNN cao hơn ALS 0,00986 NDCG@10, với khoảng tin cậy 95\% từ 0,00155 đến 0,01855. Thứ tự giữa hai phương pháp được lặp lại trong mẫu lấy theo người. Tuy nhiên, hai mẫu có thể trùng sự kiện và có mốc cắt cách nhau nhiều năm. Mức chênh giữa hai lần đo không thể quy riêng cho quy mô dữ liệu.
+
+\key{Thời gian trên mẫu 3.000 người} Ở lần chạy chính trên CPU, thời gian huấn luyện ghi nhận cho ALS là 3,34 giây, Item-kNN là 9,53 giây, BPR là 13,49 giây và NeuMF là 25,87 giây cho cả 12 vòng. BPR chạy một luồng, các mô hình còn lại cấu hình bốn luồng. Các số này loại trừ công đoạn quét tệp, dựng ma trận và đánh giá. Chúng mô tả chi phí của từng cấu hình trong lần chạy cụ thể, không đo độ trễ của dịch vụ gợi ý.
+
+\newpart{Hướng dẫn tái lập kết quả}
+Mã nguồn đối chứng ban đầu được cố định tại phiên bản \href{https://github.com/minhnnl26/Recommendation-system/tree/89da5c1cd7fd050f327a7eb55aff15953bc0e43b}{\texttt{89da5c1}} \cite{repo}. Từ thư mục gốc, đặt các tệp thời gian, thể loại và nhãn tự do ở Bảng~\ref{tab:source} vào \texttt{data/raw/music4all-onion/}. Bảng tên bài phục vụ tra cứu và thí nghiệm ở Phụ lục~C. Nhóm lưu các ma trận người dùng và trọng số mô hình gốc cục bộ.
+
+\key{Dựng mẫu và chạy đối chứng} Các lệnh dưới đây dùng \texttt{uv} trên macOS hoặc Linux. Lệnh chuẩn bị yêu cầu thư mục đầu ra chưa có các ma trận cũ. Nếu đang dùng đúng bộ ma trận của lần chạy chính, có thể bỏ qua lệnh \texttt{prepare.py}.
+\begingroup\small\renewcommand{\baselinestretch}{1.03}\selectfont
+\begin{verbatim}
+T=recommender/training
+R=artifacts/music4all-full-user-benchmark
+D=data/raw/music4all-onion
+uv sync --project "$T" --locked --python 3.11
+P="$T/.venv/bin/python"
+"$P" "$T/prepare.py" --config "$T/configs/temporal_user_benchmark.json"
+"$P" "$T/benchmark_temporal.py" "$R" "$R/final_benchmark.json" \
+  --tags "$D/id_tags_dict.tsv.bz2"
+\end{verbatim}
+\endgroup
+\key{Đánh giá NeuMF trên cùng dữ liệu} Chương trình kiểm tra ma trận và mô hình Item-kNN tham chiếu trước khi so sánh. Tách thư viện PyTorch vào thư mục riêng cho phép giữ nguyên môi trường các mô hình đối chứng.
+\begingroup\small\renewcommand{\baselinestretch}{1.03}\selectfont
+\begin{verbatim}
+uv pip install --target artifacts/.neumf-deps --python "$P" torch==2.10.0
+PYTHONPATH="$PWD/artifacts/.neumf-deps" OPENBLAS_NUM_THREADS=1 \
+  "$P" "$T/benchmark_neumf.py" "$R/final_benchmark.json" \
+  "$R/neumf_benchmark.json" --epochs 12 --threads 4
+\end{verbatim}
+\endgroup
+\key{Đối chiếu đầu ra} Kiểm tra số cặp ở Bảng~\ref{tab:split}. Tệp \texttt{final\_benchmark.json} lưu kết quả chung và bài lạnh theo từng tập. Tệp \texttt{neumf\_benchmark.json} lưu các vòng xác thực, kết quả ở vòng được chọn và so sánh ghép cặp. Chi tiết lần chạy có trong \href{https://github.com/minhnnl26/Recommendation-system/blob/89da5c1cd7fd050f327a7eb55aff15953bc0e43b/docs/experiments/ONION_FOLLOWUP.md}{nhật ký thí nghiệm của nhóm}.
+
+Mã \texttt{diagnostics.py} đi kèm bản nguồn báo cáo tính lại phân bố số lần trúng, số cặp có điểm dương và kết quả ở Bảng~\ref{tab:shared}. Tệp \texttt{short\_profiles.py} tái lập thí nghiệm với hồ sơ rút gọn. Đặt hai tệp ở thư mục gốc của kho mã và chạy bằng môi trường huấn luyện sau khi tạo đủ các ma trận. Các tệp kết quả tổng hợp có trong thư mục \texttt{results/} của bản nguồn báo cáo. Để thử từng gợi ý với bảng tên, xem \href{https://github.com/minhnnl26/Recommendation-system/blob/89da5c1cd7fd050f327a7eb55aff15953bc0e43b/docs/MUSIC4ALL_LOCAL_DEMO.md}{hướng dẫn chạy bản nghiên cứu}.
+\newpart{Tái lập thí nghiệm xếp hạng hai giai đoạn}
+\key{Đầu vào} Ngoài dữ liệu ở Phụ lục~B, nhóm dùng bảng \texttt{id\_information.csv} để tính đặc trưng nghệ sĩ và album. Nhóm đối chiếu mã băm của bảng này, nguồn thời gian và thứ tự mã bài trước khi chấm. Mã thí nghiệm có trong \texttt{recommender/training/}. Xem trình tự chạy tại \texttt{docs/experiments/HYBRID\_RANKING.md}.
+
+\key{Trình tự chạy} Dùng Python 3.11, NumPy 1.26.4, SciPy 1.13.1, implicit 0.7.2, scikit-learn 1.5.2, LightGBM 4.6.0 và PyTorch 2.10.0 trên CPU. Nhóm dùng hạt giống 42 và thực hiện các bước sau.
+\begin{enumerate}
+\item Tạo lại lịch sử có dấu thời gian, đối chiếu với ma trận đếm và chạy đối chứng 80 cây bằng \texttt{benchmark\_rerank.py}. Tách nhóm người mới bằng \texttt{final\_cohort.py}.
+\item Chạy \texttt{refit\_baselines.py} ở chế độ \texttt{fit}. Tệp \texttt{prepare\_hybrid.py} tạo hai cửa sổ học và tập xác thực. Ở từng mốc, dữ liệu dùng để tính điểm kết thúc trước mốc dự đoán.
+\item Chạy \texttt{select\_hybrid.py} để lưu số cây, trọng số, điểm xác thực và kết quả loại từng thành phần. Bước này kết thúc trước khi mở nhãn kiểm thử trong chương trình chấm điểm.
+\item Chạy \texttt{evaluate\_hybrid.py}, sau đó chạy \texttt{refit\_baselines.py} ở chế độ \texttt{test}. Đối chiếu 492 người ở mẫu chính và 450 người ở mẫu mới với các bảng kết quả. Chương trình báo lỗi khi tệp mô hình hoặc tập đích khác mã băm đã ghi.
+\end{enumerate}
+
+\key{Kiểm tra kết quả} Trong thư mục \texttt{results/hybrid/}, tệp \texttt{selection.json} ghi các cấu hình đã thử. Tệp \texttt{metrics.csv} tổng hợp điểm, \texttt{results.json} lưu khoảng tin cậy và \texttt{profiles.json} lưu hai hồ sơ mô phỏng. Gói trọng số riêng cho phép chạy \texttt{hybrid\_demo.py} với tùy chọn \texttt{-{}-profile pop} hoặc \texttt{-{}-profile rock} để kiểm tra Bảng~\ref{tab:profiles}. Trọng số được lưu để suy luận, không kèm trạng thái bộ tối ưu.
+\end{document}

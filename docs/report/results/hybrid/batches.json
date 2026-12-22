@@ -1,0 +1,72 @@
+{
+  "files": {
+    "reference": "73b56c0dc28123c2419aa0d18d6b284c31f7d44221cd8ae571c25b28e2e3905d",
+    "metadata": "11b7638e54c6f1bbb69746a087dcc62622cc9f04a7d3de13e98ffd073685be59",
+    "ranker": "cd1e77df73cc9e096431cc0cf625374f2479b4b5c3a58d935703253e75e20966",
+    "genre": "6707ad1ce9f8f59b916a1234021b39c3e446543d399447346d637f3c3807e2a9",
+    "past": "1ece93791a2fdf7141cf9b2c2b690b09df54b6ba7d0dabd9628e846692690f26"
+  },
+  "columns": [
+    "cosine",
+    "recent_cosine",
+    "cosine_squared",
+    "recent_squared",
+    "trend_weighted",
+    "recent_share",
+    "listeners",
+    "listeners_180d",
+    "listeners_30d",
+    "trend_30d",
+    "plays_per_listener",
+    "days_since_first",
+    "days_since_last",
+    "artist_tracks",
+    "artist_plays",
+    "artist_recent",
+    "artist_share",
+    "album_tracks",
+    "history_size",
+    "days_inactive",
+    "als",
+    "genre",
+    "recent_genre",
+    "artist_affinity",
+    "artist_recency",
+    "artist_listeners",
+    "artist_momentum",
+    "trend_score",
+    "listeners_per_day",
+    "recent_fraction",
+    "item_vs_artist",
+    "recent_artist_share"
+  ],
+  "batches": {
+    "fold0": {
+      "start": 1394437041,
+      "end": 1441870641,
+      "users": 1349,
+      "candidates": 926847,
+      "positive": 34440,
+      "sha256": "1cc49adf80b150bedfb31f18dc47b9935031809ee02fb79e8fcdf8d7906ed0d6"
+    },
+    "fold1": {
+      "start": 1441870641,
+      "end": 1489131441,
+      "users": 888,
+      "candidates": 631460,
+      "positive": 19088,
+      "sha256": "4d1cffcd9239b7cb0e996a155a533e89074ebe6bf9fa55eb39ba472b48fc6e14"
+    },
+    "validation": {
+      "start": 1489131441,
+      "end": 1537433040,
+      "users": 649,
+      "candidates": 478148,
+      "positive": 14413,
+      "sha256": "4e65fa3fd42cd2b381faca42bde83b9414aa0980f87b916b621cf6bd34d3de40"
+    }
+  },
+  "catalog": 109269,
+  "seed": 42,
+  "k": 10
+}
